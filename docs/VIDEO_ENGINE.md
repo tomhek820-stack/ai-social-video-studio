@@ -13,7 +13,7 @@ Per-scene camera movement supports slow zoom, pan-left, pan-right and static. FF
 Quality presets: draft (ultrafast / CRF 28), standard (veryfast / CRF 22), high (medium / CRF 18).
 
 ## Subtitles
-engine/subtitles.py creates UTF-8 SRT with scene timing. The SRT is downloadable. Burn-in is not enabled because Arabic font rendering in the target FFmpeg/libass environments has not passed visual regression.
+engine/subtitles.py writes UTF-8 SRT from editable per-scene subtitle text and scene durations. The Pillow scene renderer also burns the subtitle into the image with an opaque dark panel, connected Arabic shaping and configurable upper/middle/lower placement. The SRT remains separately downloadable. Automated pixel-difference tests confirm the subtitle layer changes the actual scene image; human/device visual review is still pending.
 
 ## Audio
 engine/audio.py discovers local FFmpeg/ffprobe/Piper/eSpeak executables and Arabic voices exposed by eSpeak. The app accepts user narration and optional music, with narration offset, trim start/end, volume, fades, music ducking and loudness normalization. Narration is padded to the video duration, mixed with music when supplied and AAC-encoded. The final audio stream is verified with ffprobe. TTS synthesis is not bundled.

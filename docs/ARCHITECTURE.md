@@ -1,99 +1,23 @@
 # System Architecture
 
-## Overview
+## Runtime
+- Flask serves an Arabic RTL local-first interface and JSON API.
+- SQLite (WAL) stores editable projects and render jobs.
+- A background thread renders one job at a time through the serialized Pillow/FFmpeg renderer.
+- Uploads are stored under uploads/ with sidecar JSON attribution metadata.
+- Output artifacts are isolated under output/<job-id>/.
 
-User
-  |
-  v
-Flask mobile web interface
-  |
-  v
-/api/create
-  |
-  v
-Background job worker
-  |
-  +--> script_writer.py
-  |
-  +--> subtitles.py
-  |
-  +--> renderer.py
-  |
-  v
-FFmpeg
-  |
-  v
-output/JOB_ID/
-  |
-  +--> final.mp4
-  +--> subtitles.srt
-  +--> script.json
+## Modules
+- app/server.py: UI, validation, CRUD, uploads, job status and restricted downloads.
+- engine/store.py: SQLite schema and persistence/recovery.
+- engine/script_writer.py: deterministic Arabic template-based project generation.
+- engine/subtitles.py: scene-timed UTF-8 SRT.
+- engine/renderer.py: Pillow scene illustration and FFmpeg encoding for 9:16, 16:9 and 1:1.
+- engine/quality.py: project checks and ffprobe media verification.
+- engine/audio.py: local engine discovery and supplied-track FFmpeg mixing helper.
 
-## Components
+## Security boundary
+The app binds to 127.0.0.1 by default. Uploads are limited to 250MB and an extension allowlist; filenames are replaced with random identifiers. Downloads only expose known generated artifact names for completed jobs. This is a local single-user tool, not an authenticated public deployment.
 
-### app/server.py
-Responsibilities:
-- Serve the web interface.
-- Accept project requests.
-- Create job identifiers.
-- Start background rendering.
-- Report job status.
-- Serve downloadable output files.
-
-### engine/script_writer.py
-Creates a structured project from:
-- Topic
-- Duration
-- Content style
-
-Current behavior is deterministic and template-based.
-
-### engine/subtitles.py
-Creates SRT subtitles from scene narration and scene durations.
-
-### engine/renderer.py
-Responsibilities:
-- Generate graphic scene images.
-- Select a visual theme using topic keywords.
-- Apply camera zoom animation.
-- Encode individual scenes.
-- Concatenate scenes into MP4.
-
-### output/
-Contains generated project artifacts.
-This directory is excluded from Git.
-
-## Data flow
-1. User submits a topic.
-2. Flask validates the input.
-3. A background job is created.
-4. The script generator builds a scene plan.
-5. The scene plan is saved as JSON.
-6. SRT subtitles are generated.
-7. The renderer creates scene images.
-8. FFmpeg creates scene video clips.
-9. FFmpeg concatenates the clips.
-10. Flask exposes download URLs.
-
-## Current job model
-Jobs are held in an in-memory Python dictionary.
-
-Limitations:
-- No persistence.
-- No multi-process coordination.
-- No job recovery after restart.
-- No reliable queue.
-
-Recommended future improvement:
-SQLite-based job persistence and a controlled worker queue.
-
-## Security considerations
-Before public deployment:
-- Add authentication.
-- Validate all input fields.
-- Restrict output paths.
-- Prevent arbitrary file access.
-- Add file-size and duration limits.
-- Add rate limiting.
-- Do not expose Flask development server publicly.
-- Keep secrets outside Git.
+## Job recovery
+Jobs persisted as queued/running when the process restarts are marked error with a clear interruption message. They are not silently marked complete or automatically resumed because safe resume checkpoints are not yet implemented.

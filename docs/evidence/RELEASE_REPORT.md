@@ -1,55 +1,43 @@
 # Release Report
 
-## Release status
+## Status
 
-**NOT READY for Beta, Release Candidate or Stable.** The implementation is a verified internal Alpha candidate, pending manual Android/Termux review and remaining product requirements.
+**NOT READY for Beta, Release Candidate or Stable.** The repository now has a verified local Alpha production workflow, but Android visual validation, advanced visual features and public deployment controls remain open.
 
 ## Verified baseline
 
 - Repository: tomhek820-stack/ai-social-video-studio
 - Branch: codex/mission-foundation
-- Verified code commit: 8f34e010bd66769d0e28d3d455cd6824f1f95ea0
-- GitHub Actions run: 47434741358 — SUCCESS
+- Last verified code commit: 1365fde0bea7d203e40e0324efbce4fe38ba06cb
+- GitHub Actions run: 47439908184 — SUCCESS
 - Python compilation: PASS
-- Automated tests: 25 passed in 9.677 seconds
-- Real MP4 output: PASS
-- Aspect ratios: 1080x1920, 1920x1080, 1080x1080 verified with ffprobe
-- Audio: narration/music processing and AAC stream verification passed
-- Subtitle layer: actual image pixel-difference test passed; human visual review remains pending
-- CLI package: MP4, script JSON, SRT and quality JSON verified
-- System checks: local binaries, SQLite, storage and RAM checks covered
+- Automated tests: 37 passed in 31.173 seconds
+- Real MP4 output and ffprobe checks: PASS
+- Vertical, landscape and square output: PASS
+- Draft, standard and high quality profiles: PASS
+- Video-frame background preview, ZIP export/import and MP4 render: PASS
+- FFmpeg crossfade and animated lower-third MP4 tests: PASS
+- Save-edited-project and rerender endpoint: PASS, including actual MP4 and duplicate-job guard
+- Narration/music mix and AAC verification: PASS
+- Active FFmpeg cancellation, rotating logs and safe temporary cleanup: PASS
+- Persistent job history, resumable active jobs and download allowlist: PASS
 
-## Verified feature areas
+## Verified production cycle
 
-- Arabic RTL dashboard, script editor, content brief and source notes.
-- SQLite project and job persistence.
-- Storyboard editing, duration timeline, generated scene previews and uploaded image backgrounds.
-- Validated media upload, attribution and replacement.
-- Original Pillow scenes, camera motion and three export profiles.
-- Arabic SRT and burned-in scene subtitles.
-- Manual narration/music mix with trim, sync, fade, ducking and normalization.
-- Job progress, cooperative cancellation and retry.
-- Local render CLI and manual Actions artifact workflow.
-- Offline system health checks and Termux start/test scripts.
+Create project → deterministic script → editable storyboard → image/video background selection → local video frame extraction → title/lower-third animation → crossfade/camera motion → Arabic SRT and burned subtitle layer → FFmpeg MP4 render → user narration/music mix → ffprobe quality report → persistent download history.
 
-## Dependencies
-
-Python 3.11+; Flask; Pillow; arabic-reshaper; python-bidi; FFmpeg; ffprobe. Optional local TTS executables are discovered but no TTS synthesis is shipped.
-
-## Installation
-
-See docs/INSTALLATION.md. Android/Termux start command: bash scripts/start.sh.
+The complete cycle is supported locally without external AI APIs or API keys. The narration path is manual upload; local Arabic TTS synthesis is not shipped.
 
 ## Remaining blockers
 
-1. Human visual review of Arabic subtitle readability and safe areas on Android.
-2. Verified local Arabic TTS synthesis or a documented decision to remain manual-only.
-3. Media-to-scene attachment, drag-and-drop timeline and advanced motion graphics.
-4. Hard cancellation during an active FFmpeg encode.
-5. Download history, preview/resource management and project import/export.
-6. Android/Termux device-level performance and restart testing.
-7. Authentication before any public deployment.
+1. Human visual review of Arabic RTL subtitle readability and safe areas on Android.
+2. Android/Termux memory, rendering performance and process restart testing.
+3. Browser drag/drop timeline and local settings behavior on actual mobile browsers.
+4. Parallax, SVG scene authoring and advanced kinetic typography.
+5. Verified local Arabic TTS synthesis; otherwise remain manual narration-only.
+6. Structured download retention/history and broader storage management beyond safe temporary cleanup.
+7. Public authentication before any non-localhost deployment.
 
 ## Compliance
 
-No external AI API, hosted model, paid AI service or API key is required. Content generation is deterministic and user research sources are not fabricated. This report does not claim full mission completion.
+No hosted AI model, external generation API, paid API or API key is required. Research references are user-supplied; the app does not claim automatic web research. This report does not claim full mission completion.

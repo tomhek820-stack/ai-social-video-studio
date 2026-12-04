@@ -9,7 +9,7 @@ Enter a topic, intended message/audience, verified research notes and references
 For news and facts projects, attach sources. The quality report warns when factual content has no references.
 
 ## 3. Edit the script and storyboard
-Open the saved project. Edit the full script and save it. Each scene supports narration, visual description, caption and duration. Save a scene, move it up/down, duplicate it, delete it or add a new scene. Scene changes persist in SQLite.
+Open the saved project. Edit the full script and save it. The duration-weighted timeline summarizes scene lengths. Each scene supports narration, visual description, caption, subtitle text, camera movement and duration. Generate a real scene-art preview before rendering. Save a scene, move it up/down, duplicate it, delete it or add a new scene. Scene changes persist in SQLite.
 
 ## 4. Manage media
 Upload images, videos and audio. Files are checked by extension, signature and actual content; maximum request size is 250MB. Add a license/source note. Preview uploaded media and use Replace to atomically replace an asset with a validated file of the same extension.

@@ -22,6 +22,15 @@ class ApiTests(unittest.TestCase):
         self.assertIn('dir="rtl"',response.get_data(as_text=True))
         self.assertIn("محرر السيناريو الكامل",response.get_data(as_text=True))
 
+    def test_system_health_reports_local_dependencies_and_resources(self):
+        response=self.client.get("/api/system/health")
+        self.assertEqual(response.status_code,200)
+        report=response.get_json()
+        self.assertIn("ffmpeg",report["tools"])
+        self.assertIn("ffprobe",report["tools"])
+        self.assertIsInstance(report["storage_free_mb"],int)
+        self.assertIsInstance(report["database"],bool)
+
     def test_project_create_edit_duplicate_delete_and_storyboard(self):
         with patch("app.server.threading.Thread.start"):
             response=self.client.post("/api/projects",json={"topic":"اختبار واجهة","duration":30,"style":"education","profile":"square","brief":"رسالة الفيديو التعليمية","research_notes":"ملاحظة موثقة","references":"https://example.org/reference"})

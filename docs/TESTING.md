@@ -16,7 +16,7 @@ Coverage includes:
 - Video timestamp extraction from a locally generated MP4, selected-frame preview, project ZIP export/import and a real MP4 render using that video frame.
 - Actual crossfade rendering with FFmpeg xfade and output-duration verification; hard cuts remain covered by existing render tests.
 - Animated title/lower-third encoding through a separate RGBA overlay, with real FFmpeg MP4 and ffprobe verification.
-- Drag/drop/keyboard timeline wiring smoke assertions plus API reorder tests; real browser drag event simulation and Android touch behavior remain manual.\n- Persistent job history and download center only expose existing, whitelisted artifacts inside the output root.\n- Active subprocess cancellation uses a real long-running child process and verifies prompt termination; passed in run 47437890475.
+- Drag/drop/keyboard timeline wiring smoke assertions plus API reorder tests; real browser drag event simulation and Android touch behavior remain manual.\n- Persistent job history and download center only expose existing, whitelisted artifacts inside the output root; active-job resume/cancel and history audio-mixer wiring have smoke assertions.\n- Active subprocess cancellation uses a real long-running child process and verifies prompt termination; passed in run 47437890475.
 - Arabic deterministic script roles, factual-reference warnings and SRT output including numeric-string durations.
 - Actual FFmpeg MP4 creation and ffprobe verification for all three aspect ratios, camera movements and draft/standard/high encoding presets (36-test CI run 47438771448).
 - Actual narration/music mixing, trimming, synchronization, fades, ducking, normalization and audio stream/duration verification.

@@ -13,6 +13,7 @@
 - [x] Arabic font discovery, shaping and text wrapping.
 - [x] Per-scene zoom, pan-left, pan-right and static camera movement.
 - [x] Per-scene cut/crossfade transitions rendered by FFmpeg xfade.
+- [ ] Verify animated title/lower-third overlay in the newly added real-MP4 CI test.
 - [x] Vertical, landscape and square MP4 profiles with quality presets.
 - [x] Editable SRT and burned-in Arabic subtitle layer with position controls.
 - [x] User narration/music upload, synchronization, trimming, fades, ducking and normalization.
@@ -22,7 +23,7 @@
 
 ## Remaining product work
 - [ ] Human browser/device verification of drag/drop timeline and Arabic subtitle readability on Android.
-- [ ] Kinetic typography, animated lower thirds, layered motion graphics and parallax.
+- [ ] Advanced kinetic typography presets, animated lower thirds, layered motion graphics and parallax.
 - [ ] Local Arabic TTS synthesis only if a redistributable voice is verified on Termux/Linux.
 - [ ] Include all unrelated media-library assets in portable project export.
 - [ ] Download history, preview/resource management and safe storage cleanup.

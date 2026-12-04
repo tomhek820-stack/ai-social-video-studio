@@ -182,6 +182,12 @@ def create_scene(scene, path, index):
         draw.polygon([(400,1500),(820,1050),(1080,1500)],
                      fill=(35,80,100))
 
+    svg_source=str(scene.get("svg_overlay","") or "").strip()
+    if svg_source:
+        from engine.svg_overlay import render_svg_overlay
+        img=Image.alpha_composite(img.convert("RGBA"),render_svg_overlay(svg_source,W,H)).convert("RGB")
+        draw=ImageDraw.Draw(img)
+
     # Cinematic foreground and title
     overlay=Image.new("RGBA",(W,H),(0,0,0,0))
     od=ImageDraw.Draw(overlay)

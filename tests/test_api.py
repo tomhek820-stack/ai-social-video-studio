@@ -74,6 +74,46 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(response.status_code,400)
 
     @unittest.skipUnless(shutil.which("ffmpeg") and shutil.which("ffprobe"),"FFmpeg/ffprobe unavailable")
+    def test_video_upload_frame_preview_project_roundtrip_and_real_mp4_render(self):
+        with tempfile.TemporaryDirectory() as media_dir, tempfile.TemporaryDirectory() as output_dir, tempfile.TemporaryDirectory() as source_dir:
+            old_uploads,old_out=server.UPLOADS,server.OUT
+            server.UPLOADS,server.OUT=media_dir,output_dir
+            try:
+                source=os.path.join(source_dir,"red-source.mp4")
+                subprocess.run(["ffmpeg","-hide_banner","-loglevel","error","-y","-f","lavfi","-i","color=c=red:s=160x120:r=10:d=2","-c:v","libx264","-pix_fmt","yuv420p",source],check=True,capture_output=True,timeout=30)
+                with open(source,"rb") as stream:
+                    uploaded=self.client.post("/api/media",data={"file":(io.BytesIO(stream.read()),"red-source.mp4"),"license":"فيديو اختباري مولد محلياً"},content_type="multipart/form-data")
+                self.assertEqual(uploaded.status_code,201,uploaded.get_json())
+                filename=uploaded.get_json()["filename"]
+                project={"title":"اختبار خلفية الفيديو","topic":"اختبار","duration":2,"style":"documentary","profile":"vertical","quality":"draft",
+                         "scenes":[{"duration":2,"narration":"مشهد اختبار","visual":"خلفية فيديو حمراء","caption":"اختبار","subtitle":"إطار فيديو","media_filename":filename,"media_timestamp":0.5}]}
+                project_id=server.store.save_project(project)
+                preview=self.client.get(f"/api/projects/{project_id}/scenes/0/preview")
+                self.assertEqual(preview.status_code,200,preview.get_data(as_text=True))
+                self.assertEqual(preview.mimetype,"image/jpeg")
+                with Image.open(io.BytesIO(preview.data)) as rendered:
+                    red,green,blue=rendered.convert("RGB").getpixel((300,300))
+                    self.assertGreater(red,green*2)
+                exported=self.client.get(f"/api/projects/{project_id}/export")
+                self.assertEqual(exported.status_code,200)
+                imported=self.client.post("/api/projects/import",data={"file":(io.BytesIO(exported.data),"video-project.zip")},content_type="multipart/form-data")
+                self.assertEqual(imported.status_code,201,imported.get_json())
+                restored=server.store.get_project(imported.get_json()["id"])["data"]["scenes"][0]
+                self.assertTrue(restored["media_filename"].endswith(".mp4"))
+                self.assertEqual(restored["media_timestamp"],0.5)
+                self.assertEqual(self.client.get(f"/api/projects/{imported.get_json()['id']}/scenes/0/preview").status_code,200)
+                job_id=server.store.create_job(project_id=project_id,output_dir=os.path.join(output_dir,"unused"))
+                server._run_job(job_id,project,__import__("threading").Event())
+                job=server.store.get_job(job_id)
+                self.assertEqual(job["status"],"done",job.get("error"))
+                final=os.path.join(output_dir,job_id,"final.mp4")
+                report=server.probe_media(final)
+                self.assertTrue(report["ok"],report)
+                self.assertEqual((report["video"]["width"],report["video"]["height"]),(1080,1920))
+            finally:
+                server.UPLOADS,server.OUT=old_uploads,old_out
+
+    @unittest.skipUnless(shutil.which("ffmpeg") and shutil.which("ffprobe"),"FFmpeg/ffprobe unavailable")
     def test_audio_mix_api_replaces_video_only_after_validation(self):
         with tempfile.TemporaryDirectory() as out:
             old_out=server.OUT; server.OUT=out

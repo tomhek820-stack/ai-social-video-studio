@@ -8,10 +8,10 @@
 
 - Repository: tomhek820-stack/ai-social-video-studio
 - Branch: codex/mission-foundation
-- Last verified branch commit: 164c708a9d76a6888c5c6565db312fa316d40e99
-- GitHub Actions run: 47440198785 — SUCCESS
+- Last verified code commit: 2c190594aa71c8361b31c616030c29993b351511
+- GitHub Actions run: 47441513268 — SUCCESS
 - Python compilation: PASS
-- Automated tests: 37 passed in 30.568 seconds
+- Automated tests: 41 passed in 39.197 seconds
 - Real MP4 output and ffprobe checks: PASS
 - Vertical, landscape and square output: PASS
 - Draft, standard and high quality profiles: PASS
@@ -19,6 +19,8 @@
 - FFmpeg crossfade and animated lower-third MP4 tests: PASS
 - Save-edited-project and rerender endpoint: PASS, including actual MP4 and duplicate-job guard
 - Narration/music mix and AAC verification: PASS
+- Optional local eSpeak NG Arabic WAV synthesis, media-library persistence and direct mixer integration: PASS
+- Configurable per-scene subtitle color, size, panel opacity and outline: PASS
 - Active FFmpeg cancellation, rotating logs and safe temporary cleanup: PASS
 - Persistent job history, resumable active jobs, history-based audio mixer and download allowlist: PASS
 
@@ -26,7 +28,7 @@
 
 Create project → deterministic script → editable storyboard → image/video background selection → local video frame extraction → title/lower-third animation → crossfade/camera motion → Arabic SRT and burned subtitle layer → FFmpeg MP4 render → user narration/music mix → ffprobe quality report → persistent download history.
 
-The complete cycle is supported locally without external AI APIs or API keys. Narration is supplied by user upload; local Arabic TTS synthesis is not shipped.
+The complete cycle is supported locally without external AI APIs or API keys. Narration can be user-uploaded or synthesized as WAV through an optional installed eSpeak NG Arabic voice; the latter is synthetic, not human-quality.
 
 ## Remaining blockers
 
@@ -34,7 +36,7 @@ The complete cycle is supported locally without external AI APIs or API keys. Na
 2. Android/Termux memory, rendering performance and process restart testing.
 3. Browser drag/drop timeline and local settings behavior on actual mobile browsers.
 4. Parallax, SVG scene authoring and advanced kinetic typography.
-5. Verified local Arabic TTS synthesis; otherwise remain manual narration-only.
+5. Human-quality Arabic TTS is not provided; optional eSpeak NG synthesis is available when the local binary and Arabic voice are installed, with manual upload as fallback.
 6. Download retention policies, browser download execution QA and broader storage management beyond safe temporary cleanup.
 7. Public authentication before any non-localhost deployment.
 

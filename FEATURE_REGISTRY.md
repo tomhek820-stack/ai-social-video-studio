@@ -116,7 +116,7 @@ Every original mission item is retained below and assigned an evidence-based sta
 - [IMPLEMENTED] Video download — completed-job download route and UI link; successful browser download test pending.
 - [IMPLEMENTED] Subtitle download — SRT artifact link.
 - [IMPLEMENTED] Script download — JSON artifact link.
-- [NOT IMPLEMENTED] Project export — portable project package/import is pending.
+- [TESTED] Project export — ZIP export/import including referenced image backgrounds is covered by tests/test_api.py; unrelated media-library assets are excluded.
 - [IMPLEMENTED] Social captions — project description and script output.
 - [IMPLEMENTED] Hashtags — deterministic metadata.
 - [IMPLEMENTED] Metadata — project script, description, references and quality report.

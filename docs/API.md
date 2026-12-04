@@ -9,7 +9,7 @@ The Flask app binds to 127.0.0.1 by default.
 | GET | /api/projects | List saved projects |
 | POST | /api/projects | Create project and start render |
 | GET/PUT/DELETE | /api/projects/{id} | Read, update or delete project |
-| POST | /api/projects/{id}/duplicate | Duplicate project |
+| POST | /api/projects/{id}/duplicate | Duplicate project |\n| POST | /api/projects/{id}/render | Save/render an edited project again; rejects duplicate active jobs |
 | GET | /api/projects/{id}/export | Export project and all referenced scene images/videos as ZIP |
 | POST | /api/projects/import | Import a validated project ZIP with referenced image/video assets |
 | POST | /api/projects/{id}/scenes | Add storyboard scene |

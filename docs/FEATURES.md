@@ -1,41 +1,34 @@
 # Feature Implementation Status
 
-Legend:
-- IMPLEMENTED: Present in current code.
-- PARTIAL: Basic implementation exists.
-- PLANNED: Not implemented.
-- NOT VERIFIED: Requires runtime testing.
+Statuses are evidence-based: IMPLEMENTED means code exists; TESTED requires a passing automated/runtime record; PARTIAL means usable but incomplete; BLOCKED means dependency or environment prevents delivery.
 
-| Feature | Status | Notes |
+| Feature | Status | Evidence / limitation |
 |---|---|---|
-| Arabic RTL interface | IMPLEMENTED | Flask HTML interface |
-| Topic submission | IMPLEMENTED | Basic form |
-| Scene planning | PARTIAL | Template-based |
-| Documentary content | PARTIAL | Theme detection |
-| Storytelling content | PARTIAL | Basic templates |
-| Educational content | PARTIAL | Basic templates |
-| Advertising content | PARTIAL | Basic templates |
-| Graphic scene generation | IMPLEMENTED | Pillow |
-| Photorealistic visuals | PLANNED | No generation model |
-| Camera zoom | IMPLEMENTED | FFmpeg zoompan |
-| Fade effects | IMPLEMENTED | Basic fades |
-| SRT subtitle generation | IMPLEMENTED | Timing from scenes |
-| Burned-in subtitles | PLANNED | Not integrated |
-| Arabic TTS | PLANNED | No renderer integration |
-| Background music | PLANNED | Not integrated |
-| Sound effects | PLANNED | Not integrated |
-| MP4 export | IMPLEMENTED | FFmpeg |
-| 1080x1920 export | IMPLEMENTED | Vertical preset |
-| 16:9 export | PLANNED | Not implemented |
-| 1:1 export | PLANNED | Not implemented |
-| Job status | PARTIAL | In-memory dictionary |
-| Persistent job queue | PLANNED | SQLite recommended |
-| Video download | IMPLEMENTED | Flask download route |
-| Video validation | PLANNED | ffprobe integration |
-| Authentication | PLANNED | Required before public deployment |
-| GitHub Actions syntax check | IMPLEMENTED | Basic CI workflow |
-| Cloud rendering | PLANNED | Workflow currently does not render videos |
-| Mobile web interface | IMPLEMENTED | Responsive basic interface |
-| Production hosting | PLANNED | Not deployed |
+| Arabic RTL responsive interface | IMPLEMENTED | Flask page, mobile viewport and RTL |
+| Topic-to-script generation | PARTIAL | Deterministic templates; no LLM inference |
+| Content styles | PARTIAL | Documentary, story, education, advertising, news, facts and motivation identifiers; templates remain generic |
+| SQLite projects | IMPLEMENTED | engine/store.py; CRUD and duplication routes |
+| Persistent render jobs | IMPLEMENTED | SQLite status/progress/error; interrupted jobs recovered as errors |
+| Scene planning and validation | IMPLEMENTED | engine/quality.py validates scene content and duration |
+| Scene editing | PARTIAL | Project JSON can be edited and saved; no dedicated visual scene timeline yet |
+| Media uploads | IMPLEMENTED | Images/video/audio; extension allowlist, secure names, 250MB cap, attribution metadata |
+| Media library browsing/replacement | PARTIAL | Upload and direct preview path exist; rich library management/replacement UI remains |
+| Original graphic scenes | IMPLEMENTED | Pillow-generated illustrations, not photorealistic footage |
+| Camera zoom and fades | IMPLEMENTED | FFmpeg zoompan and fades |
+| Landscape / vertical / square output | IMPLEMENTED | Renderer profiles 16:9, 9:16 and 1:1 |
+| Draft / standard / high encoding | IMPLEMENTED | FFmpeg preset and CRF selection |
+| MP4 stream validation | IMPLEMENTED | ffprobe quality probe; test evidence pending CI |
+| SRT generation | IMPLEMENTED | UTF-8 scene-timed SRT |
+| Burned-in Arabic subtitles | BLOCKED | Requires verified libass/font shaping and visual regression evidence |
+| Arabic TTS | PARTIAL | Local engine/voice discovery only; no verified bundled Arabic voice or synthesis path |
+| Manual narration upload | PARTIAL | Audio files can be uploaded; editor synchronization/mix UI is not yet connected |
+| Audio mixing / ducking / normalization | PARTIAL | Local mixing helper exists; end-user workflow and full audio QA remain |
+| Persistent jobs after restart | IMPLEMENTED | In-flight jobs are explicitly marked interrupted, not falsely resumed |
+| Cancellation / retry | PLANNED | Not yet exposed |
+| Quality report | IMPLEMENTED | JSON validation report accompanies verified renders |
+| Download restrictions | IMPLEMENTED | Whitelisted artifact names and completed-job check |
+| Authentication / public deployment | BLOCKED | Localhost-only server; no multi-user security/authentication |
+| GitHub CI | IMPLEMENTED | Unit + FFmpeg integration workflow added; result tracked in evidence ledger |
+| Cloud rendering / hosting | PLANNED | No hosted service; CI is not permanent hosting |
 
-Do not mark a feature as implemented without code and runtime evidence.
+Do not upgrade a status to TESTED until its corresponding CI/runtime evidence is recorded.

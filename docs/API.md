@@ -17,6 +17,7 @@ The Flask app binds to 127.0.0.1 by default.
 | POST | /api/projects/{id}/scenes/reorder | Reorder scenes |
 | POST | /api/projects/{id}/scenes/{index}/duplicate | Duplicate scene |
 | GET | /api/projects/{id}/scenes/{index}/preview | Generate a JPEG scene preview; video backgrounds are extracted at media_timestamp |
+| GET | /api/jobs | List persistent production history and only existing whitelisted downloads |
 | GET | /api/jobs/{id} | Read persistent job status |
 | POST | /api/jobs/{id}/cancel | Request cooperative cancellation |
 | POST | /api/jobs/{id}/retry | Retry a failed/cancelled job |

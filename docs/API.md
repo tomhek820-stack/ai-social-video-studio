@@ -10,18 +10,19 @@ The Flask app binds to 127.0.0.1 by default.
 | POST | /api/projects/{id}/duplicate | Duplicate project |
 | POST | /api/projects/{id}/scenes | Add storyboard scene |
 | PUT/DELETE | /api/projects/{id}/scenes/{index} | Edit/delete scene |
-| POST | /api/projects/{id}/scenes/reorder | Reorder scenes with index list |
+| POST | /api/projects/{id}/scenes/reorder | Reorder scenes |
 | POST | /api/projects/{id}/scenes/{index}/duplicate | Duplicate scene |
+| GET | /api/projects/{id}/scenes/{index}/preview | Generate actual Pillow scene preview JPEG |
 | GET | /api/jobs/{id} | Read persistent job status |
 | POST | /api/jobs/{id}/cancel | Request cooperative cancellation |
 | POST | /api/jobs/{id}/retry | Retry a failed/cancelled job |
 | GET | /api/audio/capabilities | Discover local audio tools/voices |
-| POST | /api/jobs/{id}/mix-audio | Mix uploaded narration and optional music |
+| POST | /api/jobs/{id}/mix-audio | Mix narration/music with trim, sync, fades, ducking and normalization |
 | GET/POST | /api/media | List or upload media |
 | PUT | /api/media/{filename} | Replace validated media |
 | GET | /media/{filename} | Preview an uploaded media asset |
 | GET | /download/{job_id}/{filename} | Download whitelisted completed-job artifacts |
 
-JSON project endpoints use UTF-8. Media endpoints use multipart/form-data. Download filenames are restricted to final.mp4, subtitles.srt, script.json and quality.json. Audio mixing requires a completed job and a valid narration upload.
+Project endpoints use JSON. Media endpoints use multipart/form-data. Download filenames are restricted to final.mp4, subtitles.srt, script.json and quality.json. Audio mixing requires a completed job and a valid narration upload.
 
 This is a local single-user API, not a public authenticated interface. Do not expose it directly to the internet.

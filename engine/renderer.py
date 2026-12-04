@@ -4,7 +4,15 @@ import subprocess
 import math
 import random
 import threading
+import textwrap
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
+
+try:
+    import arabic_reshaper
+    from bidi.algorithm import get_display
+except ImportError:
+    arabic_reshaper = None
+    get_display = None
 
 W, H = 1080, 1920
 FPS = 30
@@ -12,13 +20,19 @@ _RENDER_LOCK = threading.RLock()
 
 def get_font(size):
     paths = [
+        os.environ.get("STUDIO_FONT", ""),
         "/system/fonts/NotoNaskhArabic-Regular.ttf",
         "/system/fonts/NotoSansArabic-Regular.ttf",
+        "/usr/share/fonts/truetype/noto/NotoNaskhArabic-Regular.ttf",
+        "/usr/share/fonts/truetype/noto/NotoSansArabic-Regular.ttf",
         "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
     ]
-    for p in paths:
-        if os.path.exists(p):
-            return ImageFont.truetype(p, size)
+    for path in paths:
+        if path and os.path.isfile(path):
+            try:
+                return ImageFont.truetype(path, size)
+            except OSError:
+                continue
     return ImageFont.load_default()
 
 def gradient(top, bottom):
@@ -32,13 +46,39 @@ def gradient(top, bottom):
     return img
 
 def draw_text(draw, text, y, size, color="white"):
-    try:
-        draw.text((W//2,y), text, font=get_font(size),
-                  fill=color, anchor="mm", direction="rtl",
-                  stroke_width=2, stroke_fill=(0,0,0))
-    except Exception:
-        draw.text((W//2,y), text, font=get_font(size),
-                  fill=color, anchor="mm")
+    text = str(text)
+    font = get_font(size)
+    max_width = W - 150
+    words = text.split()
+    lines, line = [], ""
+    for word in words:
+        candidate = (line + " " + word).strip()
+        if line and draw.textbbox((0, 0), candidate, font=font)[2] > max_width:
+            lines.append(line)
+            line = word
+        else:
+            line = candidate
+    if line:
+        lines.append(line)
+    if not lines:
+        lines = [text]
+    if arabic_reshaper and get_display:
+        lines = [get_display(arabic_reshaper.reshape(part)) for part in lines]
+        direction = None
+    else:
+        direction = "rtl"
+    line_height = size + 12
+    start_y = y - ((len(lines)-1) * line_height // 2)
+    for index, part in enumerate(lines[:3]):
+        kwargs = {"font": font, "fill": color, "anchor": "mm",
+                  "stroke_width": 2, "stroke_fill": (0, 0, 0)}
+        if direction:
+            kwargs["direction"] = direction
+        try:
+            draw.text((W//2, start_y + index*line_height), part, **kwargs)
+        except (TypeError, ValueError):
+            kwargs.pop("direction", None)
+            draw.text((W//2, start_y + index*line_height), part, **kwargs)
 
 def stars(draw, seed=1):
     random.seed(seed)

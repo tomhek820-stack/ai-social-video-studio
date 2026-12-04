@@ -357,7 +357,7 @@ def _render_unlocked(project,outdir,progress_callback=None,cancel_event=None):
     else:
         listing=os.path.join(outdir,"list.txt")
         with open(listing,"w",encoding="utf-8") as stream:
-            for clip in clips: stream.write("file '"+clip+"'\\n")
+            for clip in clips: stream.write("file '"+clip+"'\n")
         result=subprocess.run(["ffmpeg","-y","-f","concat","-safe","0","-i",listing,
                                "-c","copy","-movflags","+faststart",output],
                               check=False,capture_output=True,text=True,timeout=3600)

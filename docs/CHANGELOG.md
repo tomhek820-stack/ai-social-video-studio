@@ -8,7 +8,7 @@
 - Added a real-MP4 integration test and editor wiring assertions; CI run 47437059278 passed 31 tests in 17.515 seconds.
 - No external APIs or API keys.
 
-## 2026-12-05 — Production history, navigation and preferences (32-test CI passed)\n- Added a persistent job-history endpoint and dashboard download center.\n- Only existing, whitelisted artifacts inside the output root are linked for completed jobs.\n- Added responsive Arabic navigation anchors and local browser-persisted default profile/quality preferences; CI run 47437499344 passed 32 tests.\n\n## 2026-12-05 — Video backgrounds, crossfades and timeline controls
+## 2026-12-05 — Active FFmpeg cancellation (CI pending)\n- Replaced blocking FFmpeg subprocess.run calls in scene encoding and final assembly with a bounded Popen/communicate loop.\n- Cancellation now terminates an in-flight encoder, escalates to kill after five seconds and reports a real cancelled state.\n- Added a subprocess termination test.\n\n## 2026-12-05 — Production history, navigation and preferences (32-test CI passed)\n- Added a persistent job-history endpoint and dashboard download center.\n- Only existing, whitelisted artifacts inside the output root are linked for completed jobs.\n- Added responsive Arabic navigation anchors and local browser-persisted default profile/quality preferences; CI run 47437499344 passed 32 tests.\n\n## 2026-12-05 — Video backgrounds, crossfades and timeline controls
 - Storyboard media picker supports uploaded videos as scene backgrounds with a per-scene timestamp.
 - FFmpeg extracts a verified frame locally; previews and final renders use the same extracted frame.
 - Portable project ZIP preserves referenced video assets and timestamps.

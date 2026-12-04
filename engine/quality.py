@@ -28,7 +28,7 @@ def validate_project(project):
             total+=max(0,duration)
             if len(str(s.get("caption",""))) > 100: warnings.append(f"المشهد {i}: النص طويل")
         if total>1800: errors.append("مدة المشروع تتجاوز 30 دقيقة")
-    profile=project.get("profile","vertical")
+    profile=project.get("profile","vertical") if isinstance(project,dict) else "vertical"
     if profile not in PROFILES: errors.append("نسبة أبعاد غير مدعومة")
     return {"ok":not errors,"errors":errors,"warnings":warnings,
             "scene_count":len(scenes) if isinstance(scenes,list) else 0}

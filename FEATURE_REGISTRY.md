@@ -38,7 +38,7 @@ Every original mission item is retained below and assigned an evidence-based sta
 - [TESTED] Safe per-scene SVG primitive overlays — editable scene field, bounded viewBox, rect/circle/ellipse/line/polygon/polyline, script/external-resource rejection, preview pixels and real FFmpeg MP4 frame verification; CI run 47443052461.
 - [PARTIAL] Layered compositions and cinematic overlays; advanced compositing pending.
 - [TESTED] Animated titles and lower thirds — separate transparent Pillow overlay, slide-up/fade/static modes and editable kicker text; real MP4 test passed in CI run 47437059278.
-- [TESTED] Two-layer SVG parallax — background slow zoom and independently moving transparent SVG foreground, verified by two extracted MP4 frames and bounding-box displacement in CI run 47443743353.
+- [TESTED] Two-layer SVG parallax — background slow zoom and independently moving transparent SVG foreground, verified by two extracted MP4 frames and bounding-box displacement in CI run 47444026301.
 - [TESTED] Camera zoom/pan, scene fade in/out and crossfade transitions.
 - [IMPLEMENTED] Opening/ending scene roles and title treatments.
 - [IMPLEMENTED] Deterministic visual templates.

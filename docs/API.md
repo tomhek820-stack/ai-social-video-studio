@@ -14,7 +14,7 @@ The Flask app binds to 127.0.0.1 by default.
 | PUT/DELETE | /api/projects/{id}/scenes/{index} | Edit/delete scene |
 | POST | /api/projects/{id}/scenes/reorder | Reorder scenes |
 | POST | /api/projects/{id}/scenes/{index}/duplicate | Duplicate scene |
-| GET | /api/projects/{id}/scenes/{index}/preview | Generate actual Pillow scene preview JPEG |
+| GET | /api/projects/{id}/scenes/{index}/preview | Generate actual Pillow scene preview JPEG, including an optional uploaded image background |
 | GET | /api/jobs/{id} | Read persistent job status |
 | POST | /api/jobs/{id}/cancel | Request cooperative cancellation |
 | POST | /api/jobs/{id}/retry | Retry a failed/cancelled job |

@@ -26,6 +26,6 @@ Statuses are evidence-based. IMPLEMENTED means code exists; TESTED requires a pa
 | Persistent jobs / progress / cancellation / retry | TESTED | SQLite history, progress, retry and active FFmpeg process termination; CI run 47437890475 |
 | Standalone render CLI and Actions artifact | TESTED | MP4/script/SRT/quality package |
 | System health / Termux scripts | TESTED | Offline module/binary/disk/RAM checks |
-| Main navigation and local export preferences | IMPLEMENTED | Responsive Arabic section navigation and browser-local profile/quality preferences; actual browser persistence review pending |\n| Rotating diagnostics and safe temporary cleanup | IN_PROGRESS | Rotating local log module and output-only temporary-file cleanup implemented; CI pending |\n| Public hosting / authentication | BLOCKED | Localhost-only single-user app |
+| Main navigation and local export preferences | IMPLEMENTED | Responsive Arabic section navigation and browser-local profile/quality preferences; actual browser persistence review pending |\n| Rotating diagnostics and safe temporary cleanup | TESTED | Rotating file test and output-only cleanup preservation test; CI run 47438427758 passed 35 tests |\n| Public hosting / authentication | BLOCKED | Localhost-only single-user app |
 
 Do not upgrade a status to TESTED until the latest GitHub Actions run passes and evidence is recorded in docs/evidence/.

@@ -21,6 +21,8 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(response.status_code,200)
         self.assertIn('dir="rtl"',response.get_data(as_text=True))
         self.assertIn("محرر السيناريو الكامل",response.get_data(as_text=True))
+        self.assertIn('aria-label="التنقل الرئيسي"',response.get_data(as_text=True))
+        self.assertIn('href="#history-section"',response.get_data(as_text=True))
         self.assertIn("segment.draggable=true",response.get_data(as_text=True))
         self.assertIn("reorderScenes(from,index)",response.get_data(as_text=True))
         self.assertIn("transition_duration",response.get_data(as_text=True))

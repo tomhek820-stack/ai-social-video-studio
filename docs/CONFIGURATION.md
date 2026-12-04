@@ -10,4 +10,6 @@
 
 The web server binds to 127.0.0.1. Upload requests are limited to 250MB. FFmpeg and ffprobe must be available on PATH. Arabic shaping uses arabic-reshaper and python-bidi; a readable Arabic font such as Noto Naskh Arabic or Noto Sans Arabic is recommended.
 
+Run bash scripts/check_system.py to inspect installed Python modules, FFmpeg/ffprobe, free disk and available RAM. The /health endpoint reports readiness; /api/system/health provides detailed local resource data.
+
 SQLite databases, output files and uploads are excluded from Git. Back them up separately.

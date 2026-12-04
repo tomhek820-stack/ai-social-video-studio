@@ -47,7 +47,7 @@ def gradient(top, bottom):
             pix[x,y] = c
     return img
 
-def draw_text(draw, text, y, size, color="white"):
+def draw_text(draw, text, y, size, color="white", stroke_width=2, stroke_fill=(0,0,0)):
     text = str(text)
     font = get_font(size)
     max_width = W - 150
@@ -73,7 +73,7 @@ def draw_text(draw, text, y, size, color="white"):
     start_y = y - ((len(lines)-1) * line_height // 2)
     for index, part in enumerate(lines[:3]):
         kwargs = {"font": font, "fill": color, "anchor": "mm",
-                  "stroke_width": 2, "stroke_fill": (0, 0, 0)}
+                  "stroke_width": int(stroke_width), "stroke_fill": stroke_fill}
         if direction:
             kwargs["direction"] = direction
         try:
@@ -194,12 +194,19 @@ def create_scene(scene, path, index):
     if subtitle_text:
         position=scene.get("subtitle_position","lower")
         subtitle_y={"upper":390,"middle":H//2,"lower":H-560}.get(position,H-560)
+        subtitle_size=max(24,min(56,int(scene.get("subtitle_font_size",36))))
+        panel_opacity=max(0,min(220,int(scene.get("subtitle_bg_opacity",165))))
+        outline_width=max(0,min(8,int(scene.get("subtitle_outline_width",2))))
+        palette={"white":(255,255,255),"yellow":(255,220,90),"cyan":(105,235,230)}
+        subtitle_color=palette.get(scene.get("subtitle_color","white"),palette["white"])
+        panel_half=max(92,subtitle_size*3)
         subtitle_layer=Image.new("RGBA",(W,H),(0,0,0,0))
         subtitle_draw=ImageDraw.Draw(subtitle_layer)
-        subtitle_draw.rounded_rectangle((70,subtitle_y-112,W-70,subtitle_y+112),radius=28,fill=(0,0,0,165))
+        subtitle_draw.rounded_rectangle((70,subtitle_y-panel_half,W-70,subtitle_y+panel_half),radius=28,fill=(0,0,0,panel_opacity))
         img=Image.alpha_composite(img.convert("RGBA"),subtitle_layer).convert("RGB")
         draw=ImageDraw.Draw(img)
-        draw_text(draw,subtitle_text[:220],subtitle_y,36,"white")
+        draw_text(draw,subtitle_text[:220],subtitle_y,subtitle_size,subtitle_color,
+                  stroke_width=outline_width,stroke_fill=(0,0,0))
     draw.line((180,H-220,W-180,H-220),fill=(65,210,190),width=5)
     draw_text(draw,"AI SOCIAL VIDEO STUDIO",H-145,28,
               (100,225,205))

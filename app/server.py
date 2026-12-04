@@ -95,7 +95,7 @@ function renderStoryboard(){
  data.scenes.forEach((scene,index)=>{
   const card=document.createElement('div');card.className='item';
   const title=document.createElement('b');title.textContent='المشهد '+(index+1);card.appendChild(title);
-  const fields={narration:'التعليق الصوتي',visual:'الوصف البصري',caption:'النص الظاهر',subtitle:'نص الترجمة'};
+  const fields={narration:'التعليق الصوتي',visual:'الوصف البصري',caption:'عنوان المشهد',lower_third:'الشريط السفلي / اسم المتحدث',subtitle:'نص الترجمة'};
   Object.entries(fields).forEach(([key,label])=>{const l=document.createElement('label');l.textContent=label;const input=document.createElement('textarea');input.value=scene[key]||'';input.dataset.field=key;card.append(l,input)});
   const l=document.createElement('label');l.textContent='المدة بالثواني';const duration=document.createElement('input');duration.type='number';duration.min='1';duration.max='600';duration.value=scene.duration;duration.dataset.field='duration';card.append(l,duration);
   const cameraLabel=document.createElement('label');cameraLabel.textContent='حركة الكاميرا';const camera=document.createElement('select');camera.dataset.field='camera_movement';[['slow_zoom','تقريب بطيء'],['pan_left','تحريك لليسار'],['pan_right','تحريك لليمين'],['static','ثابت']].forEach(([value,label])=>{const option=document.createElement('option');option.value=value;option.textContent=label;camera.appendChild(option)});camera.value=scene.camera_movement||'slow_zoom';card.append(cameraLabel,camera);
@@ -108,6 +108,10 @@ function renderStoryboard(){
   const transitionDurationWrap=document.createElement('div');transitionDurationWrap.append(transitionDurationLabel,transitionDuration);
   const syncTransition=()=>{transitionDurationWrap.hidden=transition.value!=='crossfade'};
   transition.onchange=syncTransition;syncTransition();card.append(transitionLabel,transition,transitionDurationWrap);
+  const titleAnimationLabel=document.createElement('label');titleAnimationLabel.textContent='حركة العنوان';
+  const titleAnimation=document.createElement('select');titleAnimation.dataset.field='title_animation';
+  [['slide_up','صعود متحرك'],['fade','ظهور تدريجي'],['static','ثابت']].forEach(([value,label])=>{const option=document.createElement('option');option.value=value;option.textContent=label;titleAnimation.appendChild(option)});
+  titleAnimation.value=scene.title_animation||'fade';card.append(titleAnimationLabel,titleAnimation);
   const mediaLabel=document.createElement('label');mediaLabel.textContent='خلفية من مكتبة الصور والفيديو';
   const mediaSelect=document.createElement('select');mediaSelect.dataset.field='media_filename';
   const noMedia=document.createElement('option');noMedia.value='';noMedia.textContent='استخدم الخلفية الأصلية';mediaSelect.appendChild(noMedia);mediaSelect.value=scene.media_filename||'';

@@ -1,8 +1,8 @@
 # Quality Gate Audit — 2026-12-05
 
-Last verified code commit: 349df7b1ef51024514cc36ec88a8d46b2ec61d73
-GitHub Actions run: 47434521507 — SUCCESS
-Python compilation passed; 25 automated tests passed in 7.070 seconds. This includes actual MP4 renders, all three aspect ratios, audio processing, CLI packaging, project/media APIs, uploaded image-to-scene backgrounds, portable project ZIP roundtrip, scene previews, subtitle pixel-difference and system health.
+Last verified branch head: 8f34e010bd66769d0e28d3d455cd6824f1f95ea0
+GitHub Actions run: 47434741358 — SUCCESS (push and PR checks)
+Python compilation passed; 25 automated tests passed in 8.550 seconds. This includes actual MP4 renders, all three aspect ratios, audio processing, CLI packaging, project/media APIs, uploaded image-to-scene backgrounds, portable project ZIP roundtrip, scene previews, subtitle pixel-difference and system health.
 
 | Gate | Assessment | Evidence / remaining work |
 |---|---|---|
@@ -17,7 +17,7 @@ Python compilation passed; 25 automated tests passed in 7.070 seconds. This incl
 | 9 Export | TESTED | H.264 MP4 profiles and ffprobe dimensions/codec tests |
 | 10 Reliability | PARTIAL | SQLite jobs, progress, restart recovery, cooperative cancellation and retry; hard cancellation not implemented |
 | 11 Security | PARTIAL | Localhost bind, upload limits/content checks, safe names and download allowlist; no public authentication |
-| 12 Testing | TESTED | 25 automated tests passed; run 47434521507 |
+| 12 Testing | TESTED | 25 automated tests passed; run 47434741358 |
 | 13 Documentation | IMPLEMENTED | User guide, API, configuration, troubleshooting, installation, architecture, engine, AI policy, features, roadmap, testing, changelog and evidence |
 | 14 Release | NOT READY | Android visual/resource validation and remaining blockers prevent Beta/RC/Stable claim |
 

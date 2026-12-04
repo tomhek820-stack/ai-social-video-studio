@@ -4,14 +4,15 @@
 - [x] SQLite projects and persistent render jobs.
 - [x] Project CRUD, script editor and interactive storyboard scene operations.
 - [x] Media upload, verification, preview, attribution and replacement.
-- [x] Deterministic Arabic content templates with complete scene roles and social metadata.
-- [x] Arabic font discovery, glyph shaping and text wrapping.
+- [x] Deterministic Arabic content templates and social metadata.
+- [x] Arabic font discovery, glyph shaping and wrapping.
 - [x] Per-scene zoom, pan-left, pan-right and static camera movement.
 - [x] Vertical, landscape and square MP4 profiles with quality presets.
 - [x] SRT generation and ffprobe quality report.
 - [x] User narration/music upload, synchronization, trimming, fades, ducking and normalization.
 - [x] Persistent render progress, cooperative cancellation and retry.
-- [x] CI with actual MP4 profile and audio integration tests.
+- [x] Standalone render CLI and manual GitHub Actions artifact workflow.
+- [x] CI with actual MP4, aspect-ratio, audio and CLI package tests.
 
 ## Remaining product work
 - [ ] Burn-in subtitles with verified Arabic visual regression screenshots.

@@ -8,7 +8,7 @@
 - Added a real-MP4 integration test and editor wiring assertions; CI run 47437059278 passed 31 tests in 17.515 seconds.
 - No external APIs or API keys.
 
-## 2026-12-05 — Video backgrounds, crossfades and timeline controls
+## 2026-12-05 — Production history, navigation and preferences\n- Added a persistent job-history endpoint and dashboard download center.\n- Only existing, whitelisted artifacts inside the output root are linked for completed jobs.\n- Added Arabic navigation anchors and local browser-persisted default profile/quality preferences (CI pending).\n\n## 2026-12-05 — Video backgrounds, crossfades and timeline controls
 - Storyboard media picker supports uploaded videos as scene backgrounds with a per-scene timestamp.
 - FFmpeg extracts a verified frame locally; previews and final renders use the same extracted frame.
 - Portable project ZIP preserves referenced video assets and timestamps.

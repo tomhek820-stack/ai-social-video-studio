@@ -3,7 +3,7 @@
 ## Implemented foundation
 - [x] SQLite projects and persistent render jobs.
 - [x] Project CRUD, content brief/research notes, script editor and interactive storyboard.
-- [x] Scene add/edit/reorder/duplicate/delete, duration timeline and real previews.\n- [ ] Verify save-edits-and-rerender integration test; UI and API are implemented.\n- [x] Persistent production history and download center with verified artifact availability.\n- [x] Responsive Arabic navigation and local persistent default export preferences.
+- [x] Scene add/edit/reorder/duplicate/delete, duration timeline and real previews.\n- [x] Save edits and rerender the same project; integration test renders a real MP4 and verifies duplicate-job protection.\n- [x] Persistent production history and download center with verified artifact availability.\n- [x] Responsive Arabic navigation and local persistent default export preferences.
 - [x] Timeline drag/drop and keyboard reorder controls connected to the scene reorder API (browser/device interaction QA pending).
 - [x] Media upload, verification, preview, attribution and replacement.
 - [x] Assign uploaded images as scene backgrounds.

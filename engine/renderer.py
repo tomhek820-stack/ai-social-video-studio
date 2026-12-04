@@ -101,7 +101,7 @@ def pyramid(draw, x, y, width, height):
         (x,y-height),(x-width//2,y),(x,y)
     ], fill=(225,187,125))
 
-def create_scene(scene, path, index):
+def create_scene(scene, path, index, include_svg=True):
     title = scene.get("caption","مشهد سينمائي")
     topic = str(scene.get("visual","")).lower()
     text = str(scene.get("narration",""))
@@ -183,7 +183,7 @@ def create_scene(scene, path, index):
                      fill=(35,80,100))
 
     svg_source=str(scene.get("svg_overlay","") or "").strip()
-    if svg_source:
+    if svg_source and include_svg:
         from engine.svg_overlay import render_svg_overlay
         img=Image.alpha_composite(img.convert("RGBA"),render_svg_overlay(svg_source,W,H)).convert("RGB")
         draw=ImageDraw.Draw(img)
@@ -319,7 +319,13 @@ def _render_unlocked(project,outdir,progress_callback=None,cancel_event=None):
         clip=os.path.join(outdir,f"clip_{i}.mp4")
 
         W, H = 1080, 1920
-        create_scene(scene,image,i)
+        movement=scene.get("camera_movement","slow_zoom")
+        parallax=movement=="parallax"
+        if parallax and not str(scene.get("svg_overlay","")).strip():
+            raise ValueError("حركة العمق المتوازي تتطلب طبقة SVG أمامية")
+        background_scene=dict(scene)
+        if parallax: background_scene["svg_overlay"]=""
+        create_scene(background_scene,image,i)
         if target_size != (W, H):
             source = Image.open(image).convert("RGB")
             tw, th = target_size
@@ -328,9 +334,21 @@ def _render_unlocked(project,outdir,progress_callback=None,cancel_event=None):
             foreground.thumbnail((tw, th), Image.Resampling.LANCZOS)
             background.paste(foreground, ((tw-foreground.width)//2, (th-foreground.height)//2))
             background.save(image, quality=94)
+        vector_path=None
+        if parallax:
+            from engine.svg_overlay import render_svg_overlay
+            vector=render_svg_overlay(scene["svg_overlay"],1080,1920)
+            if target_size!=(1080,1920):
+                tw,th=target_size
+                scale=min(tw/1080,th/1920)
+                size=(max(1,round(1080*scale)),max(1,round(1920*scale)))
+                vector=vector.resize(size,Image.Resampling.LANCZOS)
+                canvas=Image.new("RGBA",target_size,(0,0,0,0))
+                canvas.alpha_composite(vector,((tw-size[0])//2,(th-size[1])//2))
+                vector=canvas
+            vector_path=os.path.join(outdir,f"vector_{i}.png")
+            vector.save(vector_path)
         W, H = target_size
-
-        movement=scene.get("camera_movement","slow_zoom")
         if movement=="pan_left":
             zoom_expr="1.10"
             x_expr=f"(iw-iw/zoom)*(1-on/{frames})"
@@ -363,27 +381,38 @@ def _render_unlocked(project,outdir,progress_callback=None,cancel_event=None):
             f":y='ih/2-(ih/zoom/2)'"
             f":d={frames}:s={W}x{H}:fps={FPS},settb=AVTB,setpts=PTS-STARTPTS"
         )
-        filter_graph=(
-            f"[0:v]{base_filter}[base];"
-            f"[1:v]format=rgba{title_fade}[title];"
-            f"[base][title]overlay=x=0:y='{title_y}':shortest=1"
-            + (","+",".join(fade_filters) if fade_filters else "")
-            + ",format=yuv420p[vout]"
-        )
+        if parallax:
+            filter_graph=(
+                f"[0:v]{base_filter}[base];"
+                "[1:v]scale=w='trunc(iw*(1+0.012*t)/2)*2':h='trunc(ih*(1+0.012*t)/2)*2':eval=frame,format=rgba[vector];"
+                "[base][vector]overlay=x='(main_w-overlay_w)/2+10*t':y='(main_h-overlay_h)/2-5*t':shortest=1[composed];"
+                f"[2:v]format=rgba{title_fade}[title];"
+                f"[composed][title]overlay=x=0:y='{title_y}':shortest=1"
+                + (","+",".join(fade_filters) if fade_filters else "")
+                + ",format=yuv420p[vout]"
+            )
+        else:
+            filter_graph=(
+                f"[0:v]{base_filter}[base];"
+                f"[1:v]format=rgba{title_fade}[title];"
+                f"[base][title]overlay=x=0:y='{title_y}':shortest=1"
+                + (","+",".join(fade_filters) if fade_filters else "")
+                + ",format=yuv420p[vout]"
+            )
 
         quality = project.get("quality", "standard")
         presets = {"draft": ("ultrafast", "28"), "standard": ("veryfast", "22"), "high": ("medium", "18")}
         if quality not in presets:
             raise ValueError("مستوى الجودة غير مدعوم")
         preset, crf = presets[quality]
-        command=[
-            "ffmpeg","-y","-framerate",str(FPS),"-loop","1","-i",image,
-            "-framerate",str(FPS),"-loop","1","-i",overlay_path,
+        command=["ffmpeg","-y","-framerate",str(FPS),"-loop","1","-i",image]
+        if parallax: command.extend(["-framerate",str(FPS),"-loop","1","-i",vector_path])
+        command.extend(["-framerate",str(FPS),"-loop","1","-i",overlay_path,
             "-filter_complex",filter_graph,"-map","[vout]","-frames:v",str(frames),
             "-c:v","libx264","-preset",preset,
             "-crf",crf,"-pix_fmt","yuv420p",
             "-movflags","+faststart",clip
-        ]
+        ])
         result=_run_ffmpeg(command,timeout=max(120,duration*20),cancel_event=cancel_event)
         if result.returncode:
             raise RuntimeError("فشل ترميز المشهد: " + result.stderr[-1800:])

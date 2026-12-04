@@ -130,6 +130,15 @@ class ApiTests(unittest.TestCase):
                 },content_type="multipart/form-data")
                 self.assertEqual(replaced.status_code,200,replaced.get_json())
                 self.assertEqual(replaced.get_json()["license"],"ترخيص محدث")
+                with patch("app.server.threading.Thread.start"):
+                    created=self.client.post("/api/projects",json={"topic":"صورة خلفية","duration":15}).get_json()
+                project=self.client.get("/api/projects/"+created["id"]).get_json()["project"]["data"]
+                project["scenes"][0]["media_filename"]=response.get_json()["filename"]
+                saved=self.client.put("/api/projects/"+created["id"],json=project)
+                self.assertEqual(saved.status_code,200)
+                preview=self.client.get(f"/api/projects/{created['id']}/scenes/0/preview")
+                self.assertEqual(preview.status_code,200)
+                server.CANCEL_EVENTS.clear()
             finally:
                 server.UPLOADS=old
 

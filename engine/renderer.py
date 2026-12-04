@@ -207,6 +207,7 @@ def _render_unlocked(project,outdir):
         image=os.path.join(outdir,f"scene_{i}.jpg")
         clip=os.path.join(outdir,f"clip_{i}.mp4")
 
+        W, H = 1080, 1920
         create_scene(scene,image,i)
         if target_size != (W, H):
             source = Image.open(image).convert("RGB")

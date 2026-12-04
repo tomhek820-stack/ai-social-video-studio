@@ -10,7 +10,7 @@ Arabic-first, mobile-oriented, local video production studio for Android/Termux 
 - Script editor and storyboard CRUD with a duration-weighted draggable timeline and keyboard reordering.
 - Image and video scene backgrounds; uploaded video frames are extracted at a chosen timestamp using local FFmpeg.
 - Portable project ZIP export/import with referenced scene images and videos.
-- Animated independent title/lower-third layers (slide-up, fade and static), camera movement and cut/crossfade transitions.
+- Animated independent title/lower-third layers (slide-up, fade and static), camera movement, cut/crossfade transitions and safe per-scene SVG vector overlays.
 - Arabic SRT and burned-in subtitle panels with connected glyph shaping and configurable placement.
 - User media upload, validation, preview, license/source metadata and replacement.
 - FFmpeg H.264 MP4 export in vertical 9:16, landscape 16:9 and square 1:1 with draft/standard/high profiles.
@@ -25,7 +25,7 @@ Arabic-first, mobile-oriented, local video production studio for Android/Termux 
 - Graphics are locally composed illustrations and user media, not photorealistic AI footage.
 - Optional Arabic WAV narration can be synthesized locally with an installed eSpeak NG Arabic voice; its speech quality is synthetic, and manual narration upload remains available.
 - Android device-level subtitle readability and browser drag/drop behavior still require manual verification.
-- Advanced parallax and kinetic typography presets remain incomplete.
+- Advanced parallax, kinetic typography and full SVG path/filter/text support remain incomplete.
 - The app is a local single-user tool, not authenticated public hosting.
 
 ## Zero external AI API

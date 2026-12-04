@@ -21,6 +21,9 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(response.status_code,200)
         self.assertIn('dir="rtl"',response.get_data(as_text=True))
         self.assertIn("محرر السيناريو الكامل",response.get_data(as_text=True))
+        self.assertIn("segment.draggable=true",response.get_data(as_text=True))
+        self.assertIn("reorderScenes(from,index)",response.get_data(as_text=True))
+        self.assertIn("transition_duration",response.get_data(as_text=True))
 
     def test_system_health_reports_local_dependencies_and_resources(self):
         response=self.client.get("/api/system/health")

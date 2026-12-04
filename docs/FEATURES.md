@@ -8,7 +8,8 @@ Statuses are evidence-based. IMPLEMENTED means code exists; TESTED requires a pa
 | Content brief, research notes and source references | IMPLEMENTED | User-supplied editable material |
 | Deterministic Arabic content generation | TESTED | Style templates, scripts, scene roles and social metadata; not LLM inference |
 | Factual content quality warning | TESTED | News/facts without references receive warnings |
-| Project persistence / CRUD / duplication | TESTED | SQLite and API tests |\n| Production history and download center | TESTED | Persistent job list, verified downloads, active-job resume/cancel and audio mixer re-openable after reload; CI run 47439858635 passed 37 tests |
+| Project persistence / CRUD / duplication | TESTED | SQLite and API tests |
+| Production history and download center | TESTED | Persistent job list, verified downloads, active-job resume/cancel and audio mixer re-openable after reload; CI run 47439858635 passed 37 tests |
 | Script editor and storyboard | TESTED | Script editing, scene add/edit/reorder/duplicate/delete and save-then-rerender endpoint; actual MP4 rerender integration in CI run 47439499715 |
 | Scene timeline, drag/drop and preview | IMPLEMENTED | Duration-weighted timeline, drag/drop and keyboard reordering wired to reorder API; browser interaction QA pending |
 | Media library and image scene backgrounds | TESTED | Upload, preview, attribution, replacement and image assignment |
@@ -26,6 +27,8 @@ Statuses are evidence-based. IMPLEMENTED means code exists; TESTED requires a pa
 | Persistent jobs / progress / cancellation / retry | TESTED | SQLite history, progress, retry and active FFmpeg process termination; CI run 47437890475 |
 | Standalone render CLI and Actions artifact | TESTED | MP4/script/SRT/quality package |
 | System health / Termux scripts | TESTED | Offline module/binary/disk/RAM checks |
-| Main navigation and local export preferences | IMPLEMENTED | Responsive Arabic section navigation and browser-local profile/quality preferences; actual browser persistence review pending |\n| Rotating diagnostics and safe temporary cleanup | TESTED | Rotating file test and output-only cleanup preservation test; CI run 47438427758 passed 35 tests |\n| Public hosting / authentication | BLOCKED | Localhost-only single-user app |
+| Main navigation and local export preferences | IMPLEMENTED | Responsive Arabic section navigation and browser-local profile/quality preferences; actual browser persistence review pending |
+| Rotating diagnostics and safe temporary cleanup | TESTED | Rotating file test and output-only cleanup preservation test; CI run 47438427758 passed 35 tests |
+| Public hosting / authentication | BLOCKED | Localhost-only single-user app |
 
 Do not upgrade a status to TESTED until the latest GitHub Actions run passes and evidence is recorded in docs/evidence/.

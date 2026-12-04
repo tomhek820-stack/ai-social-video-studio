@@ -94,6 +94,15 @@ class Store:
             row=db.execute("SELECT * FROM jobs WHERE id=?",(job_id,)).fetchone()
         return dict(row) if row else None
 
+    def list_jobs(self, limit=100):
+        """Return newest persistent jobs with their project title for the download center."""
+        limit=max(1,min(int(limit),200))
+        with self._connect() as db:
+            rows=db.execute("""SELECT jobs.*,projects.title AS project_title
+                FROM jobs LEFT JOIN projects ON projects.id=jobs.project_id
+                ORDER BY jobs.created_at DESC LIMIT ?""",(limit,)).fetchall()
+        return [dict(row) for row in rows]
+
     def recover_interrupted_jobs(self):
         """Mark orphaned in-flight jobs after a process restart; never fake completion."""
         with _DB_LOCK, self._connect() as db:

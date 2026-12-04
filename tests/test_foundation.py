@@ -204,6 +204,12 @@ class RenderIntegrationTests(unittest.TestCase):
             self.assertTrue(report["ok"],report)
             self.assertEqual((report["video"]["width"],report["video"]["height"]),(1080,1920))
             self.assertFalse(report["has_audio"])
+            from io import BytesIO
+            from PIL import Image
+            frame=subprocess.run(["ffmpeg","-hide_banner","-loglevel","error","-ss","1","-i",path,"-frames:v","1","-f","image2pipe","-vcodec","png","pipe:1"],capture_output=True,check=True,timeout=30)
+            with Image.open(BytesIO(frame.stdout)) as rendered:
+                red,green,blue=rendered.convert("RGB").getpixel((200,320))
+                self.assertGreater(red,green*2,(red,green,blue))
     def test_all_three_encoding_quality_presets_render_verified_mp4(self):
         from engine.renderer import render
         for quality in ("draft","standard","high"):

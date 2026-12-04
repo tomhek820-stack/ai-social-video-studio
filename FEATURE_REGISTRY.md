@@ -53,7 +53,7 @@ Every original mission item is retained below and assigned an evidence-based sta
 
 ## H. Export
 - [TESTED] Vertical 9:16, landscape 16:9, square 1:1, H.264 MP4 and ffprobe verification.
-- [IMPLEMENTED] Draft/standard/high profiles; full preset matrix pending.
+- [TESTED] Draft/standard/high profiles; all three generated verified H.264 MP4 in CI run 47438771448.
 - [TESTED] Audio stream verification for mixed audio output.
 
 ## I. Infrastructure

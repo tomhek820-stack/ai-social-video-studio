@@ -30,15 +30,32 @@ PAGE="""<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><me
 *{box-sizing:border-box}body{margin:0;background:#08111f;color:#eef5ff;font:16px Arial,sans-serif}header{padding:22px;background:#111f34;border-bottom:1px solid #29415d}h1{color:#51dfc0;margin:0}main{max-width:900px;margin:auto;padding:16px}.card{background:#14243b;border:1px solid #2b4562;padding:18px;border-radius:16px;margin:14px 0}label{display:block;margin:12px 0 6px}input,select,textarea{width:100%;padding:13px;border-radius:9px;background:#091629;color:white;border:1px solid #49627e;font-size:16px}textarea{min-height:110px}button{padding:12px 16px;border:0;border-radius:9px;background:#20c6a3;color:#04231d;font-weight:bold;margin:8px 0;cursor:pointer}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}.muted{color:#a9bad0}.item{padding:12px;background:#0b192b;border-radius:10px;margin:8px 0}.status{white-space:pre-wrap;overflow-wrap:anywhere}.links a{color:#5de2c4;margin-left:12px}@media(max-width:520px){main{padding:10px}.card{padding:14px}}
 </style></head><body><header><h1>استوديو صناعة الفيديو</h1><p>إنتاج محلي بالعربية — دون API خارجي أو مفاتيح</p></header><main>
 <section class="card"><h2>إنشاء مشروع</h2><form id="create"><label>موضوع الفيديو</label><input name="topic" required maxlength="180" placeholder="اكتب موضوعك"><label>ملخص المحتوى والهدف</label><textarea name="brief" maxlength="2000" placeholder="ما الرسالة والجمهور المستهدف؟"></textarea><label>ملاحظات البحث (معلومات تم التحقق منها)</label><textarea name="research_notes" maxlength="8000" placeholder="أدخل الحقائق أو الملاحظات التي تريد تضمينها"></textarea><label>المصادر والمراجع (مرجع أو رابط في كل سطر)</label><textarea name="references" placeholder="أدخل المصادر التي راجعتها بنفسك"></textarea><div class="grid"><div><label>المدة</label><input name="duration" type="number" min="15" max="180" value="30"></div><div><label>نوع المحتوى</label><select name="style"><option value="documentary">وثائقي</option><option value="story">قصصي</option><option value="education">تعليمي</option><option value="advertising">إعلاني</option><option value="news">شرح إخباري</option><option value="facts">حقائق</option><option value="motivation">تحفيزي</option></select></div></div><div class="grid"><div><label>صيغة الفيديو</label><select name="profile"><option value="vertical">عمودي 9:16</option><option value="landscape">أفقي 16:9</option><option value="square">مربع 1:1</option></select></div><div><label>جودة الإخراج</label><select name="quality"><option value="draft">مسودة سريعة</option><option value="standard" selected>قياسية</option><option value="high">عالية</option></select></div></div><button>إنشاء المشروع والرندر</button></form><p id="notice" class="status muted">جاهز.</p></section>
-<section class="card"><h2>المشاريع المحفوظة</h2><div id="projects" class="muted">جارٍ التحميل…</div><div id="storyboard"></div></section>
+<section class="card"><h2>المشاريع المحفوظة</h2><div id="projects" class="muted">جارٍ التحميل…</div><div id="storyboard"></div></section><section class="card"><h2>سجل الإنتاج والتنزيلات</h2><div id="job-history" class="muted">جارٍ تحميل سجل المهام…</div></section>
 <section class="card"><h2>الأدوات المحلية</h2><button id="audio">فحص أدوات الصوت</button><pre id="audio-result" class="status muted"></pre><button id="health">فحص النظام والتخزين والذاكرة</button><pre id="health-result" class="status muted"></pre><form id="upload"><label>إضافة صورة أو فيديو أو ملف صوتي (250MB كحد أقصى)</label><input type="file" name="file" required accept="image/*,video/*,audio/*"><label>بيان الترخيص / المصدر</label><input name="license" maxlength="300" placeholder="مثلاً: ملف أملكه — أو رابط المصدر"><button>رفع إلى مكتبة الوسائط</button></form><div id="upload-result" class="muted"></div><div id="media-assets"></div></section></main>
 <script>
 const notice=document.getElementById('notice');
 async function api(url,opts){const r=await fetch(url,opts),j=await r.json();if(!r.ok)throw Error(j.error||'فشل الطلب');return j}
 async function refresh(){try{const j=await api('/api/projects');document.getElementById('projects').innerHTML=j.projects.map(p=>'<div class="item"><b>'+esc(p.title)+'</b><div class="muted">'+new Date(p.updated_at*1000).toLocaleString()+'</div><button onclick="openProject(\''+p.id+'\')">فتح وتعديل</button> <button onclick="duplicate(\''+p.id+'\')">نسخ</button> <button onclick="removeProject(\''+p.id+'\')">حذف</button></div>').join('')||'لا توجد مشاريع بعد.'}catch(e){document.getElementById('projects').textContent=e.message}}
+async function refreshJobs(){
+ const host=document.getElementById('job-history');if(!host)return;
+ try{
+  const data=await api('/api/jobs');host.replaceChildren();
+  if(!data.jobs.length){host.textContent='لا توجد عمليات إنتاج محفوظة بعد.';return}
+  data.jobs.forEach(job=>{
+   const card=document.createElement('div');card.className='item';
+   const title=document.createElement('b');title.textContent=job.project_title||'مشروع غير متاح';card.appendChild(title);
+   const status=document.createElement('p');status.className='muted';
+   const names={queued:'في الانتظار',running:'قيد الإنتاج',done:'مكتمل',error:'فشل',cancelled:'ملغى'};
+   status.textContent=(names[job.status]||job.status)+' — '+job.progress+'% — '+job.message;card.appendChild(status);
+   const when=document.createElement('small');when.className='muted';when.textContent=new Date(job.created_at*1000).toLocaleString();card.appendChild(when);
+   (job.downloads||[]).forEach(file=>{const link=document.createElement('a');link.href='/download/'+encodeURIComponent(job.id)+'/'+encodeURIComponent(file);link.textContent='تنزيل '+({ 'final.mp4':'MP4','subtitles.srt':'SRT','script.json':'السيناريو','quality.json':'تقرير الجودة'}[file]||file);link.style.margin='8px';card.appendChild(link)});
+   host.appendChild(card);
+  });
+ }catch(error){host.textContent='تعذر تحميل سجل الإنتاج: '+error.message}
+}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 document.getElementById('create').onsubmit=async e=>{e.preventDefault();try{notice.textContent='جارٍ الحفظ والرندر…';const d=Object.fromEntries(new FormData(e.target));const j=await api('/api/projects',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)});notice.textContent='تم حفظ المشروع: '+j.id+' — المهمة: '+j.job_id;watch(j.job_id);refresh()}catch(x){notice.textContent='خطأ: '+x.message}};
-async function watch(id){const poll=async()=>{try{const j=await api('/api/jobs/'+id);notice.innerHTML=esc(j.message)+' ('+j.progress+'%)';if(j.status==='done'){notice.innerHTML=esc(j.message)+'<div class="links"><a href="/download/'+id+'/final.mp4">تنزيل MP4</a><a href="/download/'+id+'/subtitles.srt">تنزيل SRT</a><a href="/download/'+id+'/script.json">السيناريو</a><a href="/download/'+id+'/quality.json">تقرير الجودة</a></div>';appendAudioMixer(id);return}if(j.status==='error'||j.status==='cancelled'){const retry=document.createElement('button');retry.textContent='إعادة المحاولة';retry.onclick=()=>retryJob(id);notice.appendChild(retry);return}const cancel=document.createElement('button');cancel.textContent='إلغاء الرندر';cancel.onclick=()=>cancelJob(id);notice.appendChild(cancel);setTimeout(poll,2500)}catch(e){notice.textContent=e.message}};poll()}
+async function watch(id){const poll=async()=>{try{const j=await api('/api/jobs/'+id);refreshJobs();notice.innerHTML=esc(j.message)+' ('+j.progress+'%)';if(j.status==='done'){notice.innerHTML=esc(j.message)+'<div class="links"><a href="/download/'+id+'/final.mp4">تنزيل MP4</a><a href="/download/'+id+'/subtitles.srt">تنزيل SRT</a><a href="/download/'+id+'/script.json">السيناريو</a><a href="/download/'+id+'/quality.json">تقرير الجودة</a></div>';appendAudioMixer(id);return}if(j.status==='error'||j.status==='cancelled'){const retry=document.createElement('button');retry.textContent='إعادة المحاولة';retry.onclick=()=>retryJob(id);notice.appendChild(retry);return}const cancel=document.createElement('button');cancel.textContent='إلغاء الرندر';cancel.onclick=()=>cancelJob(id);notice.appendChild(cancel);setTimeout(poll,2500)}catch(e){notice.textContent=e.message}};poll()}
 function appendAudioMixer(id){
  const form=document.createElement('form');form.className='item';
  const heading=document.createElement('h3');heading.textContent='إضافة التعليق الصوتي والموسيقى';form.appendChild(heading);
@@ -150,7 +167,7 @@ document.getElementById('health').onclick=async()=>{try{document.getElementById(
 document.getElementById('upload').onsubmit=async e=>{e.preventDefault();try{const r=await fetch('/api/media',{method:'POST',body:new FormData(e.target)}),j=await r.json();if(!r.ok)throw Error(j.error);document.getElementById('upload-result').textContent='تم الرفع: '+j.filename+' — الترخيص: '+j.license;e.target.reset();refreshMedia()}catch(x){document.getElementById('upload-result').textContent=x.message}};
 async function refreshMedia(){try{const data=await api('/api/media'),host=document.getElementById('media-assets');host.innerHTML='';data.assets.forEach(asset=>{const card=document.createElement('div');card.className='item';const title=document.createElement('b');title.textContent=asset.original_name+' — '+Math.round(asset.size/1024)+' KB';card.appendChild(title);const note=document.createElement('p');note.className='muted';note.textContent='الترخيص/المصدر: '+asset.license;card.appendChild(note);const url='/media/'+encodeURIComponent(asset.filename);let preview;if(asset.mime.startsWith('image/')){preview=document.createElement('img');preview.src=url;preview.alt=asset.original_name;preview.style.maxWidth='100%';preview.style.maxHeight='220px'}else if(asset.mime.startsWith('video/')){preview=document.createElement('video');preview.src=url;preview.controls=true;preview.style.maxWidth='100%'}else{preview=document.createElement('audio');preview.src=url;preview.controls=true}card.appendChild(preview);const chooser=document.createElement('input');chooser.type='file';chooser.hidden=true;chooser.accept=asset.mime.startsWith('image/')?'image/*':asset.mime.startsWith('video/')?'video/*':'audio/*';const replace=document.createElement('button');replace.textContent='استبدال الملف';replace.onclick=()=>chooser.click();chooser.onchange=async()=>{if(!chooser.files.length)return;const form=new FormData();form.append('file',chooser.files[0]);form.append('license',asset.license||'');try{const response=await fetch('/api/media/'+encodeURIComponent(asset.filename),{method:'PUT',body:form}),result=await response.json();if(!response.ok)throw Error(result.error);refreshMedia()}catch(error){alert(error.message)}};card.append(chooser,replace);host.appendChild(card)})}catch(e){document.getElementById('media-assets').textContent=e.message}}
 document.getElementById('import-project').onsubmit=async event=>{event.preventDefault();const result=document.getElementById('import-result');try{const response=await fetch('/api/projects/import',{method:'POST',body:new FormData(event.target)}),data=await response.json();if(!response.ok)throw Error(data.error);result.textContent='تم استيراد المشروع: '+data.id;event.target.reset();refresh()}catch(error){result.textContent=error.message}};
-refresh();refreshMedia();
+refresh();refreshMedia();refreshJobs();
 </script></body></html>"""
 
 def _json_error(message,code=400): return jsonify(error=message),code
@@ -480,6 +497,20 @@ def scene_preview(project_id,index):
         return send_file(BytesIO(preview),mimetype="image/jpeg",max_age=0)
     except Exception as exc:
         return _json_error("تعذر إنشاء معاينة المشهد: "+str(exc),400)
+
+@app.get("/api/jobs")
+def list_job_history():
+    jobs=[]
+    root=os.path.realpath(OUT)
+    for job in store.list_jobs(100):
+        folder=os.path.realpath(job.get("output_dir") or os.path.join(OUT,job["id"]))
+        downloads=[]
+        try: safe=os.path.commonpath([folder,root])==root
+        except ValueError: safe=False
+        if safe and job["status"]=="done":
+            downloads=[name for name in sorted(DOWNLOADS) if os.path.isfile(os.path.join(folder,name))]
+        jobs.append({key:job.get(key) for key in ("id","status","progress","message","created_at","project_title")}|{"downloads":downloads})
+    return jsonify(jobs=jobs)
 
 @app.get("/api/jobs/<job_id>")
 def job_status(job_id):

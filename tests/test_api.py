@@ -34,6 +34,9 @@ class ApiTests(unittest.TestCase):
         self.assertIn("transition_duration",response.get_data(as_text=True))
         self.assertIn("title_animation",response.get_data(as_text=True))
         self.assertIn("lower_third",response.get_data(as_text=True))
+        self.assertIn("حفظ كل التعديلات وإنتاج MP4 جديد",response.get_data(as_text=True))
+        self.assertIn('id="project-profile"',response.get_data(as_text=True))
+        self.assertIn('id="project-quality"',response.get_data(as_text=True))
         self.assertIn('id="job-history"',response.get_data(as_text=True))
         self.assertIn("refreshJobs",response.get_data(as_text=True))
 
@@ -45,6 +48,25 @@ class ApiTests(unittest.TestCase):
         self.assertIn("ffprobe",report["tools"])
         self.assertIsInstance(report["storage_free_mb"],int)
         self.assertIsInstance(report["database"],bool)
+
+    def test_saved_project_can_be_rerendered_after_edits_and_rejects_duplicate_active_jobs(self):
+        from engine.script_writer import make_project
+        project=make_project("إعادة إنتاج المشروع",15)
+        project_id=server.store.save_project(project)
+        with patch("app.server.threading.Thread.start"):
+            first=self.client.post(f"/api/projects/{project_id}/render")
+            self.assertEqual(first.status_code,202,first.get_json())
+            job_id=first.get_json()["job_id"]
+            duplicate=self.client.post(f"/api/projects/{project_id}/render")
+            self.assertEqual(duplicate.status_code,409)
+            server.store.update_job(job_id,status="done",progress=100)
+            edited=self.client.get(f"/api/projects/{project_id}").get_json()["project"]["data"]
+            edited["script"]="سيناريو معدل محفوظ"
+            edited["quality"]="draft"
+            self.assertEqual(self.client.put(f"/api/projects/{project_id}",json=edited).status_code,200)
+            rerender=self.client.post(f"/api/projects/{project_id}/render")
+            self.assertEqual(rerender.status_code,202,rerender.get_json())
+            self.assertNotEqual(rerender.get_json()["job_id"],job_id)
 
     def test_project_create_edit_duplicate_delete_and_storyboard(self):
         with patch("app.server.threading.Thread.start"):

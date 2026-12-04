@@ -308,7 +308,14 @@ def mix_job_audio(job_id):
         video=os.path.join(folder,"final.mp4")
         mix_audio(video,voice_path,mixed,music_path,
                   request.form.get("narration_volume",1.0),
-                  request.form.get("music_volume",0.18))
+                  request.form.get("music_volume",0.18),
+                  request.form.get("narration_start",0),
+                  request.form.get("trim_start",0),
+                  request.form.get("trim_end"),
+                  request.form.get("fade_in",0),
+                  request.form.get("fade_out",0),
+                  request.form.get("ducking")=="true",
+                  request.form.get("normalize")=="true")
         report=probe_media(mixed)
         if not report["ok"] or not report["has_audio"]:
             raise RuntimeError("لم يتم التحقق من المسار الصوتي الناتج")

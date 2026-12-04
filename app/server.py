@@ -1,11 +1,12 @@
 import os, sys, json, uuid, threading, mimetypes, shutil, subprocess
+from io import BytesIO
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
-from flask import Flask, request, jsonify, send_from_directory, render_template_string
+from flask import Flask, request, jsonify, send_from_directory, send_file, render_template_string
 from werkzeug.utils import secure_filename
 from PIL import Image
 from engine.script_writer import make_project
 from engine.subtitles import make_srt
-from engine.renderer import render
+from engine.renderer import render, render_scene_preview
 from engine.store import Store
 from engine.quality import validate_project, probe_media
 from engine.audio import discover_audio, mix_audio
@@ -267,6 +268,18 @@ def list_media():
         except (OSError,ValueError): continue
     assets.sort(key=lambda item:item.get("filename",""))
     return jsonify(assets=assets)
+
+@app.get("/api/projects/<project_id>/scenes/<int:index>/preview")
+def scene_preview(project_id,index):
+    project=store.get_project(project_id)
+    if not project: return _json_error("المشروع غير موجود",404)
+    scenes=project["data"].get("scenes",[])
+    if index<0 or index>=len(scenes): return _json_error("المشهد غير موجود",404)
+    try:
+        preview=render_scene_preview(scenes[index],index,project["data"].get("profile","vertical"))
+        return send_file(BytesIO(preview),mimetype="image/jpeg",max_age=0)
+    except Exception as exc:
+        return _json_error("تعذر إنشاء معاينة المشهد: "+str(exc),500)
 
 @app.get("/api/jobs/<job_id>")
 def job_status(job_id):

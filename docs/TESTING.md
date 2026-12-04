@@ -23,6 +23,8 @@ Coverage includes:
 - Actual FFmpeg MP4 creation and ffprobe verification for all three aspect ratios, camera movements and draft/standard/high encoding presets (36-test CI run 47438771448).
 - Actual narration/music mixing, trimming, synchronization, fades, ducking, normalization and audio stream/duration verification.
 - Actual Arabic eSpeak NG WAV synthesis, media-library persistence, WAV preview and use of the generated asset as narration in the FFmpeg audio mixer.
+- SVG primitive parsing/security rejection, preview pixel changes, and a real MP4 frame extracted after FFmpeg encoding to verify the vector overlay is present.
+- Full application process restart using two independent Python child processes; persisted project and original media survive while an in-flight job is explicitly recovered as an error.
 - End-to-end CLI creation of a complete verified MP4/script/SRT/quality package.
 - Offline system health script and local readiness endpoint.
 - Invalid scene/media references, timestamps, transitions, title animation modes and download paths.

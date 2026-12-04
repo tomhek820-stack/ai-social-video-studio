@@ -8,7 +8,7 @@ from engine.subtitles import make_srt
 from engine.renderer import render
 from engine.store import Store
 from engine.quality import validate_project, probe_media
-from engine.audio import discover_audio
+from engine.audio import discover_audio, mix_audio
 
 app=Flask(__name__)
 ROOT=os.path.dirname(os.path.dirname(__file__))
@@ -256,6 +256,53 @@ def retry_job(job_id):
     event=threading.Event(); CANCEL_EVENTS[new_id]=event
     threading.Thread(target=_run_job,args=(new_id,project["data"],event),daemon=True).start()
     return jsonify(job_id=new_id),202
+
+@app.post("/api/jobs/<job_id>/mix-audio")
+def mix_job_audio(job_id):
+    job=store.get_job(job_id)
+    if not job: return _json_error("المهمة غير موجودة",404)
+    if job["status"]!="done": return _json_error("يجب اكتمال الرندر قبل إضافة الصوت",409)
+    narration=request.files.get("narration")
+    if not narration or not narration.filename: return _json_error("ملف التعليق الصوتي مطلوب")
+    folder=os.path.realpath(os.path.join(OUT,job_id))
+    if os.path.commonpath([folder,os.path.realpath(OUT)])!=os.path.realpath(OUT): return _json_error("مسار غير صالح",400)
+    audio_ext={"wav","mp3","m4a","ogg"}
+    saved=[]
+    def accept_audio(upload,label):
+        ext=upload.filename.rsplit(".",1)[-1].lower()
+        if ext not in audio_ext or not _valid_upload_signature(upload.stream,ext):
+            raise ValueError("ملف صوتي غير صالح: "+label)
+        path=os.path.join(folder,label+"."+ext)
+        upload.save(path)
+        _verify_media_file(path,ext)
+        saved.append(path)
+        return path
+    try:
+        voice_path=accept_audio(narration,"narration")
+        music=request.files.get("music")
+        music_path=accept_audio(music,"background") if music and music.filename else None
+        video=os.path.join(folder,"final.mp4")
+        mixed=os.path.join(folder,"final.with-audio.mp4")
+        mix_audio(video,voice_path,mixed,music_path,
+                  request.form.get("narration_volume",1.0),
+                  request.form.get("music_volume",0.18))
+        report=probe_media(mixed)
+        if not report["ok"] or not report["has_audio"]:
+            raise RuntimeError("لم يتم التحقق من المسار الصوتي الناتج")
+        os.replace(mixed,video)
+        quality_path=os.path.join(folder,"quality.json")
+        try:
+            with open(quality_path,encoding="utf-8") as stream: quality=json.load(stream)
+        except (OSError,ValueError): quality={}
+        quality.setdefault("render",{}).update({"has_audio":True,"audio_mixed":True})
+        with open(quality_path,"w",encoding="utf-8") as stream: json.dump(quality,stream,ensure_ascii=False,indent=2)
+        store.update_job(job_id,message="تم تركيب التعليق الصوتي والتحقق من مسار AAC")
+        return jsonify(ok=True,has_audio=True,duration=report["duration"])
+    except Exception as exc:
+        return _json_error("فشل تركيب الصوت: "+str(exc),400)
+    finally:
+        for path in saved:
+            if os.path.exists(path): os.remove(path)
 
 @app.get("/api/audio/capabilities")
 def audio_capabilities(): return jsonify(discover_audio())

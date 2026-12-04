@@ -50,6 +50,18 @@ class QualityTests(unittest.TestCase):
         report=validate_project({"scenes":[{"duration":0,"narration":"","visual":""}]})
         self.assertFalse(report["ok"])
         self.assertGreaterEqual(len(report["errors"]),3)
+
+    def test_video_frame_reference_and_timestamp_validation(self):
+        project=make_project("خلفية فيديو",15)
+        scene=project["scenes"][0]
+        scene["media_filename"]="source.mp4"
+        scene["media_timestamp"]=1.25
+        self.assertTrue(validate_project(project)["ok"])
+        scene["media_timestamp"]=float("nan")
+        self.assertFalse(validate_project(project)["ok"])
+        scene["media_timestamp"]=1
+        scene["media_filename"]="../outside.mp4"
+        self.assertFalse(validate_project(project)["ok"])
     def test_script_has_distinct_story_arc_and_style(self):
         documentary=make_project("موضوع عربي",30,"documentary")
         educational=make_project("موضوع عربي",30,"education")

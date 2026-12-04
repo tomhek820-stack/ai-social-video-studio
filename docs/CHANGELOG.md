@@ -1,14 +1,34 @@
 # Changelog
 
+## 2026-12-05 — Local Arabic narration and subtitle styling (41-test CI passed)
+- Added optional local eSpeak NG Arabic speech synthesis to a real WAV file; no remote API or key is used.
+- Generated WAV files are ffprobe-validated, saved into the media library, previewable/downloadable, and selectable directly in the narration mixer.
+- Fixed the history audio mixer to append to its supplied panel rather than always appending to the global notice area.
+- Added per-scene subtitle color, font size, background opacity and outline controls with project validation and actual rendered-preview/MP4 coverage.
+- GitHub Actions run 47441738432 passed 41 tests in 40.384 seconds.
+
 ## 2026-12-05 — Animated title and lower-third compositor (31-test CI passed)
 - Added a separate transparent Pillow title/lower-third layer so the title can animate independently from camera movement.
 - Added per-scene slide-up, fade and static title animation modes.
 - Added editable lower-third kicker text and opening-scene title defaults.
 - Integrated title overlays into still previews and actual FFmpeg scene encoding.
-- Added a real-MP4 integration test and editor wiring assertions; CI run 47437059278 passed 31 tests in 17.515 seconds.\n- Verified draft, standard and high encoding presets all produce valid H.264 MP4 files in CI run 47438771448 (36 tests).
+- Added a real-MP4 integration test and editor wiring assertions; CI run 47437059278 passed 31 tests in 17.515 seconds.
+- Verified draft, standard and high encoding presets all produce valid H.264 MP4 files in CI run 47438771448 (36 tests).
 - No external APIs or API keys.
 
-## 2026-12-05 — Active FFmpeg cancellation and safe output cleanup (cleanup CI pending)\n- Replaced blocking FFmpeg subprocess.run calls in scene encoding and final assembly with a bounded Popen/communicate loop.\n- Cancellation now terminates an in-flight encoder, escalates to kill after five seconds and reports a real cancelled state.\n- Added a subprocess termination test; CI run 47437890475 passed 33 tests.\n- Added rotating local diagnostic logs with bounded backups and no external telemetry; log rotation test passed.\n- Added a confirmed cleanup control that removes only generated scene/title/clip/list intermediates under finished job output folders; it never deletes projects, uploaded media, final MP4, script, SRT or quality report. Cleanup preservation test passed. GitHub Actions run 47438427758 passed 35 tests in 19.339 seconds.\n\n## 2026-12-05 — Production history, navigation and preferences (32-test CI passed)\n- Added a persistent job-history endpoint and dashboard download center.\n- Only existing, whitelisted artifacts inside the output root are linked for completed jobs.\n- Added responsive Arabic navigation anchors and local browser-persisted default profile/quality preferences; CI run 47437499344 passed 32 tests.\n\n## 2026-12-05 — Video backgrounds, crossfades and timeline controls
+## 2026-12-05 — Active FFmpeg cancellation and safe output cleanup (cleanup CI pending)
+- Replaced blocking FFmpeg subprocess.run calls in scene encoding and final assembly with a bounded Popen/communicate loop.
+- Cancellation now terminates an in-flight encoder, escalates to kill after five seconds and reports a real cancelled state.
+- Added a subprocess termination test; CI run 47437890475 passed 33 tests.
+- Added rotating local diagnostic logs with bounded backups and no external telemetry; log rotation test passed.
+- Added a confirmed cleanup control that removes only generated scene/title/clip/list intermediates under finished job output folders; it never deletes projects, uploaded media, final MP4, script, SRT or quality report. Cleanup preservation test passed. GitHub Actions run 47438427758 passed 35 tests in 19.339 seconds.
+
+## 2026-12-05 — Production history, navigation and preferences (32-test CI passed)
+- Added a persistent job-history endpoint and dashboard download center.
+- Only existing, whitelisted artifacts inside the output root are linked for completed jobs.
+- Added responsive Arabic navigation anchors and local browser-persisted default profile/quality preferences; CI run 47437499344 passed 32 tests.
+
+## 2026-12-05 — Video backgrounds, crossfades and timeline controls
 - Storyboard media picker supports uploaded videos as scene backgrounds with a per-scene timestamp.
 - FFmpeg extracts a verified frame locally; previews and final renders use the same extracted frame.
 - Portable project ZIP preserves referenced video assets and timestamps.
@@ -33,4 +53,4 @@
 - Added automated persistence, API, media, subtitle, rendering, audio, CLI and health tests.
 
 ## Remaining limitations
-Animated title CI verification, browser/device drag/drop review, human subtitle visual review, verified local Arabic TTS, parallax, hard cancellation during FFmpeg encoding, public authentication and Android device-level QA remain incomplete.
+Human Android subtitle/browser review, parallax, SVG authoring, advanced kinetic typography, subtitle font-family/shadow controls, device-level resource/restart testing, public authentication and broader storage retention remain incomplete. Local eSpeak NG synthesis is available only when the optional binary and Arabic voice are installed.

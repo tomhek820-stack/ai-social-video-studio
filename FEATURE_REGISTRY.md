@@ -35,7 +35,7 @@ Every original mission item is retained below and assigned an evidence-based sta
 - [TESTED] Pillow graphic scenes and actual FFmpeg rendering.
 - [NOT IMPLEMENTED] SVG scene authoring.
 - [PARTIAL] Layered compositions and cinematic overlays; advanced compositing pending.
-- [IN_PROGRESS] Animated titles and lower thirds — separate transparent Pillow overlay, slide-up/fade/static modes and editable kicker text implemented; CI real-MP4 test pending.
+- [TESTED] Animated titles and lower thirds — separate transparent Pillow overlay, slide-up/fade/static modes and editable kicker text; real MP4 test passed in CI run 47437059278.
 - [NOT IMPLEMENTED] Parallax.
 - [TESTED] Camera zoom/pan, scene fade in/out and crossfade transitions.
 - [IMPLEMENTED] Opening/ending scene roles and title treatments.
@@ -72,7 +72,7 @@ Every original mission item is retained below and assigned an evidence-based sta
 - [TESTED] Automated tests and actual FFmpeg rendering.
 - [TESTED] Video background integration — generated source MP4, upload, timestamped preview, project roundtrip and final MP4.
 - [TESTED] Crossfade integration — actual xfade MP4 and duration verification.
-- [IN_PROGRESS] Animated title integration — actual FFmpeg filter pipeline and dedicated MP4 test added; CI pending.
+- [TESTED] Animated title integration — actual FFmpeg filter pipeline and dedicated MP4 test passed in CI run 47437059278.
 - [IMPLEMENTED] Drag/drop timeline wiring; actual browser interaction review pending.
 - [PARTIAL] Arabic visual QA on Android pending.
 - [TESTED] Upload validation, download allowlist and project ZIP path security.

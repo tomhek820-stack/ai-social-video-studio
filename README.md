@@ -74,3 +74,13 @@ Codex guidance is available in CODEX.md and the skill under .agents/skills/.
 
 ## License
 MIT. Third-party assets and dependencies retain their own licenses.
+
+## Codex development
+
+The complete development specification is maintained in [CODEX_TASK.md](CODEX_TASK.md).
+
+Coding agents should read:
+- AGENTS.md
+- CODEX.md
+- CODEX_TASK.md
+- .github/CODEX_INSTRUCTIONS.md

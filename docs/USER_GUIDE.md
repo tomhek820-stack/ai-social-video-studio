@@ -3,7 +3,7 @@
 ## 1. Start the studio
 Follow docs/INSTALLATION.md, then open http://127.0.0.1:8080 in your mobile browser. Use the system health panel to inspect FFmpeg, ffprobe, SQLite, storage and available RAM.
 
-## Navigation and preferences\nUse the Arabic navigation bar to jump to project creation, saved projects, production history, settings and the media library. In settings, choose default aspect ratio and encoding quality; preferences are saved in this browser on this device and are not synchronized to another device.\n\n## Production history\nThe history panel lists persistent jobs, status and progress. Completed jobs show download links only for artifacts that actually exist and are in the approved download list.\n\n## 2. Create a project
+## Navigation and preferences\nUse the Arabic navigation bar to jump to project creation, saved projects, production history, settings and the media library. In settings, choose default aspect ratio and encoding quality; preferences are saved in this browser on this device and are not synchronized to another device.\n\n## Production history\nThe history panel lists persistent jobs, status and progress. Completed jobs show download links only for artifacts that actually exist and are in the approved download list. The settings panel also includes a confirmed cleanup action that removes only generated intermediate scene frames, title overlays, clip segments and concat lists from finished jobs. It preserves final MP4s, scripts, subtitles, quality reports, projects and uploaded media.\n\n## 2. Create a project
 Enter a topic, intended message/audience, verified research notes and references. Choose content type, duration, aspect ratio and encoding quality. The script generator is deterministic and template-based; it does not search the web or invent research.
 
 For news and facts projects, attach sources. The quality report warns when factual content has no references.
@@ -33,5 +33,5 @@ No TTS voice is bundled. The local capabilities panel reports installed binaries
 ## 9. Download and export
 Download the final MP4, SRT, script JSON and quality JSON from the completed job links. Export/import a portable project ZIP to preserve the project and referenced scene media.
 
-## 10. Standalone rendering
+## 10. Logs and cleanup\nDiagnostics are written to logs/studio.log and rotate locally. Use the cleanup control only when you want to free temporary render space; it does not delete final deliverables or original uploads.\n\n## 11. Standalone rendering
 Use scripts/render_video.py or the GitHub Actions workflow named Render Studio Video. The Actions artifact is temporary and is not permanent hosting.

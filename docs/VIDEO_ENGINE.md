@@ -3,11 +3,9 @@
 ## Rendering
 Pillow creates original scene illustrations. A scene can instead use a user-uploaded image or video. For video backgrounds, the engine extracts one still frame locally with FFmpeg at scene.media_timestamp, validates source duration with ffprobe and feeds the frame into the Pillow composition. The same resolver is used for scene previews and final rendering. Temporary extracted frames are operation-scoped and removed afterward; uploaded originals are preserved.
 
-Arabic text uses discovered fonts and arabic-reshaper/python-bidi when installed. The renderer uses a stable 1080x1920 artwork canvas and fits the composition into the selected export size with a blurred background.
+Arabic text uses discovered fonts and arabic-reshaper/python-bidi when installed. A separate transparent Pillow layer carries the caption and optional lower-third kicker. The title layer can animate independently from the camera using slide-up, fade or static modes. Still previews composite the same layer at its final position. Final clips use FFmpeg overlay and alpha-fade expressions; no video frames are accumulated in Python memory.
 
-Per-scene camera movement supports slow zoom, pan-left, pan-right and static. The scene's transition value controls the transition into that scene: cut (default) or crossfade. Crossfade uses FFmpeg's xfade filter; the overlap duration is clamped to valid clip lengths. Legacy "fade" scene values are treated as crossfade for compatibility. Opening and ending clips retain the global fade-in/fade-out treatment.
-
-FFmpeg encodes H.264 MP4. Render calls are serialized because canvas dimensions are shared module state.
+Per-scene camera movement supports slow zoom, pan-left, pan-right and static. The scene's transition value controls the transition into that scene: cut (default) or crossfade. Crossfade uses FFmpeg's xfade filter; overlap duration is clamped to valid clip lengths. Legacy "fade" scene values are treated as crossfade for compatibility. Opening and ending clips retain global fade-in/fade-out treatment.
 
 ## Export profiles
 - vertical: 1080x1920
@@ -17,10 +15,10 @@ FFmpeg encodes H.264 MP4. Render calls are serialized because canvas dimensions 
 Quality presets: draft (ultrafast / CRF 28), standard (veryfast / CRF 22), high (medium / CRF 18).
 
 ## Subtitles
-engine/subtitles.py writes UTF-8 SRT from editable per-scene subtitle text and scene durations. The Pillow scene renderer also burns the subtitle into the image with an opaque dark panel, connected Arabic shaping and configurable upper/middle/lower placement. The SRT remains separately downloadable. Automated pixel-difference tests confirm the subtitle layer changes the actual scene image; human/device visual review is still pending.
+engine/subtitles.py writes UTF-8 SRT from editable per-scene subtitle text and scene durations. The Pillow scene renderer burns the subtitle into the image with an opaque dark panel, connected Arabic shaping and configurable upper/middle/lower placement. The SRT remains separately downloadable. Automated pixel-difference tests confirm the subtitle layer changes the actual scene image; human/device visual review is still pending.
 
 ## Audio
 engine/audio.py discovers local FFmpeg/ffprobe/Piper/eSpeak executables and Arabic voices exposed by eSpeak. The app accepts user narration and optional music, with narration offset, trim start/end, volume, fades, music ducking and loudness normalization. Narration is padded to the video duration, mixed with music when supplied and AAC-encoded. The final audio stream is verified with ffprobe. TTS synthesis is not bundled.
 
 ## Validation
-engine/quality.py validates scene media names, supported image/video extensions, finite frame timestamps, transition types and crossfade durations. app/server.py resolves uploads under the uploads directory, probes video duration and extracts a bounded still frame with argument-list subprocess invocation (no shell). CI integration tests generate a local source video, upload it, render a scene preview, export/import the video asset and produce a real MP4. Crossfade tests inspect a real FFmpeg output and its shortened duration.
+engine/quality.py validates scene media names, supported image/video extensions, finite frame timestamps, transition types, crossfade durations and title animation modes. app/server.py resolves uploads under the uploads directory, probes video duration and extracts a bounded still frame with argument-list subprocess invocation (no shell). CI integration tests generate local source video, upload it, render a scene preview, export/import the video asset and produce a real MP4. Crossfade and animated-title tests inspect real FFmpeg output.

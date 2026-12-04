@@ -18,7 +18,7 @@ Python, Flask, SQLite, Pillow, arabic-reshaper, python-bidi, FFmpeg and ffprobe.
 - Image/video/audio uploads with signature and content verification, attribution, preview and replacement.
 - Uploaded image backgrounds and timestamp-based video-frame backgrounds.
 - Portable project ZIP export/import with referenced image and video assets.
-- Original Pillow illustrations, safe per-scene SVG primitive overlays, separate animated titles/lower thirds, camera zoom/pan and FFmpeg crossfades.
+- Original Pillow illustrations, safe per-scene SVG primitive overlays, separate animated titles/lower thirds, camera zoom/pan, SVG-backed two-layer parallax and FFmpeg crossfades.
 - 9:16, 16:9 and 1:1 MP4 exports with draft/standard/high quality profiles.
 - Scene-timed SRT and Arabic connected-glyph subtitles burned into rendered scenes.
 - Optional user narration/music with trim, sync, fades, ducking, normalization and AAC verification.

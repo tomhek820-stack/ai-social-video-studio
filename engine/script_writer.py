@@ -77,7 +77,7 @@ def make_project(topic,duration=60,style="documentary",brief="",research_notes="
             "narration":narration,"visual":VISUALS[i%len(VISUALS)]+" — "+title,
             "caption":caption,"style":style,
             "camera_movement":["slow_zoom","pan_left","slow_zoom","pan_right","static"][i%5],
-            "transition":"fade",
+            "transition":"cut",
             "subtitle":narration,
             "background_audio":{"enabled":False,"volume":0.15}
         })

@@ -6,7 +6,7 @@ import random
 import threading
 import textwrap
 import tempfile
-from PIL import Image, ImageDraw, ImageFont, ImageFilter
+from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageOps
 
 try:
     import arabic_reshaper
@@ -115,7 +115,16 @@ def create_scene(scene, path, index):
     city = any(x in topic+text for x in
         ["مدينة","مستقبل","تكنولوجيا","ذكاء اصطناعي"])
 
-    if egypt:
+    media_path=scene.get("_media_path")
+    if media_path and os.path.isfile(media_path):
+        try:
+            with Image.open(media_path) as source:
+                img=ImageOps.fit(source.convert("RGB"),(W,H),method=Image.Resampling.LANCZOS)
+            shade=Image.new("RGBA",(W,H),(0,0,0,105))
+            img=Image.alpha_composite(img.convert("RGBA"),shade).convert("RGB")
+        except (OSError,ValueError):
+            img=gradient((12,23,48),(47,68,103))
+    elif egypt:
         img=gradient((13,23,48),(169,93,48))
     elif space:
         img=gradient((2,5,24),(26,26,76))

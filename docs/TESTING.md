@@ -10,7 +10,7 @@ The GitHub Actions workflow installs FFmpeg, ffprobe and Noto fonts, compiles al
 
 Coverage includes:
 - SQLite project persistence, deletion and interrupted-job recovery.
-- API project creation, content brief/research/reference persistence, storyboard mutations, save-edits-and-rerender, duplicate active-job guard, cancellation and retry.
+- API project creation, content brief/research/reference persistence, storyboard mutations, save-edits-and-rerender with actual MP4/ffprobe verification, duplicate active-job guard, cancellation and retry.
 - Scene preview API returning an actual JPEG and subtitle pixel-difference verification.
 - Image and video upload signature/content validation, media inventory and replacement.
 - Video timestamp extraction from a locally generated MP4, selected-frame preview, project ZIP export/import and a real MP4 render using that video frame.

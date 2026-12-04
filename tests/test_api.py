@@ -73,7 +73,7 @@ class ApiTests(unittest.TestCase):
                 subprocess.run(["ffmpeg","-y","-f","lavfi","-i","color=c=navy:s=320x240:r=24:d=2","-c:v","libx264","-pix_fmt","yuv420p",video],check=True,capture_output=True)
                 subprocess.run(["ffmpeg","-y","-f","lavfi","-i","sine=frequency=440:duration=1","-c:a","pcm_s16le",voice],check=True,capture_output=True)
                 with open(voice,"rb") as stream:
-                    response=self.client.post("/api/jobs/"+job_id+"/mix-audio",data={"narration":(io.BytesIO(stream.read()),"voice.wav")},content_type="multipart/form-data")
+                    response=self.client.post("/api/jobs/"+job_id+"/mix-audio",data={"narration":(io.BytesIO(stream.read()),"voice.wav"),"fade_in":"0.1","fade_out":"0.1","normalize":"true"},content_type="multipart/form-data")
                 self.assertEqual(response.status_code,200,response.get_json())
                 self.assertTrue(response.get_json()["has_audio"])
                 self.assertGreaterEqual(response.get_json()["duration"],1.9)

@@ -28,7 +28,7 @@ def validate_project(project):
             if duration<=0 or duration>600: errors.append(f"المشهد {i}: مدة غير صالحة")
             if s.get("camera_movement","slow_zoom") not in {"slow_zoom","pan_left","pan_right","static"}:
                 errors.append(f"المشهد {i}: حركة كاميرا غير مدعومة")
-            if s.get("transition","cut") not in {"cut","crossfade"}:
+            if s.get("transition","cut") not in {"cut","crossfade","fade"}:
                 errors.append(f"المشهد {i}: انتقال غير مدعوم")
             try: transition_duration=float(s.get("transition_duration",0.6))
             except (TypeError,ValueError): transition_duration=-1

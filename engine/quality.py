@@ -30,6 +30,10 @@ def validate_project(project):
                 errors.append(f"المشهد {i}: حركة كاميرا غير مدعومة")
             if s.get("transition","cut") not in {"cut","crossfade","fade"}:
                 errors.append(f"المشهد {i}: انتقال غير مدعوم")
+            if s.get("title_animation","fade") not in {"slide_up","fade","static"}:
+                errors.append(f"المشهد {i}: حركة عنوان غير مدعومة")
+            if len(str(s.get("lower_third",""))) > 80:
+                warnings.append(f"المشهد {i}: نص الشريط السفلي طويل")
             try: transition_duration=float(s.get("transition_duration",0.6))
             except (TypeError,ValueError): transition_duration=-1
             if not math.isfinite(transition_duration) or not 0.1<=transition_duration<=1.5:

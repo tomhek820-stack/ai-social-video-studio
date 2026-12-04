@@ -225,7 +225,9 @@ class ApiTests(unittest.TestCase):
                 asset=generated.get_json()["asset"]
                 audio_path=os.path.join(media_dir,asset["filename"])
                 self.assertTrue(os.path.isfile(audio_path))
-                self.assertEqual(self.client.get(generated.get_json()["preview_url"]).status_code,200)
+                preview_response=self.client.get(generated.get_json()["preview_url"])
+                self.assertEqual(preview_response.status_code,200)
+                preview_response.close()
                 pid=server.store.save_project({"title":"دمج التعليق المحلي"})
                 job_id="localttsjob123"
                 folder=os.path.join(output_dir,job_id);os.makedirs(folder)

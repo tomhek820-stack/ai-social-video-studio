@@ -69,8 +69,10 @@ class RenderIntegrationTests(unittest.TestCase):
         from engine.renderer import render
         with tempfile.TemporaryDirectory() as d:
             project=make_project("اختبار فيديو فعلي",15)
-            project["scenes"]=project["scenes"][:2]
+            project["scenes"]=project["scenes"][:3]
             for scene in project["scenes"]: scene["duration"]=2
+            project["scenes"][1]["camera_movement"]="pan_left"
+            project["scenes"][2]["camera_movement"]="pan_right"
             path=render(project,d)
             self.assertTrue(os.path.getsize(path)>1000)
             report=probe_media(path)
@@ -85,6 +87,7 @@ class RenderIntegrationTests(unittest.TestCase):
                 project["profile"]=profile
                 project["scenes"]=project["scenes"][:1]
                 project["scenes"][0]["duration"]=2
+                project["scenes"][0]["camera_movement"]="static"
                 media=probe_media(render(project,d))
                 self.assertTrue(media["ok"],media)
                 self.assertEqual((media["video"]["width"],media["video"]["height"]),expected)

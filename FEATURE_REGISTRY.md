@@ -44,14 +44,14 @@ Every original mission item is retained below and assigned an evidence-based sta
 - [IMPLEMENTED] Deterministic visual templates.
 
 ## F. Audio
-- [TESTED] Local TTS engine discovery; Arabic synthesis not bundled.
-- [PARTIAL] Arabic voice discovery only; no verified local Arabic voice synthesis.
+- [TESTED] Local TTS engine discovery and optional eSpeak NG Arabic WAV synthesis; verified by actual WAV-to-MP4 integration tests.
+- [TESTED] Optional local Arabic WAV synthesis with eSpeak NG; actual voice generation, ffprobe validation, media-library storage and final MP4 audio mixing passed CI run 47441738432 (41 tests). Synthetic voice quality is limited; manual recording remains supported.
 - [TESTED] Manual narration, audio trimming, mixing, background music, volume, ducking, normalization and synchronization.
 
 ## G. Subtitles
 - [TESTED] SRT, timing and burned-in subtitle pixel-difference.
 - [IMPLEMENTED] Arabic shaping, RTL and font discovery; human Android visual review pending.
-- [PARTIAL] Styling — background and position controls; font, outline and shadow controls remain limited.
+- [PARTIAL] Styling — per-scene color, font size, background opacity, outline width and position are implemented and CI-tested; font-family selection, shadow and human Android visual review remain open.
 
 ## H. Export
 - [TESTED] Vertical 9:16, landscape 16:9, square 1:1, H.264 MP4 and ffprobe verification.
@@ -68,7 +68,8 @@ Every original mission item is retained below and assigned an evidence-based sta
 ## J. Delivery
 - [TESTED] Project ZIP export/import for referenced media.
 - [TESTED] MP4, SRT, script JSON and quality report download links are exposed from persistent history only when files exist and are whitelisted; browser download execution QA pending.
-- [TESTED] Persistent production history, resumable active jobs, completed-job audio mixer and whitelisted artifact links.\n- [PARTIAL] Retention policies, browser download execution QA and broader storage management remain pending.
+- [TESTED] Persistent production history, resumable active jobs, completed-job audio mixer and whitelisted artifact links.
+- [PARTIAL] Retention policies, browser download execution QA and broader storage management remain pending.
 - [TESTED] Social descriptions, hashtags and project metadata.
 
 ## K. Quality

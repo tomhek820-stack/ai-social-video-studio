@@ -279,6 +279,7 @@ def import_project():
         with zipfile.ZipFile(BytesIO(raw)) as archive:
             entries=archive.infolist()
             if len(entries)>100: raise ValueError("عدد ملفات الحزمة كبير")
+            if len({entry.filename for entry in entries})!=len(entries): raise ValueError("الحزمة تحتوي أسماء مكررة")
             total=sum(entry.file_size for entry in entries)
             if total>250*1024*1024: raise ValueError("الحجم بعد فك الضغط يتجاوز 250MB")
             for entry in entries:
@@ -306,8 +307,8 @@ def import_project():
                 new_name=uuid.uuid4().hex+"."+ext
                 new_path=os.path.join(UPLOADS,new_name)
                 with open(new_path,"wb") as target: target.write(content)
-                _verify_media_file(new_path,ext)
                 saved.append(new_path)
+                _verify_media_file(new_path,ext)
                 mapping[filename]=new_name
                 meta_name=name+".json"
                 try: meta=json.loads(archive.read(meta_name).decode("utf-8"))

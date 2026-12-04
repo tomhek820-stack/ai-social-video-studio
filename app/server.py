@@ -73,7 +73,17 @@ function renderStoryboard(){
  host.append(scriptLabel,scriptEditor,saveScript);
  const timeline=document.createElement('div');timeline.className='grid';timeline.style.display='flex';timeline.style.gap='4px';timeline.style.height='36px';timeline.style.margin='12px 0';timeline.setAttribute('aria-label','الخط الزمني للمشاهد');
  const totalDuration=data.scenes.reduce((sum,scene)=>sum+Math.max(1,Number(scene.duration)||1),0);
- data.scenes.forEach((scene,index)=>{const segment=document.createElement('div');segment.textContent='م'+(index+1);segment.title='المشهد '+(index+1)+' — '+scene.duration+' ثانية';segment.style.flex=Math.max(1,Number(scene.duration)||1)+' 1 0';segment.style.minWidth='28px';segment.style.background='#176f80';segment.style.borderRadius='5px';segment.style.textAlign='center';segment.style.padding='8px 2px';segment.style.overflow='hidden';timeline.appendChild(segment)});
+ data.scenes.forEach((scene,index)=>{
+  const segment=document.createElement('div');segment.textContent='م'+(index+1);segment.title='اسحب لإعادة ترتيب المشهد '+(index+1)+' — '+scene.duration+' ثانية';
+  segment.draggable=true;segment.tabIndex=0;segment.setAttribute('role','button');segment.setAttribute('aria-label',segment.title);
+  segment.style.flex=Math.max(1,Number(scene.duration)||1)+' 1 0';segment.style.minWidth='28px';segment.style.background='#176f80';segment.style.borderRadius='5px';segment.style.textAlign='center';segment.style.padding='8px 2px';segment.style.overflow='hidden';segment.style.cursor='grab';
+  segment.addEventListener('dragstart',event=>{event.dataTransfer.effectAllowed='move';event.dataTransfer.setData('text/plain',String(index))});
+  segment.addEventListener('dragover',event=>{event.preventDefault();event.dataTransfer.dropEffect='move';segment.style.outline='2px solid #51dfc0'});
+  segment.addEventListener('dragleave',()=>{segment.style.outline='none'});
+  segment.addEventListener('drop',event=>{event.preventDefault();segment.style.outline='none';const from=Number(event.dataTransfer.getData('text/plain'));if(Number.isInteger(from)&&from>=0&&from<data.scenes.length&&from!==index)reorderScenes(from,index)});
+  segment.addEventListener('keydown',event=>{if(event.key==='ArrowUp'||event.key==='ArrowDown'){event.preventDefault();const delta=event.key==='ArrowUp'?-1:1;moveScene(index,delta)}});
+  timeline.appendChild(segment)
+ });
  host.appendChild(timeline);
  const researchLabel=document.createElement('label');researchLabel.textContent='ملاحظات البحث والمراجع';
  const researchEditor=document.createElement('textarea');researchEditor.value=data.research_notes||'';
@@ -126,6 +136,7 @@ function renderStoryboard(){
 }
 async function saveScene(index,card){try{const scene={...activeProject.data.scenes[index]};card.querySelectorAll('[data-field]').forEach(el=>scene[el.dataset.field]=['duration','media_timestamp','transition_duration'].includes(el.dataset.field)?Number(el.value):el.value);await api('/api/projects/'+activeProject.id+'/scenes/'+index,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(scene)});await openProject(activeProject.id);notice.textContent='تم حفظ المشهد.'}catch(e){alert(e.message)}}
 async function moveScene(index,delta){try{const order=activeProject.data.scenes.map((_,i)=>i);[order[index],order[index+delta]]=[order[index+delta],order[index]];await api('/api/projects/'+activeProject.id+'/scenes/reorder',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({order})});await openProject(activeProject.id)}catch(e){alert(e.message)}}
+async function reorderScenes(from,to){try{const order=activeProject.data.scenes.map((_,i)=>i);const moved=order.splice(from,1)[0];order.splice(to,0,moved);await api('/api/projects/'+activeProject.id+'/scenes/reorder',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({order})});await openProject(activeProject.id)}catch(e){alert('تعذر إعادة ترتيب المشاهد: '+e.message)}}
 async function sceneAction(index,action){try{const method=action==='delete'?'DELETE':'POST';if(action==='delete'&&!confirm('حذف هذا المشهد؟'))return;await api('/api/projects/'+activeProject.id+'/scenes/'+index+(action==='duplicate'?'/duplicate':''),{method});await openProject(activeProject.id)}catch(e){alert(e.message)}}
 async function addScene(){try{await api('/api/projects/'+activeProject.id+'/scenes',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({duration:4,narration:'اكتب التعليق الصوتي',visual:'اكتب وصف المشهد',caption:'عنوان المشهد',style:activeProject.data.style||'documentary'})});await openProject(activeProject.id)}catch(e){alert(e.message)}}
 async function duplicate(id){try{await api('/api/projects/'+id+'/duplicate',{method:'POST'});refresh()}catch(e){alert(e.message)}}

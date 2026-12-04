@@ -48,6 +48,9 @@ function appendAudioMixer(id){
  const voiceVolumeLabel=document.createElement('label');voiceVolumeLabel.textContent='مستوى التعليق الصوتي';form.append(voiceVolumeLabel,voiceVolume);
  const musicVolume=document.createElement('input');musicVolume.type='number';musicVolume.name='music_volume';musicVolume.min='0';musicVolume.max='1';musicVolume.step='0.05';musicVolume.value='0.18';
  const musicVolumeLabel=document.createElement('label');musicVolumeLabel.textContent='مستوى الموسيقى';form.append(musicVolumeLabel,musicVolume);
+ const extra=[['narration_start','تأخير التعليق (ثانية)','0'],['trim_start','قص بداية التعليق (ثانية)','0'],['trim_end','نهاية القص (فارغ = كامل)',''],['fade_in','تدرج دخول الصوت (ثانية)','0'],['fade_out','تدرج خروج الصوت (ثانية)','0']];
+ extra.forEach(([name,label,value])=>{const l=document.createElement('label');l.textContent=label;const input=document.createElement('input');input.type='number';input.name=name;input.min='0';input.step='0.1';input.value=value;form.append(l,input)});
+ [['ducking','خفض الموسيقى تلقائيًا أثناء الكلام'],['normalize','توحيد مستوى الصوت']].forEach(([name,label])=>{const l=document.createElement('label');const input=document.createElement('input');input.type='checkbox';input.name=name;input.value='true';l.append(input,document.createTextNode(' '+label));form.appendChild(l)});
  const submit=document.createElement('button');submit.textContent='تركيب الصوت على الفيديو';form.appendChild(submit);
  form.onsubmit=async event=>{event.preventDefault();submit.disabled=true;try{const response=await fetch('/api/jobs/'+id+'/mix-audio',{method:'POST',body:new FormData(form)}),result=await response.json();if(!response.ok)throw Error(result.error);submit.textContent='تم تركيب الصوت والتحقق منه';}catch(error){alert(error.message);submit.disabled=false}};
  notice.appendChild(form);

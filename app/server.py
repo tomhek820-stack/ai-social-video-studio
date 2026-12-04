@@ -68,6 +68,10 @@ function renderStoryboard(){
  const saveScript=document.createElement('button');saveScript.textContent='حفظ السيناريو';
  saveScript.onclick=async()=>{try{data.script=scriptEditor.value;await api('/api/projects/'+activeProject.id,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});notice.textContent='تم حفظ السيناريو.'}catch(error){alert(error.message)}};
  host.append(scriptLabel,scriptEditor,saveScript);
+ const timeline=document.createElement('div');timeline.className='grid';timeline.style.display='flex';timeline.style.gap='4px';timeline.style.height='36px';timeline.style.margin='12px 0';timeline.setAttribute('aria-label','الخط الزمني للمشاهد');
+ const totalDuration=data.scenes.reduce((sum,scene)=>sum+Math.max(1,Number(scene.duration)||1),0);
+ data.scenes.forEach((scene,index)=>{const segment=document.createElement('div');segment.textContent='م'+(index+1);segment.title='المشهد '+(index+1)+' — '+scene.duration+' ثانية';segment.style.flex=Math.max(1,Number(scene.duration)||1)+' 1 0';segment.style.minWidth='28px';segment.style.background='#176f80';segment.style.borderRadius='5px';segment.style.textAlign='center';segment.style.padding='8px 2px';segment.style.overflow='hidden';timeline.appendChild(segment)});
+ host.appendChild(timeline);
  const researchLabel=document.createElement('label');researchLabel.textContent='ملاحظات البحث والمراجع';
  const researchEditor=document.createElement('textarea');researchEditor.value=data.research_notes||'';
  const referencesEditor=document.createElement('textarea');referencesEditor.value=(data.references||[]).join('\n');
@@ -78,9 +82,10 @@ function renderStoryboard(){
  data.scenes.forEach((scene,index)=>{
   const card=document.createElement('div');card.className='item';
   const title=document.createElement('b');title.textContent='المشهد '+(index+1);card.appendChild(title);
-  const fields={narration:'التعليق الصوتي',visual:'الوصف البصري',caption:'النص الظاهر'};
+  const fields={narration:'التعليق الصوتي',visual:'الوصف البصري',caption:'النص الظاهر',subtitle:'نص الترجمة'};
   Object.entries(fields).forEach(([key,label])=>{const l=document.createElement('label');l.textContent=label;const input=document.createElement('textarea');input.value=scene[key]||'';input.dataset.field=key;card.append(l,input)});
   const l=document.createElement('label');l.textContent='المدة بالثواني';const duration=document.createElement('input');duration.type='number';duration.min='1';duration.max='600';duration.value=scene.duration;duration.dataset.field='duration';card.append(l,duration);
+  const cameraLabel=document.createElement('label');cameraLabel.textContent='حركة الكاميرا';const camera=document.createElement('select');camera.dataset.field='camera_movement';[['slow_zoom','تقريب بطيء'],['pan_left','تحريك لليسار'],['pan_right','تحريك لليمين'],['static','ثابت']].forEach(([value,label])=>{const option=document.createElement('option');option.value=value;option.textContent=label;camera.appendChild(option)});camera.value=scene.camera_movement||'slow_zoom';card.append(cameraLabel,camera);
   const save=document.createElement('button');save.textContent='حفظ المشهد';save.onclick=()=>saveScene(index,card);
   const up=document.createElement('button');up.textContent='أعلى';up.disabled=index===0;up.onclick=()=>moveScene(index,-1);
   const down=document.createElement('button');down.textContent='أسفل';down.disabled=index===data.scenes.length-1;down.onclick=()=>moveScene(index,1);

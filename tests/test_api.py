@@ -41,6 +41,8 @@ class ApiTests(unittest.TestCase):
         self.assertIn("subtitle_bg_opacity",response.get_data(as_text=True))
         self.assertIn("subtitle_outline_width",response.get_data(as_text=True))
         self.assertIn("subtitle_color",response.get_data(as_text=True))
+        self.assertIn("svg_overlay",response.get_data(as_text=True))
+        self.assertIn("<svg viewBox=",response.get_data(as_text=True))
         self.assertIn('id="job-history"',response.get_data(as_text=True))
         self.assertIn("refreshJobs",response.get_data(as_text=True))
         self.assertIn("appendAudioMixer(job.id,audioPanel)",response.get_data(as_text=True))

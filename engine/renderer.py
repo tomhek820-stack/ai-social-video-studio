@@ -378,8 +378,8 @@ def _render_unlocked(project,outdir,progress_callback=None,cancel_event=None):
             title_y="0"; title_filter="format=rgba,fade=t=in:st=0:d=0.35:alpha=1"
         elif animation=="pop_in":
             title_x="(main_w-overlay_w)/2"
-            title_y="main_h-520+(275-overlay_h)/2"
-            title_filter="scale=w='trunc(iw*(0.72+0.28*min(t/0.4\\,1))/2)*2':h='trunc(ih*(0.72+0.28*min(t/0.4\\,1))/2)*2':eval=frame,format=rgba"
+            title_y="main_h-520+70*exp(-8*t)*cos(18*t)"
+            title_filter="format=rgba,fade=t=in:st=0:d=0.28:alpha=1"
         else:
             title_y="0"
         fade_filters=[]

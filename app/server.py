@@ -10,7 +10,7 @@ from engine.subtitles import make_srt
 from engine.renderer import render, render_scene_preview
 from engine.store import Store
 from engine.quality import validate_project, probe_media
-from engine.audio import discover_audio, mix_audio
+from engine.audio import discover_audio, mix_audio, synthesize_narration
 from engine.logging_setup import configure_logging
 
 app=Flask(__name__)
@@ -33,7 +33,7 @@ PAGE="""<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><me
 </style></head><body><header><h1>استوديو صناعة الفيديو</h1><p>إنتاج محلي بالعربية — دون API خارجي أو مفاتيح</p><nav class="topnav" aria-label="التنقل الرئيسي"><a href="#create-section">إنشاء مشروع</a><a href="#projects-section">المشاريع</a><a href="#history-section">سجل الإنتاج</a><a href="#settings-section">الإعدادات</a><a href="#media-section">الوسائط والأدوات</a></nav></header><main>
 <section id="create-section" class="card"><h2>إنشاء مشروع</h2><p class="muted">ابدأ بموضوع واضح، أضف مراجعك عند تناول معلومات واقعية، راجع السيناريو والمشاهد، ثم أضف الوسائط والصوت وصدّر MP4.</p><form id="create"><label>موضوع الفيديو</label><input name="topic" required maxlength="180" placeholder="اكتب موضوعك"><label>ملخص المحتوى والهدف</label><textarea name="brief" maxlength="2000" placeholder="ما الرسالة والجمهور المستهدف؟"></textarea><label>ملاحظات البحث (معلومات تم التحقق منها)</label><textarea name="research_notes" maxlength="8000" placeholder="أدخل الحقائق أو الملاحظات التي تريد تضمينها"></textarea><label>المصادر والمراجع (مرجع أو رابط في كل سطر)</label><textarea name="references" placeholder="أدخل المصادر التي راجعتها بنفسك"></textarea><div class="grid"><div><label>المدة</label><input name="duration" type="number" min="15" max="180" value="30"></div><div><label>نوع المحتوى</label><select name="style"><option value="documentary">وثائقي</option><option value="story">قصصي</option><option value="education">تعليمي</option><option value="advertising">إعلاني</option><option value="news">شرح إخباري</option><option value="facts">حقائق</option><option value="motivation">تحفيزي</option></select></div></div><div class="grid"><div><label>صيغة الفيديو</label><select name="profile"><option value="vertical">عمودي 9:16</option><option value="landscape">أفقي 16:9</option><option value="square">مربع 1:1</option></select></div><div><label>جودة الإخراج</label><select name="quality"><option value="draft">مسودة سريعة</option><option value="standard" selected>قياسية</option><option value="high">عالية</option></select></div></div><button>إنشاء المشروع والرندر</button></form><p id="notice" class="status muted">جاهز.</p></section>
 <section id="projects-section" class="card"><h2>المشاريع المحفوظة</h2><div id="projects" class="muted">جارٍ التحميل…</div><div id="storyboard"></div></section><section id="history-section" class="card"><h2>سجل الإنتاج والتنزيلات</h2><div id="job-history" class="muted">جارٍ تحميل سجل المهام…</div></section><section id="settings-section" class="card"><h2>إعدادات الاستوديو الافتراضية</h2><p class="muted">تُحفظ هذه التفضيلات محلياً في المتصفح على هذا الجهاز فقط.</p><label>صيغة الفيديو الافتراضية</label><select id="default-profile"><option value="vertical">عمودي 9:16</option><option value="landscape">أفقي 16:9</option><option value="square">مربع 1:1</option></select><label>جودة التصدير الافتراضية</label><select id="default-quality"><option value="draft">مسودة سريعة</option><option value="standard">قياسية</option><option value="high">عالية</option></select><button id="save-settings">حفظ التفضيلات</button><p id="settings-status" class="muted">التفضيلات الافتراضية محملة.</p><button id="cleanup-temp">تنظيف الملفات المؤقتة</button><p id="cleanup-result" class="muted">لن تُحذف المشاريع أو الوسائط الأصلية أو ملفات MP4 النهائية.</p></section>
-<section id="media-section" class="card"><h2>الأدوات المحلية</h2><button id="audio">فحص أدوات الصوت</button><pre id="audio-result" class="status muted"></pre><button id="health">فحص النظام والتخزين والذاكرة</button><pre id="health-result" class="status muted"></pre><form id="upload"><label>إضافة صورة أو فيديو أو ملف صوتي (250MB كحد أقصى)</label><input type="file" name="file" required accept="image/*,video/*,audio/*"><label>بيان الترخيص / المصدر</label><input name="license" maxlength="300" placeholder="مثلاً: ملف أملكه — أو رابط المصدر"><button>رفع إلى مكتبة الوسائط</button></form><div id="upload-result" class="muted"></div><div id="media-assets"></div></section></main>
+<section id="media-section" class="card"><h2>الأدوات المحلية</h2><form id="tts-form"><h3>توليد تعليق عربي محلي</h3><p class="muted">يستخدم eSpeak NG المثبت على الجهاز فقط؛ جودة الصوت آلية وقد تختلف عن الراوي البشري. لا يتم إرسال النص إلى الإنترنت.</p><label>نص التعليق الصوتي</label><textarea name="text" required maxlength="8000" placeholder="اكتب النص العربي المراد تحويله إلى WAV"></textarea><div class="grid"><div><label>سرعة النطق</label><input name="speed" type="number" min="80" max="260" value="155"></div><div><label>طبقة الصوت</label><input name="pitch" type="number" min="0" max="99" value="50"></div></div><button>توليد WAV وإضافته إلى مكتبة الصوت</button><div id="tts-result" class="muted"></div></form><button id="audio">فحص أدوات الصوت</button><pre id="audio-result" class="status muted"></pre><button id="health">فحص النظام والتخزين والذاكرة</button><pre id="health-result" class="status muted"></pre><form id="upload"><label>إضافة صورة أو فيديو أو ملف صوتي (250MB كحد أقصى)</label><input type="file" name="file" required accept="image/*,video/*,audio/*"><label>بيان الترخيص / المصدر</label><input name="license" maxlength="300" placeholder="مثلاً: ملف أملكه — أو رابط المصدر"><button>رفع إلى مكتبة الوسائط</button></form><div id="upload-result" class="muted"></div><div id="media-assets"></div></section></main>
 <script>
 const notice=document.getElementById('notice');
 const preferenceKey='ai-social-video-studio.preferences.v1';
@@ -85,9 +85,12 @@ function appendAudioMixer(id,container=notice){
  const form=document.createElement('form');form.className='item';
  const heading=document.createElement('h3');heading.textContent='إضافة التعليق الصوتي والموسيقى';form.appendChild(heading);
  const voice=document.createElement('input');voice.type='file';voice.name='narration';voice.accept='audio/*';voice.required=true;
- const voiceLabel=document.createElement('label');voiceLabel.textContent='ملف التعليق الصوتي';form.append(voiceLabel,voice);
+ const voiceLabel=document.createElement('label');voiceLabel.textContent='ملف التعليق الصوتي (رفع أو اختيار من المكتبة)';form.append(voiceLabel,voice);
+ const voiceAsset=document.createElement('select');voiceAsset.name='narration_asset';const voiceEmpty=document.createElement('option');voiceEmpty.value='';voiceEmpty.textContent='اختر تسجيلاً محفوظاً (اختياري)';voiceAsset.appendChild(voiceEmpty);form.appendChild(voiceAsset);
+ const musicAsset=document.createElement('select');musicAsset.name='music_asset';const musicEmpty=document.createElement('option');musicEmpty.value='';musicEmpty.textContent='بدون موسيقى من المكتبة';musicAsset.appendChild(musicEmpty);form.appendChild(musicAsset);
+ api('/api/media').then(result=>result.assets.filter(asset=>asset.mime.startsWith('audio/')).forEach(asset=>{for(const select of [voiceAsset,musicAsset]){const option=document.createElement('option');option.value=asset.filename;option.textContent=asset.original_name+' ('+Math.round(asset.size/1024)+' KB)';select.appendChild(option)}})).catch(()=>{});
  const music=document.createElement('input');music.type='file';music.name='music';music.accept='audio/*';
- const musicLabel=document.createElement('label');musicLabel.textContent='موسيقى خلفية (اختياري)';form.append(musicLabel,music);
+ const musicLabel=document.createElement('label');musicLabel.textContent='موسيقى خلفية (رفع أو اختيار من المكتبة)';form.append(musicLabel,music);
  const voiceVolume=document.createElement('input');voiceVolume.type='number';voiceVolume.name='narration_volume';voiceVolume.min='0';voiceVolume.max='2';voiceVolume.step='0.1';voiceVolume.value='1';
  const voiceVolumeLabel=document.createElement('label');voiceVolumeLabel.textContent='مستوى التعليق الصوتي';form.append(voiceVolumeLabel,voiceVolume);
  const musicVolume=document.createElement('input');musicVolume.type='number';musicVolume.name='music_volume';musicVolume.min='0';musicVolume.max='1';musicVolume.step='0.05';musicVolume.value='0.18';
@@ -97,7 +100,7 @@ function appendAudioMixer(id,container=notice){
  [['ducking','خفض الموسيقى تلقائيًا أثناء الكلام'],['normalize','توحيد مستوى الصوت']].forEach(([name,label])=>{const l=document.createElement('label');const input=document.createElement('input');input.type='checkbox';input.name=name;input.value='true';l.append(input,document.createTextNode(' '+label));form.appendChild(l)});
  const submit=document.createElement('button');submit.textContent='تركيب الصوت على الفيديو';form.appendChild(submit);
  form.onsubmit=async event=>{event.preventDefault();submit.disabled=true;try{const response=await fetch('/api/jobs/'+id+'/mix-audio',{method:'POST',body:new FormData(form)}),result=await response.json();if(!response.ok)throw Error(result.error);submit.textContent='تم تركيب الصوت والتحقق منه';}catch(error){alert(error.message);submit.disabled=false}};
- notice.appendChild(form);
+ container.appendChild(form);
 }
 async function cancelJob(id){try{await api('/api/jobs/'+id+'/cancel',{method:'POST'});notice.textContent='تم إرسال طلب الإلغاء.'}catch(e){alert(e.message)}}
 async function retryJob(id){try{const j=await api('/api/jobs/'+id+'/retry',{method:'POST'});notice.textContent='بدأت إعادة المحاولة.';watch(j.job_id)}catch(e){alert(e.message)}}
@@ -652,7 +655,11 @@ def mix_job_audio(job_id):
     if not job: return _json_error("المهمة غير موجودة",404)
     if job["status"]!="done": return _json_error("يجب اكتمال الرندر قبل إضافة الصوت",409)
     narration=request.files.get("narration")
-    if not narration or not narration.filename: return _json_error("ملف التعليق الصوتي مطلوب")
+    narration_asset=request.form.get("narration_asset","").strip()
+    music=request.files.get("music")
+    music_asset=request.form.get("music_asset","").strip()
+    if (not narration or not narration.filename) and not narration_asset:
+        return _json_error("ارفع ملف التعليق الصوتي أو اختر تسجيلاً من المكتبة")
     folder=os.path.realpath(os.path.join(OUT,job_id))
     if os.path.commonpath([folder,os.path.realpath(OUT)])!=os.path.realpath(OUT): return _json_error("مسار غير صالح",400)
     audio_ext={"wav","mp3","m4a","ogg"}
@@ -668,10 +675,18 @@ def mix_job_audio(job_id):
         _verify_media_file(path,ext)
         saved.append(path)
         return path
+    def accept_library_audio(filename,label):
+        if filename!=secure_filename(filename) or filename.rsplit(".",1)[-1].lower() not in audio_ext:
+            raise ValueError("مرجع صوت المكتبة غير صالح")
+        path=os.path.realpath(os.path.join(UPLOADS,filename))
+        if os.path.commonpath([path,os.path.realpath(UPLOADS)])!=os.path.realpath(UPLOADS) or not os.path.isfile(path):
+            raise ValueError("ملف الصوت المحدد غير موجود في المكتبة")
+        _verify_media_file(path,filename.rsplit(".",1)[-1].lower())
+        return path
     try:
-        voice_path=accept_audio(narration,"narration")
-        music=request.files.get("music")
-        music_path=accept_audio(music,"background") if music and music.filename else None
+        voice_path=accept_audio(narration,"narration") if narration and narration.filename else accept_library_audio(narration_asset,"narration")
+        music_path=(accept_audio(music,"background") if music and music.filename else
+                    accept_library_audio(music_asset,"background") if music_asset else None)
         video=os.path.join(folder,"final.mp4")
         mix_audio(video,voice_path,mixed,music_path,
                   request.form.get("narration_volume",1.0),
@@ -704,6 +719,34 @@ def mix_job_audio(job_id):
 
 @app.get("/api/audio/capabilities")
 def audio_capabilities(): return jsonify(discover_audio())
+
+@app.post("/api/audio/synthesize")
+def synthesize_audio():
+    payload=request.get_json(silent=True) or {}
+    filename=uuid.uuid4().hex+".wav"
+    path=os.path.join(UPLOADS,filename)
+    try:
+        result=synthesize_narration(payload.get("text",""),path,
+                                    voice=payload.get("voice","ar"),
+                                    speed=payload.get("speed",155),
+                                    pitch=payload.get("pitch",50))
+        meta={"filename":filename,"original_name":"تعليق عربي مولد محلياً.wav",
+              "license":"توليد محلي بواسطة eSpeak NG — لا يتطلب API خارجي",
+              "mime":"audio/wav","size":os.path.getsize(path),
+              "duration":result["duration"],"voice":result["voice"]}
+        with open(path+".json","w",encoding="utf-8") as stream:
+            json.dump(meta,stream,ensure_ascii=False)
+        return jsonify(asset=meta,preview_url="/media/"+filename,
+                       download_url="/media/"+filename),201
+    except (ValueError,RuntimeError) as exc:
+        for candidate in (path,path+".json"):
+            if os.path.exists(candidate): os.remove(candidate)
+        return _json_error(str(exc),400)
+    except Exception:
+        logger.exception("local Arabic TTS failed")
+        for candidate in (path,path+".json"):
+            if os.path.exists(candidate): os.remove(candidate)
+        return _json_error("حدث خطأ أثناء توليد التعليق الصوتي المحلي",500)
 
 def _valid_upload_signature(stream, ext):
     head=stream.read(32)

@@ -294,12 +294,11 @@ class RenderIntegrationTests(unittest.TestCase):
                 return Image.open(BytesIO(result.stdout)).convert("RGB")
             early=ImageChops.difference(frame(outputs["pop_in"],0.1),frame(outputs["static"],0.1)).convert("L")
             late=ImageChops.difference(frame(outputs["pop_in"],0.8),frame(outputs["static"],0.8)).convert("L")
-            early_box=early.crop((40,1300,1040,1800)).getbbox()
-            late_box=late.crop((40,1300,1040,1800)).getbbox()
-            self.assertIsNotNone(early_box)
-            early_area=early_box[2]*early_box[3]
-            late_area=0 if late_box is None else late_box[2]*late_box[3]
-            self.assertGreater(early_area,late_area+1000)
+            early_region=early.crop((40,1300,1040,1800))
+            late_region=late.crop((40,1300,1040,1800))
+            early_pixels=sum(early_region.histogram()[1:])
+            late_pixels=sum(late_region.histogram()[1:])
+            self.assertGreater(early_pixels,late_pixels*5+1000)
 
     def test_parallax_foreground_moves_independently_in_real_mp4(self):
         from io import BytesIO

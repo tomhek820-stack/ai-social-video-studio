@@ -12,4 +12,4 @@ The web server binds to 127.0.0.1. Upload requests are limited to 250MB. FFmpeg 
 
 Run bash scripts/check_system.py to inspect installed Python modules, FFmpeg/ffprobe, free disk and available RAM. The /health endpoint reports readiness; /api/system/health provides detailed local resource data.
 
-SQLite databases, output files and uploads are excluded from Git. Back them up separately.
+SQLite databases, output files, uploads and logs are excluded from Git. Back them up separately.

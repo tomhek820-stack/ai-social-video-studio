@@ -33,6 +33,17 @@ class PersistenceTests(unittest.TestCase):
         self.assertIsNone(self.store.get_project(pid))
 
 class QualityTests(unittest.TestCase):
+    def test_burned_subtitle_changes_actual_scene_preview_pixels(self):
+        from io import BytesIO
+        from PIL import Image, ImageChops
+        from engine.renderer import render_scene_preview
+        scene=make_project("اختبار ترجمة عربية",15)["scenes"][0]
+        with_subtitle=Image.open(BytesIO(render_scene_preview(scene,0))).convert("RGB")
+        scene["subtitle"]=""; scene["narration"]=""
+        without_subtitle=Image.open(BytesIO(render_scene_preview(scene,0))).convert("RGB")
+        diff=ImageChops.difference(with_subtitle,without_subtitle).convert("L")
+        self.assertIsNotNone(diff.crop((0,1100,1080,1600)).getbbox())
+
     def test_valid_generated_project(self):
         self.assertTrue(validate_project(make_project("موضوع عربي",30))["ok"])
     def test_invalid_scene_is_reported(self):

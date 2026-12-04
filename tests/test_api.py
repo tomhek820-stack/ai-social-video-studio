@@ -39,6 +39,8 @@ class ApiTests(unittest.TestCase):
         self.assertIn("projectQuality.id='project-quality'",response.get_data(as_text=True))
         self.assertIn('id="job-history"',response.get_data(as_text=True))
         self.assertIn("refreshJobs",response.get_data(as_text=True))
+        self.assertIn("appendAudioMixer(job.id,audioPanel)",response.get_data(as_text=True))
+        self.assertIn("function appendAudioMixer(id,container=notice)",response.get_data(as_text=True))
 
     def test_system_health_reports_local_dependencies_and_resources(self):
         response=self.client.get("/api/system/health")

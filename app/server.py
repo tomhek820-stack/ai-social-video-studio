@@ -198,6 +198,23 @@ def job_status(job_id):
 @app.get("/api/audio/capabilities")
 def audio_capabilities(): return jsonify(discover_audio())
 
+def _valid_upload_signature(stream, ext):
+    head=stream.read(32)
+    stream.seek(0)
+    signatures={
+        "png":head.startswith(b"\x89PNG\r\n\x1a\n"),
+        "jpg":head.startswith(b"\xff\xd8\xff"),
+        "jpeg":head.startswith(b"\xff\xd8\xff"),
+        "webp":head.startswith(b"RIFF") and head[8:12]==b"WEBP",
+        "mp4":len(head)>=12 and head[4:8]==b"ftyp",
+        "mov":len(head)>=12 and head[4:8]==b"ftyp",
+        "wav":head.startswith(b"RIFF") and head[8:12]==b"WAVE",
+        "mp3":head.startswith(b"ID3") or (len(head)>=2 and head[0]==0xff and (head[1]&0xe0)==0xe0),
+        "m4a":len(head)>=12 and head[4:8]==b"ftyp",
+        "ogg":head.startswith(b"OggS"),
+    }
+    return signatures.get(ext,False)
+
 @app.post("/api/media")
 def upload_media():
     file=request.files.get("file")
@@ -206,6 +223,8 @@ def upload_media():
     if not filename or "." not in filename: return _json_error("اسم الملف غير صالح")
     ext=filename.rsplit(".",1)[1].lower()
     if ext not in ALLOWED: return _json_error("نوع الملف غير مسموح")
+    if not _valid_upload_signature(file.stream,ext):
+        return _json_error("محتوى الملف لا يطابق امتداده")
     media_id=uuid.uuid4().hex
     saved=f"{media_id}.{ext}"
     path=os.path.join(UPLOADS,saved)

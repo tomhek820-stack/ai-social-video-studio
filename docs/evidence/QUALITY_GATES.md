@@ -1,13 +1,13 @@
 # Quality Gate Audit — 2026-12-05
 
-Last verified code commit: df79bd657b57198970f183a55678c7e5d90d441c
-GitHub Actions run: 47434080227 — SUCCESS
-Python compilation passed; 25 automated tests passed in 7.770 seconds. This includes actual MP4 renders, all three aspect ratios, audio processing, CLI packaging, project/media APIs, uploaded image-to-scene backgrounds, scene previews, subtitle pixel-difference and system health.
+Last verified code commit: 349df7b1ef51024514cc36ec88a8d46b2ec61d73
+GitHub Actions run: 47434521507 — SUCCESS
+Python compilation passed; 25 automated tests passed in 7.070 seconds. This includes actual MP4 renders, all three aspect ratios, audio processing, CLI packaging, project/media APIs, uploaded image-to-scene backgrounds, portable project ZIP roundtrip, scene previews, subtitle pixel-difference and system health.
 
 | Gate | Assessment | Evidence / remaining work |
 |---|---|---|
 | 1 Application | TESTED (server HTML/API) / PARTIAL (device) | RTL dashboard, editor and health endpoint tests; Android browser review pending |
-| 2 Project management | TESTED | SQLite CRUD, duplication, brief/research persistence and recovery |
+| 2 Project management | TESTED | SQLite CRUD, duplication, brief/research persistence, recovery and ZIP export/import roundtrip |
 | 3 Content production | TESTED | Deterministic Arabic script/style, research fields and source warning |
 | 4 Storyboard | TESTED | Add/edit/reorder/duplicate/delete, duration timeline, image background assignment and real scene-preview JPEG |
 | 5 Media | TESTED | Signature/content verification, preview inventory, attribution, replacement and image-to-scene assignment |
@@ -17,7 +17,7 @@ Python compilation passed; 25 automated tests passed in 7.770 seconds. This incl
 | 9 Export | TESTED | H.264 MP4 profiles and ffprobe dimensions/codec tests |
 | 10 Reliability | PARTIAL | SQLite jobs, progress, restart recovery, cooperative cancellation and retry; hard cancellation not implemented |
 | 11 Security | PARTIAL | Localhost bind, upload limits/content checks, safe names and download allowlist; no public authentication |
-| 12 Testing | TESTED | 25 automated tests passed; run 47434080227 |
+| 12 Testing | TESTED | 25 automated tests passed; run 47434521507 |
 | 13 Documentation | IMPLEMENTED | User guide, API, configuration, troubleshooting, installation, architecture, engine, AI policy, features, roadmap, testing, changelog and evidence |
 | 14 Release | NOT READY | Android visual/resource validation and remaining blockers prevent Beta/RC/Stable claim |
 

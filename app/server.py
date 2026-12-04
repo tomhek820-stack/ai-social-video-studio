@@ -1,102 +1,161 @@
-import os, sys, json, uuid, threading
+import os, sys, json, uuid, threading, mimetypes
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
-from flask import Flask, request, jsonify, send_file, render_template_string
+from flask import Flask, request, jsonify, send_from_directory, render_template_string
+from werkzeug.utils import secure_filename
 from engine.script_writer import make_project
 from engine.subtitles import make_srt
 from engine.renderer import render
+from engine.store import Store
+from engine.quality import validate_project, probe_media
+from engine.audio import discover_audio
 
-app = Flask(__name__)
-ROOT = os.path.dirname(os.path.dirname(__file__))
-OUT = os.path.join(ROOT, "output")
-os.makedirs(OUT, exist_ok=True)
-JOBS = {}
+app=Flask(__name__)
+ROOT=os.path.dirname(os.path.dirname(__file__))
+OUT=os.path.join(ROOT,"output")
+UPLOADS=os.path.join(ROOT,"uploads")
+os.makedirs(OUT,exist_ok=True); os.makedirs(UPLOADS,exist_ok=True)
+app.config["MAX_CONTENT_LENGTH"]=250*1024*1024
+store=Store()
+store.recover_interrupted_jobs()
+LOCK=threading.RLock()
+ALLOWED={"png","jpg","jpeg","webp","mp4","mov","wav","mp3","m4a","ogg"}
+DOWNLOADS={"final.mp4","subtitles.srt","script.json","quality.json"}
 
-PAGE = """
-<!DOCTYPE html><html lang="ar" dir="rtl"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AI Social Video Studio</title>
+PAGE="""<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>استوديو الفيديو</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#09111f;color:#f1f5f9;font-family:Arial,sans-serif}
-header{padding:24px;background:#111d30;border-bottom:1px solid #263b53}
-h1{color:#48d9bb;font-size:25px}main{max-width:760px;margin:auto;padding:18px}
-.card{background:#142239;border:1px solid #2a405d;padding:20px;border-radius:18px;margin:16px 0}
-label{display:block;margin:14px 0 7px}input,select{width:100%;padding:14px;border-radius:10px;background:#091525;color:white;border:1px solid #405572;font-size:16px}
-button{background:#17b995;color:#041a18;border:0;border-radius:12px;padding:15px;width:100%;font-weight:bold;font-size:17px;margin-top:18px}
-small{color:#a8b8cc}.status{padding:15px;background:#091525;border-radius:10px;margin-top:15px}
-a{color:#48d9bb}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-</style></head><body>
-<header><h1>🎬 AI Social Video Studio</h1>
-<p>استوديو صناعة الفيديو العربي</p><small>Codex + أدوات مفتوحة المصدر دون API خارجي</small></header>
-<main><section class="card">
-<h2>إنشاء فيديو جديد</h2>
-<form id="form">
-<label>موضوع الفيديو</label><input name="topic" required placeholder="مثلاً: أسرار الفضاء">
-<div class="grid"><div><label>المدة بالثواني</label><input name="duration" type="number" value="60" min="15" max="180"></div>
-<div><label>نوع المحتوى</label><select name="style"><option value="documentary">وثائقي</option><option value="story">قصصي</option><option value="education">تعليمي</option><option value="advertising">إعلاني</option></select></div></div>
-<button>إنشاء الفيديو</button></form>
-<div class="status" id="status">جاهز لاستقبال فكرتك</div>
-</section>
-<section class="card"><h3>مميزات الاستوديو</h3>
-<p>✓ سيناريو ومخطط مشاهد</p><p>✓ مشاهد ورسوم أصلية</p>
-<p>✓ ترجمة عربية SRT</p><p>✓ إخراج MP4 عمودي</p>
-<p>✓ قابل للتطوير بأصوات عربية محلية</p></section>
-</main>
+*{box-sizing:border-box}body{margin:0;background:#08111f;color:#eef5ff;font:16px Arial,sans-serif}header{padding:22px;background:#111f34;border-bottom:1px solid #29415d}h1{color:#51dfc0;margin:0}main{max-width:900px;margin:auto;padding:16px}.card{background:#14243b;border:1px solid #2b4562;padding:18px;border-radius:16px;margin:14px 0}label{display:block;margin:12px 0 6px}input,select,textarea{width:100%;padding:13px;border-radius:9px;background:#091629;color:white;border:1px solid #49627e;font-size:16px}textarea{min-height:110px}button{padding:12px 16px;border:0;border-radius:9px;background:#20c6a3;color:#04231d;font-weight:bold;margin:8px 0;cursor:pointer}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}.muted{color:#a9bad0}.item{padding:12px;background:#0b192b;border-radius:10px;margin:8px 0}.status{white-space:pre-wrap;overflow-wrap:anywhere}.links a{color:#5de2c4;margin-left:12px}@media(max-width:520px){main{padding:10px}.card{padding:14px}}
+</style></head><body><header><h1>استوديو صناعة الفيديو</h1><p>إنتاج محلي بالعربية — دون API خارجي أو مفاتيح</p></header><main>
+<section class="card"><h2>إنشاء مشروع</h2><form id="create"><label>موضوع الفيديو</label><input name="topic" required maxlength="180" placeholder="اكتب موضوعك"><div class="grid"><div><label>المدة</label><input name="duration" type="number" min="15" max="180" value="30"></div><div><label>نوع المحتوى</label><select name="style"><option value="documentary">وثائقي</option><option value="story">قصصي</option><option value="education">تعليمي</option><option value="advertising">إعلاني</option><option value="news">شرح إخباري</option><option value="facts">حقائق</option><option value="motivation">تحفيزي</option></select></div></div><div class="grid"><div><label>صيغة الفيديو</label><select name="profile"><option value="vertical">عمودي 9:16</option><option value="landscape">أفقي 16:9</option><option value="square">مربع 1:1</option></select></div><div><label>جودة الإخراج</label><select name="quality"><option value="draft">مسودة سريعة</option><option value="standard" selected>قياسية</option><option value="high">عالية</option></select></div></div><button>إنشاء المشروع والرندر</button></form><p id="notice" class="status muted">جاهز.</p></section>
+<section class="card"><h2>المشاريع المحفوظة</h2><div id="projects" class="muted">جارٍ التحميل…</div></section>
+<section class="card"><h2>الأدوات المحلية</h2><button id="audio">فحص أدوات الصوت</button><pre id="audio-result" class="status muted"></pre><form id="upload"><label>إضافة صورة أو فيديو أو ملف صوتي (250MB كحد أقصى)</label><input type="file" name="file" required accept="image/*,video/*,audio/*"><label>بيان الترخيص / المصدر</label><input name="license" maxlength="300" placeholder="مثلاً: ملف أملكه — أو رابط المصدر"><button>رفع إلى مكتبة الوسائط</button></form><div id="upload-result" class="muted"></div></section></main>
 <script>
-const form=document.getElementById('form'),status=document.getElementById('status');
-form.onsubmit=async e=>{
-e.preventDefault();status.textContent='جارٍ إنشاء المشروع...';
-try{
-let data=Object.fromEntries(new FormData(form));
-let r=await fetch('/api/create',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
-let j=await r.json();if(!r.ok)throw Error(j.error);
-status.textContent='تم بدء المهمة: '+j.id;
-let timer=setInterval(async()=>{
-let q=await fetch('/api/job/'+j.id),s=await q.json();
-status.textContent=s.message||s.status;
-if(s.status==='done'){clearInterval(timer);status.innerHTML='اكتمل الفيديو! <a href="'+s.video+'">تنزيل MP4</a> | <a href="'+s.subtitles+'">تنزيل الترجمة</a>'}
-if(s.status==='error'){clearInterval(timer)}
-},3000);
-}catch(err){status.textContent='خطأ: '+err.message}
-};
-</script></body></html>
-"""
+const notice=document.getElementById('notice');
+async function api(url,opts){const r=await fetch(url,opts),j=await r.json();if(!r.ok)throw Error(j.error||'فشل الطلب');return j}
+async function refresh(){try{const j=await api('/api/projects');document.getElementById('projects').innerHTML=j.projects.map(p=>'<div class="item"><b>'+esc(p.title)+'</b><div class="muted">'+new Date(p.updated_at*1000).toLocaleString()+'</div><button onclick="openProject(\''+p.id+'\')">فتح وتعديل</button> <button onclick="duplicate(\''+p.id+'\')">نسخ</button> <button onclick="removeProject(\''+p.id+'\')">حذف</button></div>').join('')||'لا توجد مشاريع بعد.'}catch(e){document.getElementById('projects').textContent=e.message}}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+document.getElementById('create').onsubmit=async e=>{e.preventDefault();try{notice.textContent='جارٍ الحفظ والرندر…';const d=Object.fromEntries(new FormData(e.target));const j=await api('/api/projects',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)});notice.textContent='تم حفظ المشروع: '+j.id+' — المهمة: '+j.job_id;watch(j.job_id);refresh()}catch(x){notice.textContent='خطأ: '+x.message}};
+async function watch(id){const poll=async()=>{try{const j=await api('/api/jobs/'+id);notice.textContent=j.message+' ('+j.progress+'%)';if(j.status==='done'){notice.innerHTML=esc(j.message)+'<div class="links"><a href="/download/'+id+'/final.mp4">تنزيل MP4</a><a href="/download/'+id+'/subtitles.srt">تنزيل SRT</a><a href="/download/'+id+'/script.json">السيناريو</a><a href="/download/'+id+'/quality.json">تقرير الجودة</a></div>';return}if(j.status==='error'||j.status==='cancelled')return;setTimeout(poll,2500)}catch(e){notice.textContent=e.message}};poll()}
+async function openProject(id){try{const j=await api('/api/projects/'+id);const p=j.project;const t=prompt('حرر نص السيناريو (سيتم حفظ النص ضمن بيانات المشروع):',JSON.stringify(p.data,null,2));if(t===null)return;const data=JSON.parse(t);await api('/api/projects/'+id,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});notice.textContent='تم حفظ التعديلات.';refresh()}catch(e){alert('تعذر فتح/حفظ المشروع: '+e.message)}}
+async function duplicate(id){try{await api('/api/projects/'+id+'/duplicate',{method:'POST'});refresh()}catch(e){alert(e.message)}}
+async function removeProject(id){if(!confirm('هل تريد حذف المشروع؟ لن يتم حذف ملفات الوسائط المرفوعة.'))return;try{await api('/api/projects/'+id,{method:'DELETE'});refresh()}catch(e){alert(e.message)}}
+document.getElementById('audio').onclick=async()=>{try{document.getElementById('audio-result').textContent=JSON.stringify(await api('/api/audio/capabilities'),null,2)}catch(e){document.getElementById('audio-result').textContent=e.message}};
+document.getElementById('upload').onsubmit=async e=>{e.preventDefault();try{const r=await fetch('/api/media',{method:'POST',body:new FormData(e.target)}),j=await r.json();if(!r.ok)throw Error(j.error);document.getElementById('upload-result').textContent='تم الرفع: '+j.filename+' — الترخيص: '+j.license;e.target.reset()}catch(x){document.getElementById('upload-result').textContent=x.message}};
+refresh();
+</script></body></html>"""
 
-def work(job, data):
+def _json_error(message,code=400): return jsonify(error=message),code
+
+def _run_job(job_id,project):
+    folder=os.path.join(OUT,job_id)
     try:
-        JOBS[job]={"status":"running","message":"إنشاء المشاهد"}
-        project=make_project(data["topic"],data.get("duration",60),data.get("style","documentary"))
-        folder=os.path.join(OUT,job)
+        store.update_job(job_id,status="running",progress=5,message="التحقق من المشروع")
+        report=validate_project(project)
+        if not report["ok"]: raise ValueError("فشل فحص المشروع: "+"؛ ".join(report["errors"]))
         os.makedirs(folder,exist_ok=True)
-        with open(os.path.join(folder,"script.json"),"w",encoding="utf-8") as f:
-            json.dump(project,f,ensure_ascii=False,indent=2)
+        with open(os.path.join(folder,"script.json"),"w",encoding="utf-8") as f: json.dump(project,f,ensure_ascii=False,indent=2)
         make_srt(project["scenes"],os.path.join(folder,"subtitles.srt"))
-        JOBS[job]["message"]="تركيب الفيديو باستخدام FFmpeg"
+        store.update_job(job_id,progress=15,message="إنشاء المشاهد وتركيب الفيديو")
         video=render(project,folder)
-        JOBS[job]={"status":"done","message":"اكتمل الفيديو","video":f"/download/{job}/final.mp4","subtitles":f"/download/{job}/subtitles.srt"}
-    except Exception as e:
-        JOBS[job]={"status":"error","message":str(e)}
+        store.update_job(job_id,progress=90,message="التحقق من ملف الفيديو")
+        media=probe_media(video)
+        if not media["ok"]: raise RuntimeError("فشل التحقق من الفيديو: "+media["error"])
+        w,h=media["video"]["width"],media["video"]["height"]
+        expected={"vertical":(1080,1920),"landscape":(1920,1080),"square":(1080,1080)}[project.get("profile","vertical")]
+        if (w,h)!=expected: raise RuntimeError(f"أبعاد غير متوقعة: {w}x{h}")
+        report.update({"render":{"ok":True,"duration":media["duration"],"width":w,"height":h,"codec":media["video"].get("codec_name"),"has_audio":media["has_audio"]}})
+        with open(os.path.join(folder,"quality.json"),"w",encoding="utf-8") as f: json.dump(report,f,ensure_ascii=False,indent=2)
+        store.update_job(job_id,status="done",progress=100,message="اكتمل الرندر والتحقق من MP4")
+    except Exception as exc:
+        store.update_job(job_id,status="error",message="فشل إنشاء الفيديو",error=str(exc))
 
 @app.get("/")
 def home(): return render_template_string(PAGE)
 
-@app.post("/api/create")
-def create():
-    data=request.json or {}
-    if not data.get("topic","").strip():
-        return jsonify(error="اكتب موضوع الفيديو"),400
-    job=uuid.uuid4().hex[:12]
-    JOBS[job]={"status":"queued","message":"في قائمة الانتظار"}
-    threading.Thread(target=work,args=(job,data),daemon=True).start()
-    return jsonify(id=job)
+@app.get("/api/projects")
+def projects(): return jsonify(projects=[{k:p[k] for k in ("id","title","updated_at")} for p in store.list_projects()])
 
-@app.get("/api/job/<job>")
-def job(job): return jsonify(JOBS.get(job,{"status":"unknown"}))
+@app.post("/api/projects")
+def create_project():
+    data=request.get_json(silent=True) or {}
+    topic=data.get("topic","")
+    if not isinstance(topic,str) or not topic.strip() or len(topic)>180: return _json_error("أدخل موضوعًا صحيحًا لا يتجاوز 180 حرفًا")
+    try: duration=int(data.get("duration",30))
+    except (TypeError,ValueError): return _json_error("المدة غير صالحة")
+    if not 15<=duration<=180: return _json_error("المدة يجب أن تكون بين 15 و180 ثانية")
+    style=data.get("style","documentary")
+    if style not in {"documentary","story","education","advertising","news","facts","motivation"}: return _json_error("نوع المحتوى غير مدعوم")
+    profile=data.get("profile","vertical")
+    if profile not in {"vertical","landscape","square"}: return _json_error("صيغة الفيديو غير مدعومة")
+    project=make_project(topic,duration,style); project.update({"profile":profile,"quality":data.get("quality","standard")})
+    pid=store.save_project(project); jid=store.create_job(project_id=pid,output_dir=os.path.join(OUT,uuid.uuid4().hex))
+    # Keep job folder keyed by job ID for safe downloads.
+    store.update_job(jid,output_dir=os.path.join(OUT,jid))
+    threading.Thread(target=_run_job,args=(jid,project),daemon=True).start()
+    return jsonify(id=pid,job_id=jid),202
 
-@app.get("/download/<job>/<filename>")
-def download(job,filename):
-    path=os.path.join(OUT,job,filename)
-    if not os.path.isfile(path): return "Not found",404
-    return send_file(path,as_attachment=True)
+@app.route("/api/projects/<project_id>",methods=["GET","PUT","DELETE"])
+def project_detail(project_id):
+    p=store.get_project(project_id)
+    if not p: return _json_error("المشروع غير موجود",404)
+    if request.method=="GET": return jsonify(project=p)
+    if request.method=="DELETE": store.delete_project(project_id); return jsonify(deleted=True)
+    data=request.get_json(silent=True)
+    if not isinstance(data,dict): return _json_error("بيانات المشروع غير صالحة")
+    if "scenes" in data:
+        report=validate_project(data)
+        if not report["ok"]: return jsonify(error="بيانات المشاهد غير صالحة",report=report),400
+    store.save_project(data,project_id); return jsonify(saved=True)
+
+@app.post("/api/projects/<project_id>/duplicate")
+def duplicate_project(project_id):
+    p=store.get_project(project_id)
+    if not p: return _json_error("المشروع غير موجود",404)
+    data=p["data"]; data["title"]=str(data.get("title","مشروع"))+" — نسخة"
+    return jsonify(id=store.save_project(data)),201
+
+@app.get("/api/jobs/<job_id>")
+def job_status(job_id):
+    j=store.get_job(job_id)
+    if not j: return _json_error("المهمة غير موجودة",404)
+    return jsonify({k:j[k] for k in ("id","status","progress","message","error")})
+
+@app.get("/api/audio/capabilities")
+def audio_capabilities(): return jsonify(discover_audio())
+
+@app.post("/api/media")
+def upload_media():
+    file=request.files.get("file")
+    if not file or not file.filename: return _json_error("اختر ملفًا")
+    filename=secure_filename(file.filename)
+    if not filename or "." not in filename: return _json_error("اسم الملف غير صالح")
+    ext=filename.rsplit(".",1)[1].lower()
+    if ext not in ALLOWED: return _json_error("نوع الملف غير مسموح")
+    media_id=uuid.uuid4().hex
+    saved=f"{media_id}.{ext}"
+    path=os.path.join(UPLOADS,saved)
+    file.save(path)
+    if os.path.getsize(path)>250*1024*1024:
+        os.remove(path); return _json_error("حجم الملف يتجاوز 250MB")
+    meta={"filename":saved,"original_name":filename,"license":str(request.form.get("license","غير محدد"))[:300],"mime":mimetypes.guess_type(filename)[0] or "application/octet-stream","size":os.path.getsize(path)}
+    with open(path+".json","w",encoding="utf-8") as f: json.dump(meta,f,ensure_ascii=False)
+    return jsonify(meta),201
+
+@app.get("/media/<filename>")
+def media_file(filename):
+    if filename!=secure_filename(filename): return _json_error("مسار غير صالح",400)
+    return send_from_directory(UPLOADS,filename,as_attachment=False)
+
+@app.get("/download/<job_id>/<filename>")
+def download(job_id,filename):
+    if filename not in DOWNLOADS or not job_id.isalnum(): return _json_error("طلب تنزيل غير صالح",400)
+    j=store.get_job(job_id)
+    if not j or j["status"]!="done": return _json_error("الملف غير متاح",404)
+    folder=os.path.realpath(os.path.join(OUT,job_id))
+    if os.path.commonpath([folder,os.path.realpath(OUT)])!=os.path.realpath(OUT): return _json_error("مسار غير صالح",400)
+    return send_from_directory(folder,filename,as_attachment=True)
+
+@app.errorhandler(413)
+def too_large(_): return _json_error("حجم الرفع يتجاوز 250MB",413)
 
 if __name__=="__main__":
-    app.run(host="0.0.0.0",port=int(os.environ.get("PORT",8080)))
+    app.run(host="127.0.0.1",port=int(os.environ.get("PORT",8080)),debug=False)

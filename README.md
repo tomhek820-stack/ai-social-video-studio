@@ -23,7 +23,7 @@ Arabic-first, mobile-oriented, local video production studio for Android/Termux 
 ## Honest limitations
 - Content generation is deterministic template logic, not a generative model.
 - Graphics are locally composed illustrations and user media, not photorealistic AI footage.
-- Arabic TTS synthesis is not bundled; local voice discovery reports only installed engines/voices.
+- Optional Arabic WAV narration can be synthesized locally with an installed eSpeak NG Arabic voice; its speech quality is synthetic, and manual narration upload remains available.
 - Android device-level subtitle readability and browser drag/drop behavior still require manual verification.
 - Advanced parallax and kinetic typography presets remain incomplete.
 - The app is a local single-user tool, not authenticated public hosting.
@@ -35,6 +35,8 @@ The deployed application does not call external AI, image, video, transcription 
 ```bash
 pkg update -y
 pkg install python ffmpeg git -y
+# Optional local Arabic text-to-speech:
+pkg install espeak-ng
 git clone https://github.com/tomhek820-stack/ai-social-video-studio.git
 cd ai-social-video-studio
 pip install -r requirements.txt

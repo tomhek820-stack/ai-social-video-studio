@@ -16,7 +16,7 @@ Statuses are evidence-based. IMPLEMENTED means code exists; TESTED requires a pa
 | Video scene backgrounds | TESTED | Timestamp-based FFmpeg frame extraction, preview, project ZIP roundtrip and actual MP4 render; CI run 47436591946 |
 | Portable project ZIP export/import | TESTED | Project and referenced image/video roundtrip |
 | Original graphic scenes and camera movement | TESTED | Pillow illustrations; zoom, pan-left, pan-right and static |
-| Per-scene SVG vector overlays | TESTED | Safe rect/circle/ellipse/line/polygon/polyline subset; preview pixels and extracted final MP4 frame verified; CI run 47443052461 |
+| Per-scene SVG vector overlays and parallax | TESTED | Safe primitive subset, preview pixels, final MP4 frame and independently moving foreground bounding boxes verified; CI run 47443743353 (46 tests) |
 | Scene-to-scene crossfade | TESTED | FFmpeg xfade render and output-duration assertion; CI run 47436591946 |
 | Animated titles and lower thirds | TESTED | Separate transparent title layer, slide-up/fade/static modes and editable lower-third text; real MP4 test in 31-test CI run 47437059278 |
 | Vertical / landscape / square MP4 | TESTED | 1080x1920, 1920x1080 and 1080x1080 |

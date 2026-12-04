@@ -16,13 +16,13 @@ Statuses are evidence-based: IMPLEMENTED means code exists; TESTED requires a pa
 | Vertical / landscape / square exports | IMPLEMENTED | 1080x1920, 1920x1080 and 1080x1080 |
 | Draft / standard / high encoding | IMPLEMENTED | Configurable FFmpeg preset and CRF |
 | MP4 quality assurance | IMPLEMENTED | ffprobe stream, dimensions, codec and duration |
-| SRT subtitles | IMPLEMENTED | Editable per-scene text, UTF-8 scene timing |
+| SRT and burned-in subtitles | IMPLEMENTED | Editable scene text, Arabic shaping, background panel and upper/middle/lower positions; human visual review pending |
 | Arabic shaping and font fallback | IMPLEMENTED | arabic-reshaper, python-bidi; device visual review pending |
-| Burned-in subtitles | BLOCKED | Arabic visual regression for libass burn-in not verified |
 | Local TTS discovery | PARTIAL | Detects binaries and Arabic voices; no bundled synthesis |
 | Manual narration/music production | IMPLEMENTED | Sync, trim, volume, fades, ducking, normalization and AAC verification |
 | Persistent jobs / progress / cancellation / retry | IMPLEMENTED | SQLite and cooperative scene-boundary cancellation |
 | Standalone render CLI and Actions artifact | IMPLEMENTED | Complete MP4/script/SRT/quality package |
+| System health / Termux scripts | IMPLEMENTED | Offline module/binary/disk/RAM checks, health endpoint, start/test scripts |
 | Public hosting / authentication | BLOCKED | Localhost-only single-user app |
 
 Do not upgrade a status to TESTED until the latest GitHub Actions run passes and evidence is recorded in docs/evidence/.

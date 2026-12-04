@@ -30,6 +30,14 @@ def validate_project(project):
         if total>1800: errors.append("مدة المشروع تتجاوز 30 دقيقة")
     profile=project.get("profile","vertical") if isinstance(project,dict) else "vertical"
     if profile not in PROFILES: errors.append("نسبة أبعاد غير مدعومة")
+    if isinstance(project,dict):
+        references=project.get("references",[])
+        if not isinstance(references,list) or len(references)>30 or any(not isinstance(item,str) or len(item)>500 for item in references):
+            errors.append("قائمة المراجع غير صالحة")
+        elif project.get("style") in {"news","facts"} and not references:
+            warnings.append("محتوى معلوماتي بلا مراجع مرفقة؛ تحقق من الحقائق قبل النشر")
+        if len(str(project.get("research_notes","")))>8000:
+            errors.append("ملاحظات البحث تتجاوز الحد المسموح")
     return {"ok":not errors,"errors":errors,"warnings":warnings,
             "scene_count":len(scenes) if isinstance(scenes,list) else 0}
 

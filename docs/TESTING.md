@@ -2,7 +2,7 @@
 
 Run:
 ```bash
-python -m compileall -q engine app tests
+python -m compileall -q engine app scripts tests
 python -m unittest discover -s tests -v
 ```
 
@@ -10,11 +10,12 @@ The GitHub Actions workflow installs FFmpeg, ffprobe and Noto fonts, compiles al
 
 Coverage includes:
 - SQLite project persistence, deletion and interrupted-job recovery.
-- API project creation, storyboard mutations, cancellation and retry.
+- API project creation, content brief/research/reference persistence, storyboard mutations, cancellation and retry.
 - Upload signature/content validation, media inventory and replacement.
-- Arabic deterministic script roles and SRT output.
-- Actual FFmpeg MP4 creation and ffprobe verification for all three aspect ratios.
-- Actual narration/music mixing and verification of the resulting audio stream and duration.
+- Arabic deterministic script roles, factual-reference warnings and SRT output including numeric-string durations.
+- Actual FFmpeg MP4 creation and ffprobe verification for all three aspect ratios and camera movements.
+- Actual narration/music mixing, trimming, synchronization, fades, ducking, normalization and audio stream/duration verification.
+- End-to-end CLI creation of a complete verified MP4/script/SRT/quality package.
 - Invalid scene and download-path handling.
 
 Manual Android/Termux verification is still required for device-specific browser behavior, installed fonts, media playback and memory limits. Burned-in subtitle visual regression and local TTS synthesis are not claimed.

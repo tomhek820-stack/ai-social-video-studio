@@ -6,8 +6,8 @@ Every original mission item is retained below and assigned an evidence-based sta
 - [TESTED] Arabic RTL — tests/test_api.py.
 - [IMPLEMENTED] Responsive mobile interface — responsive CSS and viewport; Android device review pending.
 - [TESTED] Dashboard — tests/test_api.py.
-- [IN_PROGRESS] Navigation — responsive Arabic anchor navigation connected to main studio sections; current UI CI pending.
-- [IN_PROGRESS] Settings — local browser-persisted default export profile and quality settings implemented; current UI CI pending.
+- [TESTED] Navigation — responsive Arabic anchor navigation connected to creation, projects, history, settings and media sections; CI run 47437499344.
+- [TESTED] Settings — local browser-persisted default export profile and quality settings; CI run 47437499344.
 - [TESTED] Project history/download center — persistent job history, status, timestamps and only existing whitelisted artifact links; CI run 47437346146.
 - [TESTED] Error notifications — API errors and job errors surfaced in UI.
 - [PARTIAL] First-run guidance — installation/user guide exists; in-app onboarding pending.

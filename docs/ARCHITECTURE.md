@@ -1,23 +1,24 @@
 # System Architecture
 
 ## Runtime
-- Flask serves an Arabic RTL local-first interface and JSON API.
-- SQLite (WAL) stores editable projects and render jobs.
-- A background thread renders one job at a time through the serialized Pillow/FFmpeg renderer.
-- Uploads are stored under uploads/ with sidecar JSON attribution metadata.
+- Flask serves an Arabic RTL local-first UI and JSON API.
+- SQLite (WAL) persists editable projects and render jobs.
+- Background threads execute jobs through a serialized Pillow/FFmpeg renderer.
+- Cooperative cancellation is checked between scene encodes; progress callbacks persist scene progress.
+- Uploads live under uploads/ with sidecar attribution metadata.
 - Output artifacts are isolated under output/<job-id>/.
 
 ## Modules
-- app/server.py: UI, validation, CRUD, uploads, job status and restricted downloads.
-- engine/store.py: SQLite schema and persistence/recovery.
-- engine/script_writer.py: deterministic Arabic template-based project generation.
-- engine/subtitles.py: scene-timed UTF-8 SRT.
-- engine/renderer.py: Pillow scene illustration and FFmpeg encoding for 9:16, 16:9 and 1:1.
-- engine/quality.py: project checks and ffprobe media verification.
-- engine/audio.py: local engine discovery and supplied-track FFmpeg mixing helper.
+- app/server.py: UI, project/storyboard CRUD, media upload/list/replace, audio mix, job control and restricted downloads.
+- engine/store.py: SQLite schema, persistence and interrupted-job recovery.
+- engine/script_writer.py: deterministic Arabic content and storyboard templates.
+- engine/subtitles.py: UTF-8 scene-timed SRT.
+- engine/renderer.py: Pillow illustration, Arabic typography, aspect-ratio fitting and FFmpeg encoding.
+- engine/quality.py: project validation and ffprobe inspection.
+- engine/audio.py: local engine discovery and user-supplied narration/music mixing.
 
-## Security boundary
-The app binds to 127.0.0.1 by default. Uploads are limited to 250MB and an extension allowlist; filenames are replaced with random identifiers. Downloads only expose known generated artifact names for completed jobs. This is a local single-user tool, not an authenticated public deployment.
+## Security
+The app binds to 127.0.0.1 by default. Uploads are limited to 250MB and checked by extension, signature and actual image/audio/video parsing. Filenames are replaced with random identifiers. Downloads expose only known generated artifact names from completed jobs. This remains a local single-user tool, not a public authenticated service.
 
-## Job recovery
-Jobs persisted as queued/running when the process restarts are marked error with a clear interruption message. They are not silently marked complete or automatically resumed because safe resume checkpoints are not yet implemented.
+## Recovery
+On startup, jobs left queued/running are marked interrupted with an explicit error. They are not silently completed or resumed. Retry creates a new job using the persisted project. User projects and uploaded media are not deleted during recovery.

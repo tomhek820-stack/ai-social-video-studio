@@ -5,6 +5,7 @@ import math
 import random
 import threading
 import textwrap
+import tempfile
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
 try:
@@ -185,6 +186,34 @@ def create_scene(scene, path, index):
               (100,225,205))
 
     img.save(path,quality=95)
+
+def render_scene_preview(scene,index,profile="vertical"):
+    """Return one original scene preview as JPEG bytes without starting FFmpeg."""
+    from io import BytesIO
+    profiles={"vertical":(1080,1920),"landscape":(1920,1080),"square":(1080,1080)}
+    if profile not in profiles: raise ValueError("صيغة أبعاد غير مدعومة")
+    global W,H
+    with _RENDER_LOCK:
+        W,H=1080,1920
+        handle=tempfile.NamedTemporaryFile(suffix=".jpg",delete=False)
+        path=handle.name
+        handle.close()
+        try:
+            create_scene(scene,path,index)
+            target=profiles[profile]
+            if target!=(W,H):
+                source=Image.open(path).convert("RGB")
+                tw,th=target
+                background=source.resize((tw,th),Image.Resampling.LANCZOS).filter(ImageFilter.GaussianBlur(32))
+                foreground=source.copy()
+                foreground.thumbnail((tw,th),Image.Resampling.LANCZOS)
+                background.paste(foreground,((tw-foreground.width)//2,(th-foreground.height)//2))
+                background.save(path,quality=92)
+            with open(path,"rb") as stream:
+                return BytesIO(stream.read()).getvalue()
+        finally:
+            if os.path.exists(path): os.remove(path)
+
 
 class RenderCancelled(RuntimeError):
     pass

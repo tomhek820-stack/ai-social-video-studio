@@ -1,4 +1,4 @@
-import os, sys, json, uuid, threading, mimetypes, shutil, subprocess
+import os, sys, json, uuid, threading, mimetypes, shutil, subprocess, tempfile
 from io import BytesIO
 import zipfile, stat
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
@@ -126,17 +126,38 @@ refresh();refreshMedia();
 
 def _json_error(message,code=400): return jsonify(error=message),code
 
-def _resolve_scene_media(project):
-    for scene in project.get("scenes",[]):
+def _resolve_scene_media(project,workdir=None):
+    """Resolve an uploaded image or extract one bounded still frame from an uploaded video."""
+    for index,scene in enumerate(project.get("scenes",[])):
         filename=scene.get("media_filename")
         if not filename: continue
         if filename!=secure_filename(filename): raise ValueError("اسم وسيط المشهد غير صالح")
         ext=filename.rsplit(".",1)[-1].lower() if "." in filename else ""
-        if ext not in {"png","jpg","jpeg","webp"}: raise ValueError("خلفية المشهد يجب أن تكون صورة")
+        if ext not in {"png","jpg","jpeg","webp","mp4","mov"}:
+            raise ValueError("خلفية المشهد يجب أن تكون صورة أو فيديو")
         path=os.path.realpath(os.path.join(UPLOADS,filename))
-        if os.path.commonpath([path,os.path.realpath(UPLOADS)])!=os.path.realpath(UPLOADS) or not os.path.isfile(path):
-            raise ValueError("صورة المشهد غير موجودة")
-        scene["_media_path"]=path
+        upload_root=os.path.realpath(UPLOADS)
+        if os.path.commonpath([path,upload_root])!=upload_root or not os.path.isfile(path):
+            raise ValueError("ملف خلفية المشهد غير موجود")
+        if ext in {"png","jpg","jpeg","webp"}:
+            scene["_media_path"]=path
+            continue
+        try: timestamp=float(scene.get("media_timestamp",0) or 0)
+        except (TypeError,ValueError): raise ValueError("زمن استخراج إطار الفيديو غير صالح")
+        if not (0<=timestamp<86400): raise ValueError("زمن استخراج الإطار يجب أن يكون بين صفر و24 ساعة")
+        report=probe_media(path)
+        if not report.get("ok"): raise ValueError("تعذر قراءة الفيديو: "+str(report.get("error","خطأ غير معروف")))
+        if timestamp>=report["duration"]: raise ValueError("زمن استخراج الإطار يتجاوز مدة الفيديو")
+        if not shutil.which("ffmpeg"): raise RuntimeError("يلزم تثبيت FFmpeg لاستخراج إطار الفيديو")
+        if workdir is None: raise RuntimeError("مساحة مؤقتة مطلوبة لاستخراج إطار الفيديو")
+        os.makedirs(workdir,exist_ok=True)
+        frame=os.path.join(workdir,f"video-scene-{index}-{uuid.uuid4().hex}.jpg")
+        result=subprocess.run(["ffmpeg","-hide_banner","-loglevel","error","-y","-ss",f"{timestamp:.3f}","-i",path,
+                               "-frames:v","1","-vf","scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920",
+                               "-q:v","2",frame],capture_output=True,text=True,timeout=45)
+        if result.returncode or not os.path.isfile(frame) or os.path.getsize(frame)<128:
+            raise RuntimeError("فشل استخراج إطار الفيديو: "+result.stderr[-1000:])
+        scene["_media_path"]=frame
 
 def _run_job(job_id,project,cancel_event=None):
     folder=os.path.join(OUT,job_id)
@@ -148,7 +169,9 @@ def _run_job(job_id,project,cancel_event=None):
         with open(os.path.join(folder,"script.json"),"w",encoding="utf-8") as f: json.dump(project,f,ensure_ascii=False,indent=2)
         make_srt(project["scenes"],os.path.join(folder,"subtitles.srt"))
         store.update_job(job_id,progress=15,message="إنشاء المشاهد وتركيب الفيديو")
-        video=render(project,folder, progress_callback=lambda value: store.update_job(job_id,progress=15+int(value*0.8),message="رندر المشاهد"), cancel_event=cancel_event)
+        with tempfile.TemporaryDirectory(prefix="studio-scene-media-") as media_workdir:
+            _resolve_scene_media(project,media_workdir)
+            video=render(project,folder, progress_callback=lambda value: store.update_job(job_id,progress=15+int(value*0.8),message="رندر المشاهد"), cancel_event=cancel_event)
         if cancel_event is not None and cancel_event.is_set(): raise RuntimeError("تم إلغاء عملية الرندر")
         store.update_job(job_id,progress=90,message="التحقق من ملف الفيديو")
         media=probe_media(video)
@@ -300,12 +323,12 @@ def import_project():
                 if not name.startswith("media/") or name.endswith(".json"): continue
                 filename=name.split("/",1)[1]
                 ext=filename.rsplit(".",1)[-1].lower() if "." in filename else ""
-                if filename!=secure_filename(filename) or ext not in {"png","jpg","jpeg","webp"}:
-                    raise ValueError("وسيط غير مسموح")
+                if filename!=secure_filename(filename) or ext not in {"png","jpg","jpeg","webp","mp4","mov"}:
+                    raise ValueError("وسيط مشهد غير مسموح")
                 content=archive.read(name)
                 if len(content)>250*1024*1024: raise ValueError("ملف وسيط كبير")
                 stream=BytesIO(content)
-                if not _valid_upload_signature(stream,ext): raise ValueError("توقيع صورة غير صالح")
+                if not _valid_upload_signature(stream,ext): raise ValueError("توقيع الوسيط غير صالح")
                 new_name=uuid.uuid4().hex+"."+ext
                 new_path=os.path.join(UPLOADS,new_name)
                 with open(new_path,"wb") as target: target.write(content)
@@ -322,7 +345,7 @@ def import_project():
             for scene in data.get("scenes",[]):
                 old=scene.get("media_filename")
                 if old:
-                    if old not in mapping: raise ValueError("حزمة المشروع لا تحتوي صورة المشهد: "+old)
+                    if old not in mapping: raise ValueError("حزمة المشروع لا تحتوي وسيط المشهد: "+old)
                     scene["media_filename"]=mapping[old]
             project_id=store.save_project(data)
             return jsonify(id=project_id,imported_media=len(mapping)),201
@@ -421,11 +444,13 @@ def scene_preview(project_id,index):
     scenes=project["data"].get("scenes",[])
     if index<0 or index>=len(scenes): return _json_error("المشهد غير موجود",404)
     try:
-        scene=dict(scenes[index]); _resolve_scene_media({"scenes":[scene]})
-        preview=render_scene_preview(scene,index,project["data"].get("profile","vertical"))
+        scene=dict(scenes[index])
+        with tempfile.TemporaryDirectory(prefix="studio-preview-media-") as media_workdir:
+            _resolve_scene_media({"scenes":[scene]},media_workdir)
+            preview=render_scene_preview(scene,index,project["data"].get("profile","vertical"))
         return send_file(BytesIO(preview),mimetype="image/jpeg",max_age=0)
     except Exception as exc:
-        return _json_error("تعذر إنشاء معاينة المشهد: "+str(exc),500)
+        return _json_error("تعذر إنشاء معاينة المشهد: "+str(exc),400)
 
 @app.get("/api/jobs/<job_id>")
 def job_status(job_id):

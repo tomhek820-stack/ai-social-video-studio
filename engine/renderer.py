@@ -1,13 +1,17 @@
 import os
 import shutil
 import subprocess
-from PIL import Image, ImageDraw, ImageFont
+import math
+import random
+from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
 W, H = 1080, 1920
+FPS = 30
 
-def font(size):
+def get_font(size):
     paths = [
         "/system/fonts/NotoNaskhArabic-Regular.ttf",
+        "/system/fonts/NotoSansArabic-Regular.ttf",
         "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
     ]
     for p in paths:
@@ -15,46 +19,176 @@ def font(size):
             return ImageFont.truetype(p, size)
     return ImageFont.load_default()
 
-def make_frame(scene, path, index):
-    img = Image.new("RGB", (W,H), (10,18,38))
-    draw = ImageDraw.Draw(img)
-    draw.rectangle((0,0,W,20), fill=(28,190,160))
-    draw.ellipse((650,-100,1250,500), fill=(22,55,100))
-    draw.ellipse((-250,1250,500,2050), fill=(24,50,90))
-    title = scene["caption"]
-    draw.text((W//2, H//2-180), title, font=font(76),
-              fill="white", anchor="mm", direction="rtl")
-    draw.text((W//2,H-280), "AI SOCIAL VIDEO STUDIO",
-              font=font(36), fill=(80,210,190), anchor="mm")
-    draw.text((W//2,H-180), str(index+1),
-              font=font(32), fill="white", anchor="mm")
-    img.save(path)
+def gradient(top, bottom):
+    img = Image.new("RGB", (W,H))
+    pix = img.load()
+    for y in range(H):
+        t = y / H
+        c = tuple(int(top[i]*(1-t)+bottom[i]*t) for i in range(3))
+        for x in range(W):
+            pix[x,y] = c
+    return img
 
-def render(project, outdir):
+def draw_text(draw, text, y, size, color="white"):
+    try:
+        draw.text((W//2,y), text, font=get_font(size),
+                  fill=color, anchor="mm", direction="rtl",
+                  stroke_width=2, stroke_fill=(0,0,0))
+    except Exception:
+        draw.text((W//2,y), text, font=get_font(size),
+                  fill=color, anchor="mm")
+
+def stars(draw, seed=1):
+    random.seed(seed)
+    for _ in range(180):
+        x=random.randrange(W)
+        y=random.randrange(H)
+        r=random.choice([1,2,3])
+        draw.ellipse((x-r,y-r,x+r,y+r),fill=(210,225,255))
+
+def pyramid(draw, x, y, width, height):
+    draw.polygon([
+        (x,y-height),(x-width//2,y),(x+width//2,y)
+    ], fill=(192,145,87))
+    draw.polygon([
+        (x,y-height),(x,y),(x+width//2,y)
+    ], fill=(115,81,53))
+    draw.polygon([
+        (x,y-height),(x-width//2,y),(x,y)
+    ], fill=(225,187,125))
+
+def create_scene(scene, path, index):
+    title = scene.get("caption","مشهد سينمائي")
+    topic = str(scene.get("visual","")).lower()
+    text = str(scene.get("narration",""))
+    seed = index + 17
+
+    egypt = any(x in topic+text for x in
+        ["مصر","فرعون","الأهرام","الأهرامات","الحضارة المصرية"])
+    space = any(x in topic+text for x in
+        ["فضاء","كوكب","النجوم","الكون","المريخ","القمر"])
+    sea = any(x in topic+text for x in
+        ["بحر","محيط","ماء","المحيطات","الأعماق"])
+    city = any(x in topic+text for x in
+        ["مدينة","مستقبل","تكنولوجيا","ذكاء اصطناعي"])
+
+    if egypt:
+        img=gradient((13,23,48),(169,93,48))
+    elif space:
+        img=gradient((2,5,24),(26,26,76))
+    elif sea:
+        img=gradient((4,30,65),(0,112,139))
+    elif city:
+        img=gradient((5,13,40),(40,30,85))
+    else:
+        img=gradient((12,23,48),(47,68,103))
+
+    draw=ImageDraw.Draw(img)
+
+    if egypt:
+        draw.ellipse((650,220,920,490),fill=(255,197,105))
+        draw.rectangle((0,1250,W,H),fill=(126,78,48))
+        pyramid(draw,280,1430,570,590)
+        pyramid(draw,760,1450,410,420)
+        for x in range(0,W,140):
+            draw.line((x,1450,x+80,1920),fill=(151,99,57),width=3)
+
+    elif space:
+        stars(draw,seed)
+        draw.ellipse((300,530,800,1030),fill=(55,100,190))
+        draw.arc((300,530,800,1030),0,360,fill=(115,180,255),width=12)
+        draw.ellipse((410,660,550,770),fill=(75,140,210))
+        draw.ellipse((540,800,690,910),fill=(30,70,140))
+        draw.arc((180,680,920,1130),180,350,fill=(180,190,255),width=9)
+
+    elif sea:
+        draw.ellipse((720,250,940,470),fill=(255,205,125))
+        for y in range(850,1650,95):
+            draw.arc((0,y,W,y+180),0,180,fill=(55,190,205),width=9)
+        draw.polygon([(0,1450),(350,1100),(700,1450)],fill=(20,75,105))
+        draw.polygon([(500,1450),(850,1120),(1080,1450)],fill=(13,58,90))
+        draw.rectangle((0,1550,W,H),fill=(2,38,70))
+
+    elif city:
+        draw.ellipse((400,300,680,580),fill=(80,120,220))
+        for x in range(40,W,130):
+            h=random.randint(300,800)
+            y=1400-h
+            draw.rectangle((x,y,x+85,1450),fill=(22,37,79))
+            for wy in range(y+35,1400,65):
+                for wx in range(x+15,x+75,30):
+                    draw.rectangle((wx,wy,wx+10,wy+20),
+                                   fill=(255,195,95))
+
+    else:
+        stars(draw,seed)
+        draw.ellipse((230,500,850,1120),fill=(32,105,137))
+        draw.ellipse((330,610,750,1030),fill=(49,140,160))
+        draw.polygon([(0,1400),(350,1000),(700,1400)],
+                     fill=(26,61,85))
+        draw.polygon([(400,1500),(820,1050),(1080,1500)],
+                     fill=(35,80,100))
+
+    # Cinematic foreground and title
+    overlay=Image.new("RGBA",(W,H),(0,0,0,0))
+    od=ImageDraw.Draw(overlay)
+    od.rectangle((0,0,W,300),fill=(0,0,0,45))
+    od.rectangle((0,1500,W,H),fill=(0,0,0,110))
+    img=Image.alpha_composite(img.convert("RGBA"),overlay).convert("RGB")
+    draw=ImageDraw.Draw(img)
+
+    draw_text(draw,title[:65],H-310,65)
+    draw.line((180,H-220,W-180,H-220),fill=(65,210,190),width=5)
+    draw_text(draw,"AI SOCIAL VIDEO STUDIO",H-145,28,
+              (100,225,205))
+
+    img.save(path,quality=95)
+
+def render(project,outdir):
     if not shutil.which("ffmpeg"):
-        raise RuntimeError("FFmpeg is required for video rendering")
-    os.makedirs(outdir, exist_ok=True)
-    clips = []
-    for i, scene in enumerate(project["scenes"]):
-        image = os.path.join(outdir, f"scene_{i}.png")
-        clip = os.path.join(outdir, f"clip_{i}.mp4")
-        make_frame(scene, image, i)
+        raise RuntimeError("FFmpeg غير مثبت")
+
+    os.makedirs(outdir,exist_ok=True)
+    clips=[]
+
+    for i,scene in enumerate(project["scenes"]):
+        duration=max(2,float(scene["duration"]))
+        frames=int(duration*FPS)
+        image=os.path.join(outdir,f"scene_{i}.jpg")
+        clip=os.path.join(outdir,f"clip_{i}.mp4")
+
+        create_scene(scene,image,i)
+
+        vf=(
+            f"zoompan=z='min(zoom+0.0008,1.12)'"
+            f":x='iw/2-(iw/zoom/2)'"
+            f":y='ih/2-(ih/zoom/2)'"
+            f":d={frames}:s={W}x{H}:fps={FPS},"
+            f"fade=t=in:st=0:d=0.5,"
+            f"fade=t=out:st={max(0,duration-0.5)}:d=0.5,"
+            "format=yuv420p"
+        )
+
         subprocess.run([
             "ffmpeg","-y","-loop","1","-i",image,
-            "-t",str(scene["duration"]),"-r","30",
-            "-vf","scale=1080:1920,format=yuv420p",
+            "-vf",vf,"-frames:v",str(frames),
             "-c:v","libx264","-preset","ultrafast",
-            "-pix_fmt","yuv420p",clip
+            "-crf","20","-pix_fmt","yuv420p",
+            clip
         ],check=True,stdout=subprocess.DEVNULL,
-           stderr=subprocess.DEVNULL)
+          stderr=subprocess.DEVNULL)
+
         clips.append(clip)
-    listing = os.path.join(outdir,"list.txt")
+
+    listing=os.path.join(outdir,"list.txt")
     with open(listing,"w") as f:
         for clip in clips:
             f.write("file '"+clip+"'\n")
-    output = os.path.join(outdir,"final.mp4")
+
+    output=os.path.join(outdir,"final.mp4")
     subprocess.run([
         "ffmpeg","-y","-f","concat","-safe","0",
         "-i",listing,"-c","copy",output
     ],check=True)
+
     return output

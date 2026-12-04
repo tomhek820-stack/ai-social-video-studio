@@ -125,6 +125,12 @@ class ApiTests(unittest.TestCase):
                 project={"title":"اختبار خلفية الفيديو","topic":"اختبار","duration":2,"style":"documentary","profile":"vertical","quality":"draft",
                          "scenes":[{"duration":2,"narration":"مشهد اختبار","visual":"خلفية فيديو حمراء","caption":"اختبار","subtitle":"إطار فيديو","media_filename":filename,"media_timestamp":0.5}]}
                 project_id=server.store.save_project(project)
+                project["scenes"][0]["media_timestamp"]=3
+                server.store.save_project(project,project_id)
+                invalid_preview=self.client.get(f"/api/projects/{project_id}/scenes/0/preview")
+                self.assertEqual(invalid_preview.status_code,400)
+                project["scenes"][0]["media_timestamp"]=0.5
+                server.store.save_project(project,project_id)
                 preview=self.client.get(f"/api/projects/{project_id}/scenes/0/preview")
                 self.assertEqual(preview.status_code,200,preview.get_data()[:200])
                 self.assertEqual(preview.mimetype,"image/jpeg")

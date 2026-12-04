@@ -56,6 +56,15 @@ class QualityTests(unittest.TestCase):
 
 @unittest.skipUnless(shutil.which("ffmpeg") and shutil.which("ffprobe"),"FFmpeg/ffprobe unavailable")
 class RenderIntegrationTests(unittest.TestCase):
+    def test_cancelled_render_stops_before_creating_clips(self):
+        import threading
+        from engine.renderer import render, RenderCancelled
+        with tempfile.TemporaryDirectory() as d:
+            event=threading.Event(); event.set()
+            with self.assertRaises(RenderCancelled):
+                render(make_project("إلغاء",15),d,cancel_event=event)
+            self.assertEqual(os.listdir(d),[])
+
     def test_real_mp4_render_and_probe(self):
         from engine.renderer import render
         with tempfile.TemporaryDirectory() as d:

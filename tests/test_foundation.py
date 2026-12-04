@@ -75,6 +75,20 @@ class QualityTests(unittest.TestCase):
         project=make_project("حركة العنوان",15)
         project["scenes"][0]["title_animation"]="spin-randomly"
         self.assertFalse(validate_project(project)["ok"])
+
+    def test_active_subprocess_is_terminated_when_cancelled(self):
+        import sys
+        import threading
+        import time
+        from engine.renderer import _run_ffmpeg, RenderCancelled
+        event=threading.Event()
+        cancel_thread=threading.Thread(target=lambda:(time.sleep(0.3),event.set()))
+        cancel_thread.start()
+        started=time.monotonic()
+        with self.assertRaises(RenderCancelled):
+            _run_ffmpeg([sys.executable,"-c","import time; time.sleep(20)"],timeout=30,cancel_event=event)
+        cancel_thread.join()
+        self.assertLess(time.monotonic()-started,5)
     def test_script_has_distinct_story_arc_and_style(self):
         documentary=make_project("موضوع عربي",30,"documentary")
         educational=make_project("موضوع عربي",30,"education")

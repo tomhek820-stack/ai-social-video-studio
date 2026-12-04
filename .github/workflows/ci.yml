@@ -2,7 +2,21 @@ name: Studio CI
 on:
   push:
     branches: [main, "codex/**"]
+    paths:
+      - "app/**"
+      - "engine/**"
+      - "scripts/**"
+      - "tests/**"
+      - "requirements.txt"
+      - ".github/workflows/ci.yml"
   pull_request:
+    paths:
+      - "app/**"
+      - "engine/**"
+      - "scripts/**"
+      - "tests/**"
+      - "requirements.txt"
+      - ".github/workflows/ci.yml"
   workflow_dispatch:
 permissions:
   contents: read

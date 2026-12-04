@@ -16,6 +16,12 @@ class ApiTests(unittest.TestCase):
         server.app.config["TESTING"]=True
         self.client=server.app.test_client()
 
+    def test_home_page_serves_arabic_rtl_editor(self):
+        response=self.client.get("/")
+        self.assertEqual(response.status_code,200)
+        self.assertIn('dir="rtl"',response.get_data(as_text=True))
+        self.assertIn("محرر السيناريو الكامل",response.get_data(as_text=True))
+
     def test_project_create_edit_duplicate_delete_and_storyboard(self):
         with patch("app.server.threading.Thread.start"):
             response=self.client.post("/api/projects",json={"topic":"اختبار واجهة","duration":30,"style":"education","profile":"square"})

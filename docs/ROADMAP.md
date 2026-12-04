@@ -13,7 +13,7 @@
 - [x] Arabic font discovery, shaping and text wrapping.
 - [x] Per-scene zoom, pan-left, pan-right and static camera movement.
 - [x] Per-scene cut/crossfade transitions rendered by FFmpeg xfade.
-- [ ] Verify animated title/lower-third overlay in the newly added real-MP4 CI test.
+- [x] Independent animated title/lower-third overlay with slide-up/fade/static modes, real FFmpeg render and ffprobe test.
 - [x] Vertical, landscape and square MP4 profiles with quality presets.
 - [x] Editable SRT and burned-in Arabic subtitle layer with position controls.
 - [x] User narration/music upload, synchronization, trimming, fades, ducking and normalization.

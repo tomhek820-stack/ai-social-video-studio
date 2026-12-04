@@ -189,7 +189,6 @@ def create_scene(scene, path, index):
     img=Image.alpha_composite(img.convert("RGBA"),overlay).convert("RGB")
     draw=ImageDraw.Draw(img)
 
-    draw_text(draw,title[:65],H-310,65)
     subtitle_text=str(scene.get("subtitle") or scene.get("narration","")).strip()
     if subtitle_text:
         position=scene.get("subtitle_position","lower")
@@ -206,6 +205,20 @@ def create_scene(scene, path, index):
 
     img.save(path,quality=95)
 
+def create_title_overlay(scene):
+    """Create a transparent lower-third title layer; FFmpeg animates it independently."""
+    layer=Image.new("RGBA",(W,H),(0,0,0,0))
+    caption=str(scene.get("caption","")).strip()
+    kicker=str(scene.get("lower_third","")).strip()
+    if not caption and not kicker: return layer
+    draw=ImageDraw.Draw(layer)
+    top=H-520; bottom=H-245
+    draw.rounded_rectangle((64,top,W-64,bottom),radius=30,fill=(3,12,27,205),outline=(52,210,190,220),width=3)
+    if kicker: draw_text(draw,kicker[:80],H-455,25,(105,230,215,255))
+    if caption: draw_text(draw,caption[:65],H-345,56,(255,255,255,255))
+    return layer
+
+
 def render_scene_preview(scene,index,profile="vertical"):
     """Return one original scene preview as JPEG bytes without starting FFmpeg."""
     from io import BytesIO
@@ -219,6 +232,9 @@ def render_scene_preview(scene,index,profile="vertical"):
         handle.close()
         try:
             create_scene(scene,path,index)
+            base=Image.open(path).convert("RGBA")
+            base=Image.alpha_composite(base,create_title_overlay(scene)).convert("RGB")
+            base.save(path,quality=95)
             target=profiles[profile]
             if target!=(W,H):
                 source=Image.open(path).convert("RGB")
@@ -286,15 +302,32 @@ def _render_unlocked(project,outdir,progress_callback=None,cancel_event=None):
         else:
             zoom_expr="min(zoom+0.0008,1.12)"
             x_expr="iw/2-(iw/zoom/2)"
+        overlay_path=os.path.join(outdir,f"title_{i}.png")
+        W,H=target_size
+        create_title_overlay(scene).save(overlay_path)
+        animation=scene.get("title_animation","fade")
+        if animation=="slide_up":
+            title_y="if(lt(t\\,0.45),H*(1-t/0.45),0)"
+            title_fade=",fade=t=in:st=0:d=0.35:alpha=1"
+        elif animation=="fade":
+            title_y="0"; title_fade=",fade=t=in:st=0:d=0.35:alpha=1"
+        else:
+            title_y="0"; title_fade=""
         fade_filters=[]
         if i==0: fade_filters.append("fade=t=in:st=0:d=0.5")
         if i==len(project["scenes"])-1: fade_filters.append(f"fade=t=out:st={max(0,duration-0.5)}:d=0.5")
-        vf=(
+        base_filter=(
             f"zoompan=z='{zoom_expr}'"
             f":x='{x_expr}'"
             f":y='ih/2-(ih/zoom/2)'"
-            f":d={frames}:s={W}x{H}:fps={FPS},"
-            + ",".join(fade_filters+["settb=AVTB","setpts=PTS-STARTPTS","format=yuv420p"])
+            f":d={frames}:s={W}x{H}:fps={FPS},settb=AVTB,setpts=PTS-STARTPTS"
+        )
+        filter_graph=(
+            f"[0:v]{base_filter}[base];"
+            f"[1:v]format=rgba{title_fade}[title];"
+            f"[base][title]overlay=x=0:y='{title_y}':shortest=1"
+            + (","+",".join(fade_filters) if fade_filters else "")
+            + ",format=yuv420p[vout]"
         )
 
         quality = project.get("quality", "standard")
@@ -303,8 +336,9 @@ def _render_unlocked(project,outdir,progress_callback=None,cancel_event=None):
             raise ValueError("مستوى الجودة غير مدعوم")
         preset, crf = presets[quality]
         result = subprocess.run([
-            "ffmpeg","-y","-loop","1","-i",image,
-            "-vf",vf,"-frames:v",str(frames),
+            "ffmpeg","-y","-framerate",str(FPS),"-loop","1","-i",image,
+            "-framerate",str(FPS),"-loop","1","-i",overlay_path,
+            "-filter_complex",filter_graph,"-map","[vout]","-frames:v",str(frames),
             "-c:v","libx264","-preset",preset,
             "-crf",crf,"-pix_fmt","yuv420p",
             "-movflags","+faststart",clip

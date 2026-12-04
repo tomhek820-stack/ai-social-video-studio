@@ -272,6 +272,33 @@ class RenderIntegrationTests(unittest.TestCase):
                 self.assertTrue(report["ok"],report)
                 self.assertEqual(report["video"]["codec_name"],"h264")
 
+    def test_pop_in_title_animation_scales_independently_in_real_mp4(self):
+        from io import BytesIO
+        from PIL import Image, ImageChops
+        from engine.renderer import render
+        with tempfile.TemporaryDirectory() as root:
+            outputs={}
+            for animation in ("static","pop_in"):
+                folder=os.path.join(root,animation);os.makedirs(folder)
+                project=make_project("عنوان حركي",15)
+                project["scenes"]=project["scenes"][:1]
+                project["scenes"][0].update(duration=2,camera_movement="static",
+                    title_animation=animation,caption="عنوان يختبر الحركة",lower_third="طبقة مستقلة")
+                project["quality"]="draft"
+                outputs[animation]=render(project,folder)
+            def frame(path,timestamp):
+                result=subprocess.run(["ffmpeg","-hide_banner","-loglevel","error","-ss",str(timestamp),"-i",path,
+                    "-frames:v","1","-f","image2pipe","-vcodec","png","pipe:1"],capture_output=True,check=True,timeout=30)
+                return Image.open(BytesIO(result.stdout)).convert("RGB")
+            early=ImageChops.difference(frame(outputs["pop_in"],0.1),frame(outputs["static"],0.1)).convert("L")
+            late=ImageChops.difference(frame(outputs["pop_in"],0.8),frame(outputs["static"],0.8)).convert("L")
+            early_box=early.crop((40,1300,1040,1800)).getbbox()
+            late_box=late.crop((40,1300,1040,1800)).getbbox()
+            self.assertIsNotNone(early_box)
+            early_area=early_box[2]*early_box[3]
+            late_area=0 if late_box is None else late_box[2]*late_box[3]
+            self.assertGreater(early_area,late_area+1000)
+
     def test_parallax_foreground_moves_independently_in_real_mp4(self):
         from io import BytesIO
         from PIL import Image, ImageChops

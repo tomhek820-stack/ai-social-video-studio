@@ -9,7 +9,7 @@ Enter a topic, intended message/audience, verified research notes and references
 For news and facts projects, attach sources. The quality report warns when factual content has no references.
 
 ## 3. Edit the script and storyboard
-Open the saved project. Edit the full script and save it. The duration-weighted timeline summarizes scene lengths. Drag scene blocks to reorder on browsers that support HTML drag-and-drop, or use keyboard arrow keys and scene up/down buttons. Each scene supports narration, visual description, caption, optional lower-third text, title animation, subtitle text, subtitle placement, camera movement, transition and duration.
+Open the saved project. Edit the full script and save it. The duration-weighted timeline summarizes scene lengths. Drag scene blocks to reorder on browsers that support HTML drag-and-drop, or use keyboard arrow keys and scene up/down buttons. Each scene supports narration, visual description, caption, optional lower-third text, title animation, subtitle text, subtitle placement, camera movement, transition and duration. Choose the project export profile and quality, then use “حفظ كل التعديلات وإنتاج MP4 جديد” to persist the entire storyboard and render a new output. The studio prevents a second active render for the same project.
 
 ## 4. Add image or video backgrounds
 Upload images or videos to the media library. In a scene, choose an asset from the background selector. For a video, set the frame timestamp in seconds. The studio validates the video with ffprobe, extracts one frame locally with FFmpeg and uses that image in both preview and final render. The original uploaded video remains in the media library and project ZIP export.

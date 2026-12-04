@@ -260,3 +260,15 @@ If full completion is impossible in the current environment, commit the complete
 
 Do not stop after writing another plan.
 Continue implementing actual code.
+
+## Final completion contract
+
+Also follow:
+- COMPLETION_CONTRACT.md
+- QUALITY_GATES.md
+- FEATURE_REGISTRY.md
+- AGENT_AUTONOMY.md
+- RELEASE_CRITERIA.md
+- CODEX_MASTER_MISSION.md
+
+These are mandatory acceptance requirements.

@@ -79,3 +79,20 @@ At the end of every task provide:
 
 Read CODEX_FINAL_REQUIREMENTS.md before major development tasks.
 The project is not complete until its product completion gates have been audited.
+
+## FINAL MANDATORY COMPLETION CONTRACT
+
+Before any major task, read:
+- COMPLETION_CONTRACT.md
+- QUALITY_GATES.md
+- FEATURE_REGISTRY.md
+- AGENT_AUTONOMY.md
+- RELEASE_CRITERIA.md
+- CODEX_MASTER_MISSION.md
+- docs/evidence/PROGRESS.md
+
+These documents are mandatory and cumulative with all existing instructions.
+
+Do not stop after planning. Implement, test, verify, document, commit and continue.
+
+Every coding session must update docs/evidence/PROGRESS.md.

@@ -84,3 +84,15 @@ Coding agents should read:
 - CODEX.md
 - CODEX_TASK.md
 - .github/CODEX_INSTRUCTIONS.md
+
+## Final engineering contracts
+
+- [Master Mission](CODEX_MASTER_MISSION.md)
+- [Completion Contract](COMPLETION_CONTRACT.md)
+- [Quality Gates](QUALITY_GATES.md)
+- [Feature Registry](FEATURE_REGISTRY.md)
+- [Agent Autonomy](AGENT_AUTONOMY.md)
+- [Release Criteria](RELEASE_CRITERIA.md)
+- [Development Progress](docs/evidence/PROGRESS.md)
+
+All coding agents must follow these requirements.

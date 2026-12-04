@@ -269,3 +269,18 @@ CODEX_FINAL_REQUIREMENTS.md
 
 This file extends the master development specification.
 All its completion gates and testing requirements are mandatory.
+
+## Final autonomous completion mandate
+
+The following documents are mandatory:
+- COMPLETION_CONTRACT.md
+- QUALITY_GATES.md
+- FEATURE_REGISTRY.md
+- AGENT_AUTONOMY.md
+- RELEASE_CRITERIA.md
+- CODEX_MASTER_MISSION.md
+
+Execute the master mission, not merely summarize it.
+
+Continue across coherent development stages.
+Verify real functionality and preserve progress between sessions.

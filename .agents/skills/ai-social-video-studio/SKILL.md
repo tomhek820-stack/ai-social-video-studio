@@ -67,3 +67,19 @@ Do not claim cloud rendering is available until a working deployment exists.
 
 ## Completion report
 Always report changes, tests, limitations and next steps.
+
+## Mandatory completion and evidence rules
+
+Before development, read the root-level:
+- COMPLETION_CONTRACT.md
+- QUALITY_GATES.md
+- FEATURE_REGISTRY.md
+- AGENT_AUTONOMY.md
+- RELEASE_CRITERIA.md
+- CODEX_MASTER_MISSION.md
+
+Never report a feature complete without real verification.
+
+Update docs/evidence/PROGRESS.md after each development session.
+
+Continue with independent tasks when another task is blocked.

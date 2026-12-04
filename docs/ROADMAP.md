@@ -1,28 +1,27 @@
 # Development Roadmap
 
 ## Implemented foundation
-- [x] SQLite persistence for projects and render jobs.
-- [x] Project create/edit/duplicate/delete API and UI.
-- [x] Interactive storyboard scene add/edit/reorder/duplicate/delete.
-- [x] Interrupted-job recovery.
-- [x] Render progress, cooperative cancellation and retry.
-- [x] Media uploads, validated previews, attribution metadata and replacement.
-- [x] Deterministic Arabic content templates with varied scene roles.
+- [x] SQLite projects and persistent render jobs.
+- [x] Project create/edit/duplicate/delete and script editor.
+- [x] Storyboard scene add/edit/reorder/duplicate/delete and duration controls.
+- [x] Media uploads, verified previews, attribution and replacement.
+- [x] Deterministic Arabic content templates with complete scene roles and social metadata.
 - [x] Arabic font discovery, glyph shaping and text wrapping.
-- [x] Vertical, landscape and square render profiles.
-- [x] Draft, standard and high encoding profiles.
+- [x] Per-scene zoom, pan-left, pan-right and static camera movement.
+- [x] Vertical, landscape and square MP4 profiles and quality presets.
 - [x] SRT generation and ffprobe quality report.
-- [x] Local audio discovery and manual narration/music mixing.
-- [x] CI with real MP4, profile and audio integration tests.
+- [x] User narration/music mixing with AAC stream verification.
+- [x] Persistent progress, cooperative cancellation and retry.
+- [x] CI with real MP4 profile and audio integration tests.
 
 ## Remaining product work
-- [ ] Burn-in subtitles with verified Arabic shaping and visual regression screenshots.
+- [ ] Burn-in subtitles with verified Arabic visual regression screenshots.
 - [ ] Local Arabic TTS synthesis only if a redistributable voice can be verified on Termux/Linux.
-- [ ] Audio trim, fades, normalization and ducking controls.
-- [ ] Scene-specific transitions, layered motion graphics and animated lower thirds.
+- [ ] Audio trim, fades, normalization and ducking.
+- [ ] Crossfade transitions, animated lower thirds and advanced layered motion graphics.
 - [ ] Download history and project export/import package.
-- [ ] Preview render, resource monitoring and storage cleanup controls.
-- [ ] More robust queue worker process and cancellation during an active FFmpeg encode.
+- [ ] Preview rendering, resource monitoring and storage cleanup controls.
+- [ ] Hard cancellation during an active FFmpeg encode.
 - [ ] End-to-end restart test with a running app and browser.
 - [ ] Android/Termux device verification.
 - [ ] Authentication if exposing beyond localhost.

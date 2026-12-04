@@ -20,6 +20,44 @@ class PersistenceTests(unittest.TestCase):
         pid=self.store.save_project(data)
         restored=Store(self.store.path).get_project(pid)
         self.assertEqual(restored["data"]["title"],data["title"])
+    def test_full_app_process_restart_recovers_jobs_and_preserves_project_media(self):
+        with tempfile.TemporaryDirectory() as root:
+            env=os.environ.copy()
+            env.update({"STUDIO_DB":os.path.join(root,"studio.sqlite3"),
+                        "STUDIO_OUT":os.path.join(root,"output"),
+                        "STUDIO_UPLOADS":os.path.join(root,"uploads")})
+            setup_code="""
+import json,os
+from engine.store import Store
+store=Store()
+project_id=store.save_project({"title":"مشروع محفوظ عبر إعادة التشغيل","topic":"اختبار"})
+job_id=store.create_job("restartjob123",project_id,os.path.join(os.environ["STUDIO_OUT"],"restartjob123"))
+store.update_job(job_id,status="running",progress=37)
+os.makedirs(os.environ["STUDIO_UPLOADS"],exist_ok=True)
+with open(os.path.join(os.environ["STUDIO_UPLOADS"],"source.wav"),"wb") as stream: stream.write(b"preserve-this-upload")
+print(json.dumps({"project_id":project_id,"job_id":job_id}))
+"""
+            first=subprocess.run([sys.executable,"-c",setup_code],cwd=os.path.dirname(os.path.dirname(__file__)),env=env,capture_output=True,text=True,timeout=30,check=True)
+            ids=json.loads(first.stdout.strip().splitlines()[-1])
+            restart_code="""
+import json,os
+import app.server as server
+project=server.store.get_project(os.environ["PROJECT_ID"])
+job=server.store.get_job(os.environ["JOB_ID"])
+media=os.path.join(os.environ["STUDIO_UPLOADS"],"source.wav")
+print(json.dumps({"project_title":project["title"] if project else None,
+                  "job_status":job["status"] if job else None,
+                  "job_progress":job["progress"] if job else None,
+                  "media_preserved":os.path.isfile(media)}))
+"""
+            env.update({"PROJECT_ID":ids["project_id"],"JOB_ID":ids["job_id"]})
+            second=subprocess.run([sys.executable,"-c",restart_code],cwd=os.path.dirname(os.path.dirname(__file__)),env=env,capture_output=True,text=True,timeout=30,check=True)
+            restored=json.loads(second.stdout.strip().splitlines()[-1])
+            self.assertEqual(restored["project_title"],"مشروع محفوظ عبر إعادة التشغيل")
+            self.assertEqual(restored["job_status"],"error")
+            self.assertEqual(restored["job_progress"],37)
+            self.assertTrue(restored["media_preserved"])
+
     def test_job_progress_and_restart_recovery(self):
         self.store.create_job("job-1")
         self.store.update_job("job-1",status="running",progress=40)

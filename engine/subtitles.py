@@ -12,7 +12,7 @@ def make_srt(scenes, output):
         lines += [
             str(i),
             f"{stamp(current)} --> {stamp(end)}",
-            scene["narration"],
+            str(scene.get("subtitle") or scene["narration"]),
             ""
         ]
         current = end

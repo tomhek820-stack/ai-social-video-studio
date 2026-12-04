@@ -40,6 +40,17 @@ def validate_project(project):
                 errors.append(f"المشهد {i}: مدة الانتقال يجب أن تكون بين 0.1 و1.5 ثانية")
             if s.get("subtitle_position","lower") not in {"upper","middle","lower"}:
                 errors.append(f"المشهد {i}: موضع ترجمة غير مدعوم")
+            if s.get("subtitle_color","white") not in {"white","yellow","cyan"}:
+                errors.append(f"المشهد {i}: لون ترجمة غير مدعوم")
+            for field,low,high,label in (
+                ("subtitle_font_size",24,56,"حجم خط الترجمة"),
+                ("subtitle_bg_opacity",0,220,"شفافية خلفية الترجمة"),
+                ("subtitle_outline_width",0,8,"حدود نص الترجمة")
+            ):
+                try: value=float(s.get(field,{"subtitle_font_size":36,"subtitle_bg_opacity":165,"subtitle_outline_width":2}[field]))
+                except (TypeError,ValueError): value=float("nan")
+                if not math.isfinite(value) or not low<=value<=high:
+                    errors.append(f"المشهد {i}: {label} خارج النطاق المسموح")
             media_name=s.get("media_filename")
             if media_name:
                 if not isinstance(media_name,str) or os.path.basename(media_name)!=media_name or media_name.rsplit(".",1)[-1].lower() not in {"png","jpg","jpeg","webp","mp4","mov"}:

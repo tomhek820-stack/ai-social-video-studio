@@ -89,7 +89,7 @@ class ApiTests(unittest.TestCase):
                          "scenes":[{"duration":2,"narration":"مشهد اختبار","visual":"خلفية فيديو حمراء","caption":"اختبار","subtitle":"إطار فيديو","media_filename":filename,"media_timestamp":0.5}]}
                 project_id=server.store.save_project(project)
                 preview=self.client.get(f"/api/projects/{project_id}/scenes/0/preview")
-                self.assertEqual(preview.status_code,200,preview.get_data(as_text=True))
+                self.assertEqual(preview.status_code,200,preview.get_data()[:200])
                 self.assertEqual(preview.mimetype,"image/jpeg")
                 with Image.open(io.BytesIO(preview.data)) as rendered:
                     red,green,blue=rendered.convert("RGB").getpixel((300,300))

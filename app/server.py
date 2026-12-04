@@ -50,13 +50,18 @@ async function refreshJobs(){
   const data=await api('/api/jobs');host.replaceChildren();
   if(!data.jobs.length){host.textContent='لا توجد عمليات إنتاج محفوظة بعد.';return}
   data.jobs.forEach(job=>{
-   const card=document.createElement('div');card.className='item';
+   const card=document.createElement('div');card.className='item';card.dataset.jobId=job.id;
    const title=document.createElement('b');title.textContent=job.project_title||'مشروع غير متاح';card.appendChild(title);
-   const status=document.createElement('p');status.className='muted';
+   const status=document.createElement('p');status.className='muted';status.dataset.jobStatus='true';
    const names={queued:'في الانتظار',running:'قيد الإنتاج',done:'مكتمل',error:'فشل',cancelled:'ملغى'};
    status.textContent=(names[job.status]||job.status)+' — '+job.progress+'% — '+job.message;card.appendChild(status);
    const when=document.createElement('small');when.className='muted';when.textContent=new Date(job.created_at*1000).toLocaleString();card.appendChild(when);
    (job.downloads||[]).forEach(file=>{const link=document.createElement('a');link.href='/download/'+encodeURIComponent(job.id)+'/'+encodeURIComponent(file);link.textContent='تنزيل '+({ 'final.mp4':'MP4','subtitles.srt':'SRT','script.json':'السيناريو','quality.json':'تقرير الجودة'}[file]||file);link.style.margin='8px';card.appendChild(link)});
+   if(job.status==='queued'||job.status==='running'){
+    const resume=document.createElement('button');resume.textContent='متابعة هذه المهمة';resume.onclick=()=>watch(job.id);
+    const cancel=document.createElement('button');cancel.textContent='إلغاء المهمة';cancel.onclick=()=>cancelJob(job.id);
+    card.append(resume,cancel);
+   }
    if(job.status==='done'&&(job.downloads||[]).includes('final.mp4')){
     const audioToggle=document.createElement('button');audioToggle.textContent='إضافة أو استبدال التعليق الصوتي والموسيقى';
     const audioPanel=document.createElement('div');audioToggle.onclick=()=>{if(audioPanel.childNodes.length){audioPanel.replaceChildren();audioToggle.textContent='إضافة أو استبدال التعليق الصوتي والموسيقى'}else{appendAudioMixer(job.id,audioPanel);audioToggle.textContent='إخفاء أدوات تركيب الصوت'}};
@@ -67,8 +72,15 @@ async function refreshJobs(){
  }catch(error){host.textContent='تعذر تحميل سجل الإنتاج: '+error.message}
 }
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function updateJobHistoryStatus(job){
+ const card=Array.from(document.querySelectorAll('[data-job-id]')).find(item=>item.dataset.jobId===job.id);
+ if(!card){refreshJobs();return}
+ const status=card.querySelector('[data-job-status]');if(!status)return;
+ const names={queued:'في الانتظار',running:'قيد الإنتاج',done:'مكتمل',error:'فشل',cancelled:'ملغى'};
+ status.textContent=(names[job.status]||job.status)+' — '+job.progress+'% — '+job.message;
+}
 document.getElementById('create').onsubmit=async e=>{e.preventDefault();try{notice.textContent='جارٍ الحفظ والرندر…';const d=Object.fromEntries(new FormData(e.target));const j=await api('/api/projects',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)});notice.textContent='تم حفظ المشروع: '+j.id+' — المهمة: '+j.job_id;watch(j.job_id);refresh()}catch(x){notice.textContent='خطأ: '+x.message}};
-async function watch(id){const poll=async()=>{try{const j=await api('/api/jobs/'+id);notice.innerHTML=esc(j.message)+' ('+j.progress+'%)';if(j.status==='done'){refreshJobs();notice.innerHTML=esc(j.message)+'<div class="links"><a href="/download/'+id+'/final.mp4">تنزيل MP4</a><a href="/download/'+id+'/subtitles.srt">تنزيل SRT</a><a href="/download/'+id+'/script.json">السيناريو</a><a href="/download/'+id+'/quality.json">تقرير الجودة</a></div>';appendAudioMixer(id);return}if(j.status==='error'||j.status==='cancelled'){refreshJobs();const retry=document.createElement('button');retry.textContent='إعادة المحاولة';retry.onclick=()=>retryJob(id);notice.appendChild(retry);return}const cancel=document.createElement('button');cancel.textContent='إلغاء الرندر';cancel.onclick=()=>cancelJob(id);notice.appendChild(cancel);setTimeout(poll,2500)}catch(e){notice.textContent=e.message}};poll()}
+async function watch(id){const poll=async()=>{try{const j=await api('/api/jobs/'+id);updateJobHistoryStatus(j);notice.innerHTML=esc(j.message)+' ('+j.progress+'%)';if(j.status==='done'){refreshJobs();notice.innerHTML=esc(j.message)+'<div class="links"><a href="/download/'+id+'/final.mp4">تنزيل MP4</a><a href="/download/'+id+'/subtitles.srt">تنزيل SRT</a><a href="/download/'+id+'/script.json">السيناريو</a><a href="/download/'+id+'/quality.json">تقرير الجودة</a></div>';appendAudioMixer(id);return}if(j.status==='error'||j.status==='cancelled'){refreshJobs();const retry=document.createElement('button');retry.textContent='إعادة المحاولة';retry.onclick=()=>retryJob(id);notice.appendChild(retry);return}const cancel=document.createElement('button');cancel.textContent='إلغاء الرندر';cancel.onclick=()=>cancelJob(id);notice.appendChild(cancel);setTimeout(poll,2500)}catch(e){notice.textContent=e.message}};poll()}
 function appendAudioMixer(id,container=notice){
  const form=document.createElement('form');form.className='item';
  const heading=document.createElement('h3');heading.textContent='إضافة التعليق الصوتي والموسيقى';form.appendChild(heading);

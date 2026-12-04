@@ -165,8 +165,8 @@ function renderStoryboard(){
  data.scenes.forEach((scene,index)=>{
   const card=document.createElement('div');card.className='item';card.dataset.sceneIndex=index;
   const title=document.createElement('b');title.textContent='المشهد '+(index+1);card.appendChild(title);
-  const fields={narration:'التعليق الصوتي',visual:'الوصف البصري',caption:'عنوان المشهد',lower_third:'الشريط السفلي / اسم المتحدث',subtitle:'نص الترجمة'};
-  Object.entries(fields).forEach(([key,label])=>{const l=document.createElement('label');l.textContent=label;const input=document.createElement('textarea');input.value=scene[key]||'';input.dataset.field=key;card.append(l,input)});
+  const fields={narration:'التعليق الصوتي',visual:'الوصف البصري',caption:'عنوان المشهد',lower_third:'الشريط السفلي / اسم المتحدث',subtitle:'نص الترجمة',svg_overlay:'طبقة رسومات SVG (أشكال متجهية آمنة)'};
+  Object.entries(fields).forEach(([key,label])=>{const l=document.createElement('label');l.textContent=label;const input=document.createElement('textarea');input.value=scene[key]||'';if(key==='svg_overlay')input.placeholder='<svg viewBox="0 0 1080 1920"><circle cx="540" cy="850" r="180" fill="#00e5ff"/><rect x="140" y="1200" width="800" height="12" fill="#ffffff"/></svg>';input.dataset.field=key;card.append(l,input)});
   const l=document.createElement('label');l.textContent='المدة بالثواني';const duration=document.createElement('input');duration.type='number';duration.min='1';duration.max='600';duration.value=scene.duration;duration.dataset.field='duration';card.append(l,duration);
   const cameraLabel=document.createElement('label');cameraLabel.textContent='حركة الكاميرا';const camera=document.createElement('select');camera.dataset.field='camera_movement';[['slow_zoom','تقريب بطيء'],['pan_left','تحريك لليسار'],['pan_right','تحريك لليمين'],['static','ثابت']].forEach(([value,label])=>{const option=document.createElement('option');option.value=value;option.textContent=label;camera.appendChild(option)});camera.value=scene.camera_movement||'slow_zoom';card.append(cameraLabel,camera);
   const transitionLabel=document.createElement('label');transitionLabel.textContent='الانتقال إلى هذا المشهد';

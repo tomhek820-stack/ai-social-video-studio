@@ -54,6 +54,13 @@ class QualityTests(unittest.TestCase):
             with open(path,encoding="utf-8") as stream:
                 self.assertIn("اللغة العربية",stream.read())
 
+    def test_subtitles_accept_numeric_string_durations(self):
+        with tempfile.TemporaryDirectory() as d:
+            path=os.path.join(d,"string-duration.srt")
+            make_srt([{"duration":"2.5","narration":"نص عربي"}],path)
+            with open(path,encoding="utf-8") as stream:
+                self.assertIn("00:00:02,500",stream.read())
+
 @unittest.skipUnless(shutil.which("ffmpeg") and shutil.which("ffprobe"),"FFmpeg/ffprobe unavailable")
 class RenderIntegrationTests(unittest.TestCase):
     def test_cancelled_render_stops_before_creating_clips(self):

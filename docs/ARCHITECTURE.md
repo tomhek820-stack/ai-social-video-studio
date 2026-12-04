@@ -19,7 +19,7 @@
 - engine/subtitles.py: UTF-8 scene-timed SRT.
 - engine/renderer.py: Pillow scene artwork, separate animated title/lower-third overlay, Arabic typography, aspect-ratio fitting, camera motion, FFmpeg crossfade and cancellable encoding.
 - engine/quality.py: project/media/transition validation and ffprobe inspection.
-- engine/audio.py: local engine discovery and user-supplied narration/music processing.
+- engine/audio.py: local engine/Arabic voice discovery, optional eSpeak WAV synthesis, and user-supplied narration/music processing.
 - engine/logging_setup.py: bounded local rotating diagnostics.
 - scripts/render_video.py: CLI pipeline that writes a complete verified export package.
 

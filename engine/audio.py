@@ -52,8 +52,9 @@ def mix_audio(video_path,narration_path,output_path,music_path=None,
     if music_path:
         filters.append(f"[2:a]volume={mv}[music]")
         if ducking:
-            filters.append("[music][voice]sidechaincompress=threshold=0.03:ratio=8:attack=20:release=250[ducked]")
-            filters.append("[voice][ducked]amix=inputs=2:duration=first:dropout_transition=2[mixed]")
+            filters.append("[voice]asplit=2[voice_sc][voice_mix]")
+            filters.append("[music][voice_sc]sidechaincompress=threshold=0.03:ratio=8:attack=20:release=250[ducked]")
+            filters.append("[voice_mix][ducked]amix=inputs=2:duration=first:dropout_transition=2[mixed]")
         else:
             filters.append("[voice][music]amix=inputs=2:duration=first:dropout_transition=2[mixed]")
     else:

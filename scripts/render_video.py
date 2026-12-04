@@ -3,6 +3,10 @@ import argparse
 import json
 import os
 import uuid
+import sys
+
+ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0,ROOT)
 
 from engine.script_writer import make_project
 from engine.subtitles import make_srt

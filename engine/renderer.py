@@ -322,7 +322,7 @@ def _render_unlocked(project,outdir,progress_callback=None,cancel_event=None):
         raise RenderCancelled("تم إلغاء عملية الرندر")
     output=os.path.join(outdir,"final.mp4")
     transitions=project["scenes"]
-    has_crossfade=any(scene.get("transition","cut")=="crossfade" for scene in transitions[1:])
+    has_crossfade=any(scene.get("transition","cut") in {"crossfade","fade"} for scene in transitions[1:])
     if has_crossfade and len(clips)>1:
         graph=[]; labels=[]
         durations=[int(float(scene["duration"])*FPS)/FPS for scene in transitions]
@@ -335,7 +335,7 @@ def _render_unlocked(project,outdir,progress_callback=None,cancel_event=None):
             scene=transitions[i]
             next_clip=labels[i]
             output_label=f"mix{i}"
-            if scene.get("transition","cut")=="crossfade":
+            if scene.get("transition","cut") in {"crossfade","fade"}:
                 try: requested=float(scene.get("transition_duration",0.6))
                 except (TypeError,ValueError): requested=0.6
                 blend=min(max(0.1,requested),1.5,max(0.1,durations[i]-0.1),max(0.1,durations[i-1]-0.1))

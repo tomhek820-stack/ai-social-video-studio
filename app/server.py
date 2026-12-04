@@ -143,7 +143,9 @@ def create_project():
     pid=store.save_project(project); jid=store.create_job(project_id=pid,output_dir=os.path.join(OUT,uuid.uuid4().hex))
     # Keep job folder keyed by job ID for safe downloads.
     store.update_job(jid,output_dir=os.path.join(OUT,jid))
-    threading.Thread(target=_run_job,args=(jid,project),daemon=True).start()
+    cancel_event=threading.Event()
+    CANCEL_EVENTS[jid]=cancel_event
+    threading.Thread(target=_run_job,args=(jid,project,cancel_event),daemon=True).start()
     return jsonify(id=pid,job_id=jid),202
 
 @app.route("/api/projects/<project_id>",methods=["GET","PUT","DELETE"])

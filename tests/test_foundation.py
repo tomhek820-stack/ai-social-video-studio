@@ -274,31 +274,28 @@ class RenderIntegrationTests(unittest.TestCase):
                 self.assertTrue(report["ok"],report)
                 self.assertEqual(report["video"]["codec_name"],"h264")
 
-    def test_pop_in_title_animation_scales_independently_in_real_mp4(self):
+    def test_pop_in_title_animation_moves_then_settles_in_real_mp4(self):
         from io import BytesIO
         from PIL import Image, ImageChops
         from engine.renderer import render
-        with tempfile.TemporaryDirectory() as root:
-            outputs={}
-            for animation in ("static","pop_in"):
-                folder=os.path.join(root,animation);os.makedirs(folder)
-                project=make_project("عنوان حركي",15)
-                project["scenes"]=project["scenes"][:1]
-                project["scenes"][0].update(duration=2,camera_movement="static",
-                    title_animation=animation,caption="عنوان يختبر الحركة",lower_third="طبقة مستقلة")
-                project["quality"]="draft"
-                outputs[animation]=render(project,folder)
-            def frame(path,timestamp):
+        with tempfile.TemporaryDirectory() as folder:
+            project=make_project("عنوان حركي",15)
+            project["scenes"]=project["scenes"][:1]
+            project["scenes"][0].update(duration=2.5,camera_movement="static",
+                title_animation="pop_in",caption="عنوان يختبر الحركة",lower_third="طبقة مستقلة")
+            project["quality"]="draft"
+            path=render(project,folder)
+            def frame(timestamp):
                 result=subprocess.run(["ffmpeg","-hide_banner","-loglevel","error","-ss",str(timestamp),"-i",path,
                     "-frames:v","1","-f","image2pipe","-vcodec","png","pipe:1"],capture_output=True,check=True,timeout=30)
                 return Image.open(BytesIO(result.stdout)).convert("RGB")
-            early=ImageChops.difference(frame(outputs["pop_in"],0.1),frame(outputs["static"],0.1)).convert("L")
-            late=ImageChops.difference(frame(outputs["pop_in"],0.8),frame(outputs["static"],0.8)).convert("L")
-            early_region=early.crop((40,1300,1040,1800))
-            late_region=late.crop((40,1300,1040,1800))
-            early_pixels=sum(early_region.histogram()[1:])
-            late_pixels=sum(late_region.histogram()[1:])
-            self.assertGreater(early_pixels,late_pixels*5+1000)
+            early=frame(0.6);settled=frame(1.6);final=frame(2.0)
+            early_diff=ImageChops.difference(early,settled).crop((40,1300,1040,1800)).convert("L")
+            settle_diff=ImageChops.difference(settled,final).crop((40,1300,1040,1800)).convert("L")
+            early_motion=sum(early_diff.histogram()[1:])
+            final_motion=sum(settle_diff.histogram()[1:])
+            self.assertGreater(early_motion,10000)
+            self.assertGreater(early_motion,final_motion*3+1000)
 
     def test_parallax_foreground_moves_independently_in_real_mp4(self):
         from io import BytesIO

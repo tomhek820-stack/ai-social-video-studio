@@ -17,7 +17,8 @@
 - engine/store.py: SQLite schema, project/job persistence, history queries and interrupted-job recovery.
 - engine/script_writer.py: deterministic Arabic content and storyboard templates.
 - engine/subtitles.py: UTF-8 scene-timed SRT.
-- engine/renderer.py: Pillow scene artwork, SVG vector overlay composition, separate animated title/lower-third overlay, Arabic typography, aspect-ratio fitting, camera motion, FFmpeg crossfade and cancellable encoding.\n- engine/svg_overlay.py: dependency-free, allowlisted SVG primitive parser/rasterizer; rejects scripts, external resources, unsupported tags and unsafe geometry.
+- engine/renderer.py: Pillow scene artwork, SVG vector overlay composition, separate animated title/lower-third overlay, Arabic typography, aspect-ratio fitting, camera motion, FFmpeg crossfade and cancellable encoding.
+- engine/svg_overlay.py: dependency-free, allowlisted SVG primitive parser/rasterizer; rejects scripts, external resources, unsupported tags and unsafe geometry.
 - engine/quality.py: project/media/transition validation and ffprobe inspection.
 - engine/audio.py: local engine/Arabic voice discovery, optional eSpeak WAV synthesis, and user-supplied narration/music processing.
 - engine/logging_setup.py: bounded local rotating diagnostics.

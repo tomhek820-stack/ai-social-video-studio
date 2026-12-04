@@ -177,6 +177,8 @@ class QualityTests(unittest.TestCase):
         project=make_project("حركة العنوان",15)
         project["scenes"][0]["title_animation"]="spin-randomly"
         self.assertFalse(validate_project(project)["ok"])
+        project["scenes"][0]["title_animation"]="pop_in"
+        self.assertTrue(validate_project(project)["ok"])
 
     def test_active_subprocess_is_terminated_when_cancelled(self):
         import sys

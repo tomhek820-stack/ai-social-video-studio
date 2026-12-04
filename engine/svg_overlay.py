@@ -58,7 +58,27 @@ def parse_svg_overlay(source):
         allowed=_ROOT_ATTRS if tag=="svg" else _GROUP_ATTRS if tag=="g" else _SHAPE_ATTRS
         if set(node.attrib)-allowed: raise ValueError("خصائص SVG غير مدعومة في "+tag)
         if node.text and node.text.strip(): raise ValueError("النص داخل SVG غير مدعوم؛ استخدم حقول العنوان والترجمة")
-        if tag not in {"svg","g"}: count+=1
+        if tag not in {"svg","g"}:
+            count+=1
+            numeric={"x","y","width","height","rx","cx","cy","r","ry","x1","y1","x2","y2","stroke-width"}
+            for key in numeric:
+                if key in node.attrib:
+                    _number(node.attrib[key],key,0,100000) if key in {"width","height","rx","r","ry","stroke-width"} else _number(node.attrib[key],key)
+            for key in {"opacity","fill-opacity","stroke-opacity"}:
+                if key in node.attrib: _number(node.attrib[key],key,0,1)
+            for key in {"fill","stroke"}:
+                if key in node.attrib: _color(node.attrib[key])
+            if tag=="rect" and (_number(node.attrib.get("width",0),"width",0,100000)<=0 or _number(node.attrib.get("height",0),"height",0,100000)<=0):
+                raise ValueError("عرض وارتفاع SVG rect يجب أن يكونا موجبين")
+            if tag=="circle" and _number(node.attrib.get("r",0),"radius",0,100000)<=0:
+                raise ValueError("نصف قطر SVG circle يجب أن يكون موجباً")
+            if tag=="ellipse" and (_number(node.attrib.get("rx",0),"rx",0,100000)<=0 or _number(node.attrib.get("ry",0),"ry",0,100000)<=0):
+                raise ValueError("أنصاف أقطار SVG ellipse يجب أن تكون موجبة")
+            if tag in {"polygon","polyline"}:
+                values=re.findall(r"[-+]?(?:\\d*\\.)?\\d+",node.attrib.get("points",""))
+                if len(values)<4 or len(values)>200 or len(values)%2:
+                    raise ValueError("نقاط SVG غير صالحة")
+                for value in values: _number(value,"point")
         if count>100: raise ValueError("طبقة SVG تتجاوز 100 شكل")
         for child in list(node):
             inspect(child,depth+1)

@@ -4,12 +4,12 @@
 
 - Repository: tomhek820-stack/ai-social-video-studio
 - Working branch: codex/mission-foundation
-- Current documentation branch head before this ledger update: 0aab90e82428ff59742fc7faba16a3ba7260de9f
-- Last verified code commit: 1365fde0bea7d203e40e0324efbce4fe38ba06cb
-- Last verified GitHub Actions run: 47439908184 — SUCCESS
-- Verified test result: Python compilation passed; 37 tests passed in 31.173 seconds.
-- PR #1: open, draft, mergeable; base main.
-- Remote comparison: branch is 346 commits ahead and 4 behind main. The four main-only commits are the add/revert commits from staging logging files on the default branch; the final main tree has those accidental files removed. No user files were overwritten.
+- Current remote branch head before this ledger update: 2830e982044f91f5d186de786d64fb9f4ef8ef76
+- Last verified source-code commit: 1365fde0bea7d203e40e0324efbce4fe38ba06cb
+- Last verified code CI: run 47439908184 — SUCCESS, 37 tests passed in 31.173 seconds.
+- Current documentation-head CI: run 47440273526 — IN PROGRESS at time of update; check newer runs before claiming the head is green.
+- PR #1: open, draft, mergeable=true; base main; mergeable_state was unstable while checks were running.
+- Remote comparison: branch is 354 commits ahead and 4 behind main. The four main-only commits are add/revert commits from staging logging files on the default branch; the final main tree has those accidental files removed. No user files were overwritten.
 - No local checkout/worktree is exposed to this session, so a local `git status` command could not be run. Remote branch head, commit history and compare-to-main file list were inspected through GitHub.
 
 ## Implemented and tested in this continuation
@@ -26,6 +26,7 @@
 - Bounded local rotating logs with three backups.
 - Safe cleanup of only generated scene/title/clip/list intermediates inside completed job output directories; final MP4, scripts, SRT, quality reports, project database and uploads are preserved.
 - Quality presets draft/standard/high all tested with real MP4 output.
+- History supports re-opening narration/music mixer, resuming/cancelling active jobs and preserving card state while render progress updates.
 - Documentation refreshed: README, project overview, architecture, installation, configuration, API, user guide, video engine, testing, feature registry, roadmap, changelog and release evidence.
 
 ## CI evidence
@@ -36,7 +37,8 @@
 - Run 47438771448: SUCCESS, 36 tests passed; includes draft/standard/high preset MP4 verification.
 - Run 47438427758: SUCCESS, 35 tests passed; includes cancellation, log rotation and safe cleanup tests.
 - Run 47437059278: SUCCESS, 31 tests passed; includes animated title/lower-third MP4 verification.
-- Latest changes after the last verified code commit are primarily documentation and history-panel behavior; latest branch-head CI is still running and must be checked before declaring that head green.
+- Audio history/resume controls passed in run 47439858635; final code cleanup in 1365fde0bea7d203e40e0324efbce4fe38ba06cb passed run 47439908184.
+- Documentation-only commits followed the last verified source-code commit; latest branch-head CI is still running.
 
 ## Current incomplete / blocked items
 
@@ -46,11 +48,12 @@
 - Parallax, SVG scene authoring and advanced kinetic typography.
 - No bundled Arabic TTS; user narration upload is implemented and tested.
 - Public authentication/multi-user hosting is not implemented; server binds to localhost.
+- Download retention policies and broader storage management remain open; safe temporary cleanup is implemented.
 - The four main-only commits noted above remain in main history, but their accidental files were reverted and no user data was removed.
 
 ## Exact next action
 
-1. Check GitHub Actions run 47439961298 and all newer runs for the current branch head; inspect logs for any failing check and repair before proceeding.
-2. If green, update this ledger's branch head and CI run to the latest verified commit.
+1. Check GitHub Actions run 47440273526 and all newer runs for the current branch head; inspect logs for any failing check and repair before proceeding.
+2. If green, update this ledger's branch head and latest verified CI run.
 3. Continue with the next open feature in FEATURE_REGISTRY: Android visual/resource verification where possible, then parallax/SVG/advanced kinetic typography or a verified local TTS alternative. Do not claim unsupported capabilities.
 4. Recheck PR #1 mergeability and changed files; do not merge or declare Beta/Stable until manual release gates are met.

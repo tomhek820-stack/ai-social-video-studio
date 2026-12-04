@@ -39,6 +39,14 @@ class QualityTests(unittest.TestCase):
         report=validate_project({"scenes":[{"duration":0,"narration":"","visual":""}]})
         self.assertFalse(report["ok"])
         self.assertGreaterEqual(len(report["errors"]),3)
+    def test_script_has_distinct_story_arc_and_style(self):
+        documentary=make_project("موضوع عربي",30,"documentary")
+        educational=make_project("موضوع عربي",30,"education")
+        lines=[scene["narration"] for scene in documentary["scenes"]]
+        self.assertEqual(len(lines),len(set(lines)))
+        self.assertEqual(documentary["scenes"][-1]["role"],"ending")
+        self.assertNotEqual(documentary["script"],educational["script"])
+        self.assertEqual(sum(scene["duration"] for scene in documentary["scenes"]),30)
     def test_subtitles_are_written(self):
         with tempfile.TemporaryDirectory() as d:
             path=os.path.join(d,"captions.srt")
@@ -59,5 +67,16 @@ class RenderIntegrationTests(unittest.TestCase):
             self.assertTrue(report["ok"],report)
             self.assertEqual((report["video"]["width"],report["video"]["height"]),(1080,1920))
             self.assertFalse(report["has_audio"])
+    def test_landscape_and_square_profiles(self):
+        from engine.renderer import render
+        for profile,expected in (("landscape",(1920,1080)),("square",(1080,1080))):
+            with self.subTest(profile=profile), tempfile.TemporaryDirectory() as d:
+                project=make_project("اختبار المقاسات",15)
+                project["profile"]=profile
+                project["scenes"]=project["scenes"][:1]
+                project["scenes"][0]["duration"]=2
+                media=probe_media(render(project,d))
+                self.assertTrue(media["ok"],media)
+                self.assertEqual((media["video"]["width"],media["video"]["height"]),expected)
 
 if __name__=="__main__": unittest.main()

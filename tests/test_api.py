@@ -2,6 +2,7 @@ import io
 import os
 import tempfile
 import unittest
+from PIL import Image
 from unittest.mock import patch
 
 _TMP=tempfile.TemporaryDirectory()
@@ -48,5 +49,23 @@ class ApiTests(unittest.TestCase):
     def test_download_rejects_unapproved_filename(self):
         response=self.client.get("/download/abcdef123456/private.db")
         self.assertEqual(response.status_code,400)
+
+    def test_valid_image_upload_is_verified_and_listed(self):
+        with tempfile.TemporaryDirectory() as media_dir:
+            old=server.UPLOADS
+            server.UPLOADS=media_dir
+            try:
+                image=Image.new("RGB",(8,8),"blue")
+                stream=io.BytesIO()
+                image.save(stream,format="PNG")
+                stream.seek(0)
+                response=self.client.post("/api/media",data={
+                    "file":(stream,"sample.png"),"license":"صورة أملكها"
+                },content_type="multipart/form-data")
+                self.assertEqual(response.status_code,201,response.get_json())
+                self.assertTrue(os.path.isfile(os.path.join(media_dir,response.get_json()["filename"])))
+                self.assertEqual(len(self.client.get("/api/media").get_json()["assets"]),1)
+            finally:
+                server.UPLOADS=old
 
 if __name__=="__main__": unittest.main()

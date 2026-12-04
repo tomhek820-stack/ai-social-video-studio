@@ -32,14 +32,15 @@ PAGE="""<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><me
 *{box-sizing:border-box}body{margin:0;background:#08111f;color:#eef5ff;font:16px Arial,sans-serif}header{padding:22px;background:#111f34;border-bottom:1px solid #29415d}h1{color:#51dfc0;margin:0}main{max-width:900px;margin:auto;padding:16px}.card{background:#14243b;border:1px solid #2b4562;padding:18px;border-radius:16px;margin:14px 0}label{display:block;margin:12px 0 6px}input,select,textarea{width:100%;padding:13px;border-radius:9px;background:#091629;color:white;border:1px solid #49627e;font-size:16px}textarea{min-height:110px}button{padding:12px 16px;border:0;border-radius:9px;background:#20c6a3;color:#04231d;font-weight:bold;margin:8px 0;cursor:pointer}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}.muted{color:#a9bad0}.item{padding:12px;background:#0b192b;border-radius:10px;margin:8px 0}.status{white-space:pre-wrap;overflow-wrap:anywhere} .links a{color:#5de2c4;margin-left:12px}.topnav{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.topnav a{color:#5de2c4;text-decoration:none;background:#091629;padding:8px 12px;border-radius:8px}@media(max-width:520px){main{padding:10px}.card{padding:14px}.topnav{overflow-x:auto;flex-wrap:nowrap}.topnav a{white-space:nowrap}}
 </style></head><body><header><h1>استوديو صناعة الفيديو</h1><p>إنتاج محلي بالعربية — دون API خارجي أو مفاتيح</p><nav class="topnav" aria-label="التنقل الرئيسي"><a href="#create-section">إنشاء مشروع</a><a href="#projects-section">المشاريع</a><a href="#history-section">سجل الإنتاج</a><a href="#settings-section">الإعدادات</a><a href="#media-section">الوسائط والأدوات</a></nav></header><main>
 <section id="create-section" class="card"><h2>إنشاء مشروع</h2><form id="create"><label>موضوع الفيديو</label><input name="topic" required maxlength="180" placeholder="اكتب موضوعك"><label>ملخص المحتوى والهدف</label><textarea name="brief" maxlength="2000" placeholder="ما الرسالة والجمهور المستهدف؟"></textarea><label>ملاحظات البحث (معلومات تم التحقق منها)</label><textarea name="research_notes" maxlength="8000" placeholder="أدخل الحقائق أو الملاحظات التي تريد تضمينها"></textarea><label>المصادر والمراجع (مرجع أو رابط في كل سطر)</label><textarea name="references" placeholder="أدخل المصادر التي راجعتها بنفسك"></textarea><div class="grid"><div><label>المدة</label><input name="duration" type="number" min="15" max="180" value="30"></div><div><label>نوع المحتوى</label><select name="style"><option value="documentary">وثائقي</option><option value="story">قصصي</option><option value="education">تعليمي</option><option value="advertising">إعلاني</option><option value="news">شرح إخباري</option><option value="facts">حقائق</option><option value="motivation">تحفيزي</option></select></div></div><div class="grid"><div><label>صيغة الفيديو</label><select name="profile"><option value="vertical">عمودي 9:16</option><option value="landscape">أفقي 16:9</option><option value="square">مربع 1:1</option></select></div><div><label>جودة الإخراج</label><select name="quality"><option value="draft">مسودة سريعة</option><option value="standard" selected>قياسية</option><option value="high">عالية</option></select></div></div><button>إنشاء المشروع والرندر</button></form><p id="notice" class="status muted">جاهز.</p></section>
-<section id="projects-section" class="card"><h2>المشاريع المحفوظة</h2><div id="projects" class="muted">جارٍ التحميل…</div><div id="storyboard"></div></section><section id="history-section" class="card"><h2>سجل الإنتاج والتنزيلات</h2><div id="job-history" class="muted">جارٍ تحميل سجل المهام…</div></section><section id="settings-section" class="card"><h2>إعدادات الاستوديو الافتراضية</h2><p class="muted">تُحفظ هذه التفضيلات محلياً في المتصفح على هذا الجهاز فقط.</p><label>صيغة الفيديو الافتراضية</label><select id="default-profile"><option value="vertical">عمودي 9:16</option><option value="landscape">أفقي 16:9</option><option value="square">مربع 1:1</option></select><label>جودة التصدير الافتراضية</label><select id="default-quality"><option value="draft">مسودة سريعة</option><option value="standard">قياسية</option><option value="high">عالية</option></select><button id="save-settings">حفظ التفضيلات</button><p id="settings-status" class="muted">التفضيلات الافتراضية محملة.</p></section>
+<section id="projects-section" class="card"><h2>المشاريع المحفوظة</h2><div id="projects" class="muted">جارٍ التحميل…</div><div id="storyboard"></div></section><section id="history-section" class="card"><h2>سجل الإنتاج والتنزيلات</h2><div id="job-history" class="muted">جارٍ تحميل سجل المهام…</div></section><section id="settings-section" class="card"><h2>إعدادات الاستوديو الافتراضية</h2><p class="muted">تُحفظ هذه التفضيلات محلياً في المتصفح على هذا الجهاز فقط.</p><label>صيغة الفيديو الافتراضية</label><select id="default-profile"><option value="vertical">عمودي 9:16</option><option value="landscape">أفقي 16:9</option><option value="square">مربع 1:1</option></select><label>جودة التصدير الافتراضية</label><select id="default-quality"><option value="draft">مسودة سريعة</option><option value="standard">قياسية</option><option value="high">عالية</option></select><button id="save-settings">حفظ التفضيلات</button><p id="settings-status" class="muted">التفضيلات الافتراضية محملة.</p><button id="cleanup-temp">تنظيف الملفات المؤقتة</button><p id="cleanup-result" class="muted">لن تُحذف المشاريع أو الوسائط الأصلية أو ملفات MP4 النهائية.</p></section>
 <section id="media-section" class="card"><h2>الأدوات المحلية</h2><button id="audio">فحص أدوات الصوت</button><pre id="audio-result" class="status muted"></pre><button id="health">فحص النظام والتخزين والذاكرة</button><pre id="health-result" class="status muted"></pre><form id="upload"><label>إضافة صورة أو فيديو أو ملف صوتي (250MB كحد أقصى)</label><input type="file" name="file" required accept="image/*,video/*,audio/*"><label>بيان الترخيص / المصدر</label><input name="license" maxlength="300" placeholder="مثلاً: ملف أملكه — أو رابط المصدر"><button>رفع إلى مكتبة الوسائط</button></form><div id="upload-result" class="muted"></div><div id="media-assets"></div></section></main>
 <script>
 const notice=document.getElementById('notice');
 const preferenceKey='ai-social-video-studio.preferences.v1';
 function readPreferences(){try{return JSON.parse(localStorage.getItem(preferenceKey)||'{}')}catch(_){return {}}}
 function applyPreferences(){const prefs=readPreferences();const profile=document.querySelector('#create select[name="profile"]');const quality=document.querySelector('#create select[name="quality"]');if(profile&&['vertical','landscape','square'].includes(prefs.profile))profile.value=prefs.profile;if(quality&&['draft','standard','high'].includes(prefs.quality))quality.value=prefs.quality;document.getElementById('default-profile').value=profile?.value||'vertical';document.getElementById('default-quality').value=quality?.value||'standard'}
-document.getElementById('save-settings').onclick=()=>{const prefs={profile:document.getElementById('default-profile').value,quality:document.getElementById('default-quality').value};try{localStorage.setItem(preferenceKey,JSON.stringify(prefs));applyPreferences();document.getElementById('settings-status').textContent='تم حفظ التفضيلات على هذا الجهاز.'}catch(error){document.getElementById('settings-status').textContent='تعذر حفظ التفضيلات في المتصفح: '+error.message}};
+document.getElementById('save-settings').onclick=()=>{const prefs={profile:document.getElementById('default-profile').value,quality:document.getElementById('default-quality').value};try{localStorage.setItem(preferenceKey,JSON.stringify(prefs));applyPreferences();
+document.getElementById('cleanup-temp').onclick=async()=>{if(!confirm('سيحذف هذا الإجراء ملفات المشاهد المؤقتة فقط، ولن يحذف MP4 النهائي أو المشاريع أو الوسائط الأصلية. متابعة؟'))return;const result=document.getElementById('cleanup-result');try{const data=await api('/api/storage/cleanup',{method:'POST'});result.textContent='تم حذف '+data.removed_files+' ملف مؤقت وتحرير '+(data.freed_bytes/1048576).toFixed(2)+' MB.'}catch(error){result.textContent='تعذر التنظيف: '+error.message}};document.getElementById('settings-status').textContent='تم حفظ التفضيلات على هذا الجهاز.'}catch(error){document.getElementById('settings-status').textContent='تعذر حفظ التفضيلات في المتصفح: '+error.message}};
 applyPreferences();
 async function api(url,opts){const r=await fetch(url,opts),j=await r.json();if(!r.ok)throw Error(j.error||'فشل الطلب');return j}
 async function refresh(){try{const j=await api('/api/projects');document.getElementById('projects').innerHTML=j.projects.map(p=>'<div class="item"><b>'+esc(p.title)+'</b><div class="muted">'+new Date(p.updated_at*1000).toLocaleString()+'</div><button onclick="openProject(\''+p.id+'\')">فتح وتعديل</button> <button onclick="duplicate(\''+p.id+'\')">نسخ</button> <button onclick="removeProject(\''+p.id+'\')">حذف</button></div>').join('')||'لا توجد مشاريع بعد.'}catch(e){document.getElementById('projects').textContent=e.message}}
@@ -274,6 +275,35 @@ def health():
 @app.get("/api/system/health")
 def system_health():
     return jsonify(_system_health())
+
+def _cleanup_render_temporaries():
+    output_root=os.path.realpath(OUT)
+    removed=0;freed=0
+    for job in store.list_jobs(200):
+        if job["status"] in {"queued","running"}: continue
+        folder=os.path.realpath(job.get("output_dir") or os.path.join(OUT,job["id"]))
+        try: safe=os.path.commonpath([folder,output_root])==output_root
+        except ValueError: safe=False
+        if not safe or not os.path.isdir(folder): continue
+        for name in os.listdir(folder):
+            temporary=(name=="list.txt" or
+                (name.startswith("scene_") and name.endswith(".jpg") and name[6:-4].isdigit()) or
+                (name.startswith("title_") and name.endswith(".png") and name[6:-4].isdigit()) or
+                (name.startswith("clip_") and name.endswith(".mp4") and name[5:-4].isdigit()))
+            path=os.path.join(folder,name)
+            if not temporary or os.path.islink(path) or not os.path.isfile(path): continue
+            try:
+                size=os.path.getsize(path);os.remove(path);removed+=1;freed+=size
+            except OSError:
+                logger.exception("temporary render cleanup failed job_id=%s filename=%s",job["id"],name)
+    return {"removed_files":removed,"freed_bytes":freed}
+
+@app.post("/api/storage/cleanup")
+def cleanup_storage():
+    result=_cleanup_render_temporaries()
+    logger.info("temporary render cleanup removed=%s freed_bytes=%s",result["removed_files"],result["freed_bytes"])
+    return jsonify(ok=True,**result)
+
 
 @app.get("/")
 def home(): return render_template_string(PAGE)

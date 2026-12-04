@@ -117,8 +117,27 @@ function renderStoryboard(){
  const saveResearch=document.createElement('button');saveResearch.textContent='حفظ الملاحظات والمراجع';
  saveResearch.onclick=async()=>{try{data.research_notes=researchEditor.value;data.references=referencesEditor.value.split('\n').map(value=>value.trim()).filter(Boolean).slice(0,30);await api('/api/projects/'+activeProject.id,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});notice.textContent='تم حفظ ملاحظات البحث والمراجع.'}catch(error){alert(error.message)}};
  host.append(researchLabel,researchEditor,referencesEditor,saveResearch);
+ const renderUpdated=document.createElement('button');renderUpdated.textContent='حفظ كل التعديلات وإنتاج MP4 جديد';
+ renderUpdated.onclick=async()=>{
+  renderUpdated.disabled=true;
+  try{
+   data.script=scriptEditor.value;data.research_notes=researchEditor.value;
+   data.references=referencesEditor.value.split('\\n').map(value=>value.trim()).filter(Boolean).slice(0,30);
+   host.querySelectorAll('[data-scene-index]').forEach(card=>{
+    const index=Number(card.dataset.sceneIndex);if(!Number.isInteger(index)||!data.scenes[index])return;
+    const scene={...data.scenes[index]};
+    card.querySelectorAll('[data-field]').forEach(el=>scene[el.dataset.field]=['duration','media_timestamp','transition_duration'].includes(el.dataset.field)?Number(el.value):el.value);
+    data.scenes[index]=scene;
+   });
+   await api('/api/projects/'+activeProject.id,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+   const job=await api('/api/projects/'+activeProject.id+'/render',{method:'POST'});
+   notice.textContent='تم حفظ التعديلات وبدء إنتاج نسخة جديدة.';watch(job.job_id);refreshJobs();
+  }catch(error){alert('تعذر بدء الرندر: '+error.message)}
+  finally{renderUpdated.disabled=false}
+ };
+ host.appendChild(renderUpdated);
  data.scenes.forEach((scene,index)=>{
-  const card=document.createElement('div');card.className='item';
+  const card=document.createElement('div');card.className='item';card.dataset.sceneIndex=index;
   const title=document.createElement('b');title.textContent='المشهد '+(index+1);card.appendChild(title);
   const fields={narration:'التعليق الصوتي',visual:'الوصف البصري',caption:'عنوان المشهد',lower_third:'الشريط السفلي / اسم المتحدث',subtitle:'نص الترجمة'};
   Object.entries(fields).forEach(([key,label])=>{const l=document.createElement('label');l.textContent=label;const input=document.createElement('textarea');input.value=scene[key]||'';input.dataset.field=key;card.append(l,input)});
@@ -311,6 +330,15 @@ def home(): return render_template_string(PAGE)
 @app.get("/api/projects")
 def projects(): return jsonify(projects=[{k:p[k] for k in ("id","title","updated_at")} for p in store.list_projects()])
 
+def _start_render_job(project_id,project):
+    job_id=store.create_job(project_id=project_id,output_dir=os.path.join(OUT,uuid.uuid4().hex))
+    store.update_job(job_id,output_dir=os.path.join(OUT,job_id))
+    cancel_event=threading.Event()
+    CANCEL_EVENTS[job_id]=cancel_event
+    threading.Thread(target=_run_job,args=(job_id,project,cancel_event),daemon=True).start()
+    return job_id
+
+
 @app.post("/api/projects")
 def create_project():
     data=request.get_json(silent=True) or {}
@@ -330,12 +358,7 @@ def create_project():
         return _json_error("ملخص البحث أو المراجع تتجاوز الحدود المسموحة")
     references=[line.strip() for line in refs.splitlines() if line.strip()][:30]
     project=make_project(topic,duration,style,brief,notes,references); project.update({"profile":profile,"quality":quality})
-    pid=store.save_project(project); jid=store.create_job(project_id=pid,output_dir=os.path.join(OUT,uuid.uuid4().hex))
-    # Keep job folder keyed by job ID for safe downloads.
-    store.update_job(jid,output_dir=os.path.join(OUT,jid))
-    cancel_event=threading.Event()
-    CANCEL_EVENTS[jid]=cancel_event
-    threading.Thread(target=_run_job,args=(jid,project,cancel_event),daemon=True).start()
+    pid=store.save_project(project); jid=_start_render_job(pid,project)
     return jsonify(id=pid,job_id=jid),202
 
 @app.route("/api/projects/<project_id>",methods=["GET","PUT","DELETE"])
@@ -350,6 +373,17 @@ def project_detail(project_id):
         report=validate_project(data)
         if not report["ok"]: return jsonify(error="بيانات المشاهد غير صالحة",report=report),400
     store.save_project(data,project_id); return jsonify(saved=True)
+
+@app.post("/api/projects/<project_id>/render")
+def render_saved_project(project_id):
+    saved=store.get_project(project_id)
+    if not saved: return _json_error("المشروع غير موجود",404)
+    active=[job for job in store.list_jobs(200) if job.get("project_id")==project_id and job.get("status") in {"queued","running"}]
+    if active: return _json_error("يوجد رندر نشط لهذا المشروع بالفعل",409)
+    report=validate_project(saved["data"])
+    if not report["ok"]: return jsonify(error="المشروع يحتاج إلى تصحيح قبل الرندر",report=report),400
+    job_id=_start_render_job(project_id,saved["data"])
+    return jsonify(job_id=job_id),202
 
 @app.get("/api/projects/<project_id>/export")
 def export_project(project_id):
@@ -574,10 +608,7 @@ def retry_job(job_id):
     if previous["status"] not in {"error","cancelled"}: return _json_error("إعادة المحاولة متاحة للمهام الفاشلة أو الملغاة فقط",409)
     project=store.get_project(previous.get("project_id"))
     if not project: return _json_error("المشروع الأصلي غير موجود",404)
-    new_id=store.create_job(project_id=project["id"],output_dir=os.path.join(OUT,uuid.uuid4().hex))
-    store.update_job(new_id,output_dir=os.path.join(OUT,new_id))
-    event=threading.Event(); CANCEL_EVENTS[new_id]=event
-    threading.Thread(target=_run_job,args=(new_id,project["data"],event),daemon=True).start()
+    new_id=_start_render_job(project["id"],project["data"])
     return jsonify(job_id=new_id),202
 
 @app.post("/api/jobs/<job_id>/mix-audio")

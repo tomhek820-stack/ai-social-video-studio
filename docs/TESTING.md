@@ -24,6 +24,6 @@ Coverage includes:
 - Offline system health script and local readiness endpoint.
 - Invalid scene/media references, timestamps, transitions, title animation modes and download paths.
 
-Latest fully verified baseline before the animated-title stage: commit 8a48b42ec60be796e9abb6ee706052e74a074ca6; GitHub Actions run 47436702095 passed 29 tests in 10.832 seconds. The animated-title and lower-third real-MP4 test passed in GitHub Actions run 47437059278: 31 tests passed in 17.515 seconds. Video-background rendering, crossfades and persistent job/download history passed in run 47437346146: 32 tests passed in 24.224 seconds. Navigation/settings UI changes are awaiting their own CI run.
+Latest fully verified baseline before the animated-title stage: commit 8a48b42ec60be796e9abb6ee706052e74a074ca6; GitHub Actions run 47436702095 passed 29 tests in 10.832 seconds. The animated-title and lower-third real-MP4 test passed in GitHub Actions run 47437059278: 31 tests passed in 17.515 seconds. Video-background rendering, crossfades and persistent job/download history passed in run 47437346146: 32 tests passed in 24.224 seconds. Navigation/settings UI passed in run 47437499344: 32 tests passed in 18.580 seconds.
 
 Manual Android/Termux verification is still required for device-specific browser behavior, installed fonts, subtitle readability, media playback and memory limits. Local TTS synthesis is not claimed.

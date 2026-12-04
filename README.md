@@ -1,25 +1,21 @@
 # AI Social Video Studio
+Arabic-first social video production starter.
 
-Arabic-first social video production studio.
+## Requirements
+Python 3.11+, FFmpeg, Flask and Pillow.
 
-## Principles
-- Codex is the only AI assistant.
-- Zero external AI APIs.
-- No API keys.
-- Open-source video production tools.
-- Mobile-first interface.
-- Arabic narration and subtitles.
+## Run
+pip install -r requirements.txt
+python app/server.py
 
-## Planned features
-- Documentary video production
-- Storytelling
-- Educational videos
-- Promotional videos
-- Vertical and horizontal exports
+Open http://127.0.0.1:8080
 
-## Rendering
-FFmpeg is the planned rendering engine.
-Arabic narration will use a locally available TTS engine.
-Visuals will use original SVG animations and properly licensed assets.
+## Architecture
+Codex writes scripts and develops the project.
+The renderer uses FFmpeg and original generated graphic scenes.
+No external AI APIs or keys are required.
 
-See `.agents/skills/ai-social-video-studio/SKILL.md`.
+## Limitations
+The initial renderer creates animated-production-ready scene assets
+and static graphic clips. Arabic TTS requires a separately installed
+local voice engine. Cloud deployment requires a hosting environment.

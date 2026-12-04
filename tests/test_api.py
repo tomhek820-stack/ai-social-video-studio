@@ -35,8 +35,8 @@ class ApiTests(unittest.TestCase):
         self.assertIn("title_animation",response.get_data(as_text=True))
         self.assertIn("lower_third",response.get_data(as_text=True))
         self.assertIn("حفظ كل التعديلات وإنتاج MP4 جديد",response.get_data(as_text=True))
-        self.assertIn('id="project-profile"',response.get_data(as_text=True))
-        self.assertIn('id="project-quality"',response.get_data(as_text=True))
+        self.assertIn("projectProfile.id='project-profile'",response.get_data(as_text=True))
+        self.assertIn("projectQuality.id='project-quality'",response.get_data(as_text=True))
         self.assertIn('id="job-history"',response.get_data(as_text=True))
         self.assertIn("refreshJobs",response.get_data(as_text=True))
 

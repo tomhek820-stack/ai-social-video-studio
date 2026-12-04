@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-05 — SVG vector scene layers and process restart recovery (44-test CI passed)
+- Added a safe dependency-free SVG primitive renderer for per-scene rect, circle, ellipse, line, polygon and polyline layers.
+- Connected editable SVG source to the storyboard; vector overlays are composited in previews and final scene renders.
+- Rejects DTD/entities, scripts, external references, image/path/filter elements, unsupported attributes, malformed colors and invalid geometry.
+- Added a real MP4 frame extraction assertion proving the SVG vector layer survives FFmpeg encoding.
+- Made database/output/upload roots configurable for isolated local installations and tests.
+- Added a true two-process restart test proving project and uploaded media preservation and explicit recovery of a previously running job.
+- GitHub Actions run 47443052461 passed 44 tests in 25.465 seconds.
+
 ## 2026-12-05 — Local Arabic narration and subtitle styling (41-test CI passed)
 - Added optional local eSpeak NG Arabic speech synthesis to a real WAV file; no remote API or key is used.
 - Generated WAV files are ffprobe-validated, saved into the media library, previewable/downloadable, and selectable directly in the narration mixer.

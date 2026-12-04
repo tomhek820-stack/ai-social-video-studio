@@ -3,7 +3,11 @@
 ## Implemented foundation
 - [x] SQLite projects and persistent render jobs.
 - [x] Project CRUD, content brief/research notes, script editor and interactive storyboard.
-- [x] Scene add/edit/reorder/duplicate/delete, duration timeline and real previews.\n- [x] Save edits and rerender the same project; integration test renders a real MP4 and verifies duplicate-job protection.\n- [x] Persistent production history and download center with verified artifact availability.\n- [x] Audio mixer reopening and active-job resume/cancel from persistent history cards; CI run 47439858635 passed 37 tests.\n- [x] Responsive Arabic navigation and local persistent default export preferences.
+- [x] Scene add/edit/reorder/duplicate/delete, duration timeline and real previews.
+- [x] Save edits and rerender the same project; integration test renders a real MP4 and verifies duplicate-job protection.
+- [x] Persistent production history and download center with verified artifact availability.
+- [x] Audio mixer reopening and active-job resume/cancel from persistent history cards; CI run 47439858635 passed 37 tests.
+- [x] Responsive Arabic navigation and local persistent default export preferences.
 - [x] Timeline drag/drop and keyboard reorder controls connected to the scene reorder API (browser/device interaction QA pending).
 - [x] Media upload, verification, preview, attribution and replacement.
 - [x] Assign uploaded images as scene backgrounds.
@@ -14,7 +18,8 @@
 - [x] Per-scene zoom, pan-left, pan-right and static camera movement.
 - [x] Per-scene cut/crossfade transitions rendered by FFmpeg xfade.
 - [x] Independent animated title/lower-third overlay with slide-up/fade/static modes, real FFmpeg render and ffprobe test.
-- [x] Vertical, landscape and square MP4 profiles with quality presets.\n- [x] Real MP4 verification for draft, standard and high encoding presets.
+- [x] Vertical, landscape and square MP4 profiles with quality presets.
+- [x] Real MP4 verification for draft, standard and high encoding presets.
 - [x] Editable SRT and burned-in Arabic subtitle layer with position controls.
 - [x] User narration/music upload, synchronization, trimming, fades, ducking and normalization.
 - [x] Persistent render progress, active FFmpeg process cancellation, retry and restart recovery.
@@ -23,12 +28,14 @@
 
 ## Remaining product work
 - [ ] Human browser/device verification of drag/drop timeline, local settings persistence and Arabic subtitle readability on Android.
-- [ ] Advanced kinetic typography presets, animated lower thirds, layered motion graphics and parallax.
+- [ ] Advanced kinetic typography presets, layered motion graphics and parallax.
 - [ ] Local Arabic TTS synthesis only if a redistributable voice is verified on Termux/Linux.
-- [ ] Dedicated first-run onboarding and global preferences sync across devices (current settings remain browser-local).\n- [ ] Include all unrelated media-library assets in portable project export.
-- [ ] Download history, preview/resource management and safe storage cleanup.
-- [ ] Hard cancellation during an active FFmpeg encode.
-- [x] Bounded local rotating logs and non-destructive temporary output cleanup with automated preservation tests.\n- [ ] Complete end-to-end process restart test.
+- [ ] Dedicated first-run onboarding and global preferences sync across devices (current settings remain browser-local).
+- [ ] Include all unrelated media-library assets in portable project export.
+- [ ] Download retention policies, preview/resource management and broader storage cleanup beyond generated intermediates.
+- [x] Hard cancellation during an active FFmpeg encode; subprocess termination test passed.
+- [x] Bounded local rotating logs and non-destructive temporary output cleanup with automated preservation tests.
+- [ ] Complete end-to-end process restart test.
 - [ ] Android/Termux device performance validation.
 - [ ] Authentication if exposing beyond localhost.
 

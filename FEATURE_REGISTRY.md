@@ -130,3 +130,24 @@ Every item must be tracked and verified.
 - Release verification.
 
 Every item must have an implementation status and test reference.
+
+
+## Current implementation and evidence map
+
+| Registry area | Current status | Automated evidence |
+|---|---|---|
+| Arabic RTL dashboard and project workflow | IMPLEMENTED | tests/test_api.py |
+| Content templates and script metadata | IMPLEMENTED (deterministic only) | tests/test_foundation.py |
+| Storyboard create/edit/reorder/duplicate/delete | IMPLEMENTED | tests/test_api.py |
+| Image/video/audio upload and attribution metadata | PARTIAL (validated upload; full replacement workflow pending) | tests/test_api.py |
+| Original Pillow scenes and camera motion | IMPLEMENTED | tests/test_foundation.py |
+| Vertical, landscape and square MP4 profiles | IMPLEMENTED | tests/test_foundation.py |
+| SQLite project/job persistence and interrupted-job recovery | IMPLEMENTED | tests/test_foundation.py |
+| ffprobe media QA and downloadable quality report | IMPLEMENTED | tests/test_foundation.py |
+| SRT timing | IMPLEMENTED | tests/test_foundation.py |
+| Arabic glyph shaping and font fallback | IMPLEMENTED (visual regression still pending) | render integration; device visual review pending |
+| Local audio discovery and supplied-track mixing | IMPLEMENTED (no TTS claim) | tests/test_audio.py |
+| Burned-in subtitles, verified Arabic TTS, cancellation/retry | PLANNED / PARTIAL | Not yet covered |
+| Public multi-user hosting and authentication | BLOCKED | Localhost-only single-user scope |
+
+Statuses above describe implementation presence, not a release certification. A feature is TESTED only after the latest GitHub Actions run passes and its evidence is recorded in docs/evidence/.

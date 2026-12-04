@@ -138,6 +138,17 @@ class ApiTests(unittest.TestCase):
                 self.assertEqual(saved.status_code,200)
                 preview=self.client.get(f"/api/projects/{created['id']}/scenes/0/preview")
                 self.assertEqual(preview.status_code,200)
+                exported=self.client.get("/api/projects/"+created["id"]+"/export")
+                self.assertEqual(exported.status_code,200)
+                self.assertEqual(exported.mimetype,"application/zip")
+                imported=self.client.post("/api/projects/import",data={"file":(io.BytesIO(exported.data),"backup.zip")},content_type="multipart/form-data")
+                self.assertEqual(imported.status_code,201,imported.get_json())
+                imported_project=self.client.get("/api/projects/"+imported.get_json()["id"]).get_json()["project"]["data"]
+                imported_filename=imported_project["scenes"][0]["media_filename"]
+                self.assertNotEqual(imported_filename,response.get_json()["filename"])
+                self.assertTrue(os.path.isfile(os.path.join(media_dir,imported_filename)))
+                imported_preview=self.client.get(f"/api/projects/{imported.get_json()['id']}/scenes/0/preview")
+                self.assertEqual(imported_preview.status_code,200)
                 server.CANCEL_EVENTS.clear()
             finally:
                 server.UPLOADS=old

@@ -8,7 +8,7 @@ Every original mission item is retained below and assigned an evidence-based sta
 - [TESTED] Dashboard — tests/test_api.py.
 - [IMPLEMENTED] Navigation — responsive Arabic anchor navigation connected to creation, projects, history, settings and media sections; real browser interaction review pending.
 - [IMPLEMENTED] Settings — local browser-persisted default export profile and quality settings; real browser persistence review pending.
-- [TESTED] Project history/download center — persistent job history, status, timestamps and only existing whitelisted artifact links; CI run 47437346146.\n- [IN_PROGRESS] Add narration/music from persistent job history after browser reload; mixer form now attaches to completed job cards; UI CI pending.
+- [TESTED] Project history/download center — persistent job history, status, timestamps and only existing whitelisted artifact links; CI run 47437346146.\n- [IN_PROGRESS] Resume/cancel active jobs and reopen narration/music mixer from completed history cards after reload; UI wiring and tests added, latest CI pending.
 - [TESTED] Error notifications — API errors and job errors surfaced in UI.
 - [IMPLEMENTED] First-run guidance — workflow hint and empty-project call to action are wired; browser walkthrough pending.
 

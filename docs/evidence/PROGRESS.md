@@ -7,9 +7,9 @@
 - Latest known remote branch head before this ledger refresh: 83a90efe37b9a9793e41acd40d45531fdd31feb0
 - Last verified branch commit: 164c708a9d76a6888c5c6565db312fa316d40e99
 - Last verified CI run: 47440198785 — SUCCESS, 37 tests passed in 30.568 seconds.
-- Current newer documentation-head CI: run 47440332634 — IN PROGRESS when this ledger was refreshed; inspect newer runs before claiming current HEAD is green.
+- Current branch-head CI: run 47440436617 — IN PROGRESS at the time of this ledger refresh; the runner is still in setup-python, with no test failure reported yet. Several earlier push-triggered runs are queued/in progress because each GitHub file update creates a commit; inspect the newest run before claiming HEAD is green.
 - PR #1: open, draft, mergeable=true; base main; mergeable_state unstable while checks were running.
-- Remote comparison: branch is 354 commits ahead and 4 behind main. The four main-only commits are add/revert commits from staging logging files on the default branch; the final main tree has those accidental files removed. No user files were overwritten.
+- Remote comparison: branch is 363 commits ahead and 4 behind main. The four main-only commits are add/revert commits from staging logging files on the default branch; the final main tree has those accidental files removed. No user files were overwritten.
 - No local checkout/worktree is exposed to this session, so a local `git status` command could not be run. Remote branch head, commit history and compare-to-main file list were inspected through GitHub.
 
 ## Implemented and tested in this continuation

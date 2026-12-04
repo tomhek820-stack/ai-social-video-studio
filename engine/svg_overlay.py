@@ -75,7 +75,7 @@ def parse_svg_overlay(source):
             if tag=="ellipse" and (_number(node.attrib.get("rx",0),"rx",0,100000)<=0 or _number(node.attrib.get("ry",0),"ry",0,100000)<=0):
                 raise ValueError("أنصاف أقطار SVG ellipse يجب أن تكون موجبة")
             if tag in {"polygon","polyline"}:
-                values=re.findall(r"[-+]?(?:\\d*\\.)?\\d+",node.attrib.get("points",""))
+                values=re.findall(r"[-+]?(?:\d*\.)?\d+",node.attrib.get("points",""))
                 if len(values)<4 or len(values)>200 or len(values)%2:
                     raise ValueError("نقاط SVG غير صالحة")
                 for value in values: _number(value,"point")

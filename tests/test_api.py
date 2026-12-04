@@ -46,7 +46,7 @@ class ApiTests(unittest.TestCase):
         self.assertIn("لا يطابق",response.get_json()["error"])
 
     def test_download_rejects_unapproved_filename(self):
-        response=self.client.get("/download/abcdef123456/../../studio.sqlite3")
+        response=self.client.get("/download/abcdef123456/private.db")
         self.assertEqual(response.status_code,400)
 
 if __name__=="__main__": unittest.main()

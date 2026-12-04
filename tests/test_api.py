@@ -140,6 +140,25 @@ class ApiTests(unittest.TestCase):
             finally:
                 server.OUT=old_out
 
+    def test_persistent_job_history_exposes_only_existing_whitelisted_downloads(self):
+        with tempfile.TemporaryDirectory() as output_dir:
+            old_out=server.OUT;server.OUT=output_dir
+            try:
+                with patch("app.server.threading.Thread.start"):
+                    created=self.client.post("/api/projects",json={"topic":"سجل التنزيلات","duration":15}).get_json()
+                job_id=created["job_id"]
+                folder=os.path.join(output_dir,job_id);os.makedirs(folder)
+                with open(os.path.join(folder,"final.mp4"),"wb") as stream:stream.write(b"verified placeholder bytes")
+                with open(os.path.join(folder,"private.db"),"wb") as stream:stream.write(b"private")
+                server.store.update_job(job_id,status="done",progress=100,output_dir=folder)
+                response=self.client.get("/api/jobs")
+                self.assertEqual(response.status_code,200)
+                job=next(item for item in response.get_json()["jobs"] if item["id"]==job_id)
+                self.assertEqual(job["project_title"],"سجل التنزيلات")
+                self.assertEqual(job["downloads"],["final.mp4"])
+            finally:
+                server.OUT=old_out
+
     def test_job_cancel_and_retry_are_persisted(self):
         with patch("app.server.threading.Thread.start"):
             created=self.client.post("/api/projects",json={"topic":"اختبار الإلغاء","duration":15}).get_json()

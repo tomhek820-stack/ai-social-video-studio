@@ -90,6 +90,10 @@ function renderStoryboard(){
   const preview=document.createElement('img');preview.alt='معاينة المشهد '+(index+1);preview.hidden=true;preview.style.maxWidth='100%';preview.style.maxHeight='360px';
   const previewButton=document.createElement('button');previewButton.textContent='معاينة المشهد';previewButton.onclick=()=>{preview.src='/api/projects/'+activeProject.id+'/scenes/'+index+'/preview?t='+Date.now();preview.hidden=false};
   card.append(previewButton,preview);
+  const subtitlePositionLabel=document.createElement('label');subtitlePositionLabel.textContent='موضع الترجمة المحروقة';
+  const subtitlePosition=document.createElement('select');subtitlePosition.dataset.field='subtitle_position';
+  [['upper','أعلى'],['middle','وسط'],['lower','أسفل']].forEach(([value,label])=>{const option=document.createElement('option');option.value=value;option.textContent=label;subtitlePosition.appendChild(option)});
+  subtitlePosition.value=scene.subtitle_position||'lower';card.append(subtitlePositionLabel,subtitlePosition);
   const save=document.createElement('button');save.textContent='حفظ المشهد';save.onclick=()=>saveScene(index,card);
   const up=document.createElement('button');up.textContent='أعلى';up.disabled=index===0;up.onclick=()=>moveScene(index,-1);
   const down=document.createElement('button');down.textContent='أسفل';down.disabled=index===data.scenes.length-1;down.onclick=()=>moveScene(index,1);

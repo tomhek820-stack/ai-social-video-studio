@@ -6,6 +6,7 @@ import random
 import threading
 import textwrap
 import tempfile
+import time
 from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageOps
 
 try:
@@ -254,6 +255,29 @@ class RenderCancelled(RuntimeError):
     pass
 
 
+def _run_ffmpeg(command,timeout,cancel_event=None):
+    """Run FFmpeg with bounded polling so an active encode can be cancelled."""
+    process=subprocess.Popen(command,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True)
+    deadline=time.monotonic()+timeout
+    while True:
+        if cancel_event is not None and cancel_event.is_set():
+            process.terminate()
+            try: process.communicate(timeout=5)
+            except subprocess.TimeoutExpired:
+                process.kill(); process.communicate()
+            raise RenderCancelled("تم إيقاف ترميز FFmpeg بناءً على طلب الإلغاء")
+        remaining=deadline-time.monotonic()
+        if remaining<=0:
+            process.kill()
+            stdout,stderr=process.communicate()
+            raise RuntimeError("انتهت مهلة FFmpeg: "+(stderr or stdout)[-1800:])
+        try:
+            stdout,stderr=process.communicate(timeout=min(0.25,remaining))
+            return subprocess.CompletedProcess(command,process.returncode,stdout,stderr)
+        except subprocess.TimeoutExpired:
+            continue
+
+
 def _render_unlocked(project,outdir,progress_callback=None,cancel_event=None):
     global W, H
     profiles = {"vertical": (1080, 1920), "landscape": (1920, 1080), "square": (1080, 1080)}
@@ -335,14 +359,15 @@ def _render_unlocked(project,outdir,progress_callback=None,cancel_event=None):
         if quality not in presets:
             raise ValueError("مستوى الجودة غير مدعوم")
         preset, crf = presets[quality]
-        result = subprocess.run([
+        command=[
             "ffmpeg","-y","-framerate",str(FPS),"-loop","1","-i",image,
             "-framerate",str(FPS),"-loop","1","-i",overlay_path,
             "-filter_complex",filter_graph,"-map","[vout]","-frames:v",str(frames),
             "-c:v","libx264","-preset",preset,
             "-crf",crf,"-pix_fmt","yuv420p",
             "-movflags","+faststart",clip
-        ],check=False,capture_output=True,text=True,timeout=max(120,duration*20))
+        ]
+        result=_run_ffmpeg(command,timeout=max(120,duration*20),cancel_event=cancel_event)
         if result.returncode:
             raise RuntimeError("فشل ترميز المشهد: " + result.stderr[-1800:])
 
@@ -387,14 +412,14 @@ def _render_unlocked(project,outdir,progress_callback=None,cancel_event=None):
         for clip in clips: command.extend(["-i",clip])
         command.extend(["-filter_complex",";".join(graph),"-map","[vout]","-an","-c:v","libx264",
                         "-preset",preset,"-crf",crf,"-pix_fmt","yuv420p","-movflags","+faststart",output])
-        result=subprocess.run(command,check=False,capture_output=True,text=True,timeout=3600)
+        result=_run_ffmpeg(command,timeout=3600,cancel_event=cancel_event)
     else:
         listing=os.path.join(outdir,"list.txt")
         with open(listing,"w",encoding="utf-8") as stream:
             for clip in clips: stream.write("file '"+clip+"'\n")
-        result=subprocess.run(["ffmpeg","-y","-f","concat","-safe","0","-i",listing,
-                               "-c","copy","-movflags","+faststart",output],
-                              check=False,capture_output=True,text=True,timeout=3600)
+        command=["ffmpeg","-y","-f","concat","-safe","0","-i",listing,
+                 "-c","copy","-movflags","+faststart",output]
+        result=_run_ffmpeg(command,timeout=3600,cancel_event=cancel_event)
     if result.returncode:
         raise RuntimeError("فشل تجميع الفيديو: " + result.stderr[-1800:])
     if not os.path.isfile(output) or os.path.getsize(output) < 1024:

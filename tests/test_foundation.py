@@ -44,6 +44,32 @@ class QualityTests(unittest.TestCase):
         diff=ImageChops.difference(with_subtitle,without_subtitle).convert("L")
         self.assertIsNotNone(diff.crop((0,1100,1080,1600)).getbbox())
 
+    def test_subtitle_style_changes_real_preview_pixels(self):
+        from io import BytesIO
+        from PIL import Image, ImageChops
+        from engine.renderer import render_scene_preview
+        scene=make_project("اختبار تنسيق الترجمة",15)["scenes"][0]
+        scene["subtitle"]="هذا نص عربي لاختبار اللون والحجم"
+        default=Image.open(BytesIO(render_scene_preview(scene,0))).convert("RGB")
+        scene.update(subtitle_color="yellow",subtitle_font_size=52,subtitle_bg_opacity=35,subtitle_outline_width=6)
+        styled=Image.open(BytesIO(render_scene_preview(scene,0))).convert("RGB")
+        difference=ImageChops.difference(default,styled).convert("L")
+        self.assertIsNotNone(difference.getbbox())
+
+    def test_subtitle_style_values_are_validated(self):
+        project=make_project("اختبار خيارات الترجمة",15)
+        scene=project["scenes"][0]
+        scene.update(subtitle_color="magenta")
+        self.assertFalse(validate_project(project)["ok"])
+        scene.update(subtitle_color="cyan",subtitle_font_size=100)
+        self.assertFalse(validate_project(project)["ok"])
+        scene.update(subtitle_font_size=48,subtitle_bg_opacity=float("nan"))
+        self.assertFalse(validate_project(project)["ok"])
+        scene.update(subtitle_bg_opacity=100,subtitle_outline_width=9)
+        self.assertFalse(validate_project(project)["ok"])
+        scene.update(subtitle_outline_width=4)
+        self.assertTrue(validate_project(project)["ok"])
+
     def test_valid_generated_project(self):
         self.assertTrue(validate_project(make_project("موضوع عربي",30))["ok"])
     def test_invalid_scene_is_reported(self):
@@ -142,6 +168,7 @@ class RenderIntegrationTests(unittest.TestCase):
             for scene in project["scenes"]: scene["duration"]=2
             project["scenes"][1]["camera_movement"]="pan_left"
             project["scenes"][2]["camera_movement"]="pan_right"
+            project["scenes"][0].update(subtitle_color="cyan",subtitle_font_size=44,subtitle_bg_opacity=120,subtitle_outline_width=4)
             path=render(project,d)
             self.assertTrue(os.path.getsize(path)>1000)
             report=probe_media(path)

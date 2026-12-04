@@ -26,7 +26,9 @@ def validate_project(project):
             except (TypeError,ValueError): duration=0
             if duration<=0 or duration>600: errors.append(f"المشهد {i}: مدة غير صالحة")
             total+=max(0,duration)
-            if len(str(s.get("caption",""))) > 100: warnings.append(f"المشهد {i}: النص طويل")
+            if len(str(s.get("caption",""))) > 100: warnings.append(f"المشهد {i}: النص الظاهر طويل")
+            subtitle=str(s.get("subtitle") or narration)
+            if len(subtitle)>120: warnings.append(f"المشهد {i}: الترجمة طويلة وقد تحتاج إلى تقسيم")
         if total>1800: errors.append("مدة المشروع تتجاوز 30 دقيقة")
     profile=project.get("profile","vertical") if isinstance(project,dict) else "vertical"
     if profile not in PROFILES: errors.append("نسبة أبعاد غير مدعومة")

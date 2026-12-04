@@ -73,5 +73,9 @@ def mix_audio(video_path,narration_path,output_path,music_path=None,
     if music_path: args += ["-stream_loop","-1","-i",music_path]
     args += ["-filter_complex",";".join(filters),"-map","0:v:0","-map",f"[{last}]",
              "-c:v","copy","-c:a","aac","-b:a","192k","-shortest",output_path]
-    subprocess.run(args,capture_output=True,text=True,check=True,timeout=3600)
+    result=subprocess.run(args,capture_output=True,text=True,check=False,timeout=3600)
+    if result.returncode:
+        raise RuntimeError("فشل FFmpeg في معالجة الصوت: "+result.stderr[-4000:])
+    if not os.path.isfile(output_path) or os.path.getsize(output_path)<1024:
+        raise RuntimeError("ملف الصوت النهائي مفقود أو تالف")
     return output_path

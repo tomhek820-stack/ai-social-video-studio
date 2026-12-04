@@ -9,26 +9,29 @@ Enter a topic, intended message/audience, verified research notes and references
 For news and facts projects, attach sources. The quality report warns when factual content has no references.
 
 ## 3. Edit the script and storyboard
-Open the saved project. Edit the full script and save it. The duration-weighted timeline summarizes scene lengths. Drag scene blocks to reorder on browsers that support HTML drag-and-drop, or use the keyboard arrow keys and scene up/down buttons. Each scene supports narration, visual description, caption, subtitle text, subtitle placement, camera movement, transition and duration.
+Open the saved project. Edit the full script and save it. The duration-weighted timeline summarizes scene lengths. Drag scene blocks to reorder on browsers that support HTML drag-and-drop, or use keyboard arrow keys and scene up/down buttons. Each scene supports narration, visual description, caption, optional lower-third text, title animation, subtitle text, subtitle placement, camera movement, transition and duration.
 
 ## 4. Add image or video backgrounds
 Upload images or videos to the media library. In a scene, choose an asset from the background selector. For a video, set the frame timestamp in seconds. The studio validates the video with ffprobe, extracts one frame locally with FFmpeg and uses that image in both preview and final render. The original uploaded video remains in the media library and project ZIP export.
 
-## 5. Manage media
+## 5. Titles and transitions
+Choose a slide-up, fade or static title animation. The title and lower-third kicker are rendered on an independent transparent layer, so camera movement does not move the title layer with the background. Choose a hard cut or crossfade into a scene. Crossfades overlap adjacent clips and shorten total output duration.
+
+## 6. Manage media
 Upload images, videos and audio. Files are checked by extension, signature and actual content; maximum request size is 250MB. Add a license/source note. Preview uploaded media and use Replace to atomically replace an asset with a validated file of the same extension.
 
 Only upload media you own or have permission to use.
 
-## 6. Transitions and render
-Choose "قطع مباشر" for a hard cut or "تلاشي متداخل" for a crossfade into a scene, then set overlap duration. Crossfades are rendered with FFmpeg xfade; they overlap clips and therefore shorten total output duration. Choose vertical, landscape or square output and draft, standard or high quality. Arabic subtitles are burned into scene artwork and also provided as SRT.
+## 7. Render
+Choose vertical, landscape or square output and draft, standard or high quality. Arabic subtitles are burned into scene artwork and also provided as SRT.
 
-## 7. Add narration and music
+## 8. Add narration and music
 After a render completes, use the audio panel to upload narration and optional music. Configure narration delay, trim start/end, fade-in/out, volume, music volume, ducking and loudness normalization. The app mixes AAC audio and checks the resulting stream with ffprobe.
 
 No TTS voice is bundled. The local capabilities panel reports installed binaries and discovered Arabic voices only.
 
-## 8. Download and export
+## 9. Download and export
 Download the final MP4, SRT, script JSON and quality JSON from the completed job links. Export/import a portable project ZIP to preserve the project and referenced scene media.
 
-## 9. Standalone rendering
+## 10. Standalone rendering
 Use scripts/render_video.py or the GitHub Actions workflow named Render Studio Video. The Actions artifact is temporary and is not permanent hosting.

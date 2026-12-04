@@ -268,11 +268,13 @@ def mix_job_audio(job_id):
     if os.path.commonpath([folder,os.path.realpath(OUT)])!=os.path.realpath(OUT): return _json_error("مسار غير صالح",400)
     audio_ext={"wav","mp3","m4a","ogg"}
     saved=[]
+    audio_token=uuid.uuid4().hex
+    mixed=os.path.join(folder,"final.with-audio-"+audio_token+".mp4")
     def accept_audio(upload,label):
         ext=upload.filename.rsplit(".",1)[-1].lower()
         if ext not in audio_ext or not _valid_upload_signature(upload.stream,ext):
             raise ValueError("ملف صوتي غير صالح: "+label)
-        path=os.path.join(folder,label+"."+ext)
+        path=os.path.join(folder,label+"-"+audio_token+"."+ext)
         upload.save(path)
         _verify_media_file(path,ext)
         saved.append(path)
@@ -282,7 +284,6 @@ def mix_job_audio(job_id):
         music=request.files.get("music")
         music_path=accept_audio(music,"background") if music and music.filename else None
         video=os.path.join(folder,"final.mp4")
-        mixed=os.path.join(folder,"final.with-audio.mp4")
         mix_audio(video,voice_path,mixed,music_path,
                   request.form.get("narration_volume",1.0),
                   request.form.get("music_volume",0.18))
@@ -301,7 +302,7 @@ def mix_job_audio(job_id):
     except Exception as exc:
         return _json_error("فشل تركيب الصوت: "+str(exc),400)
     finally:
-        for path in saved:
+        for path in saved+[mixed]:
             if os.path.exists(path): os.remove(path)
 
 @app.get("/api/audio/capabilities")

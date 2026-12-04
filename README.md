@@ -30,7 +30,7 @@ pkg install python ffmpeg git -y
 git clone https://github.com/tomhek820-stack/ai-social-video-studio.git
 cd ai-social-video-studio
 pip install -r requirements.txt
-bash scripts/check_system.py
+python scripts/check_system.py
 bash scripts/run_tests.sh
 bash scripts/start.sh
 ```

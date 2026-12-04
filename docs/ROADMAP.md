@@ -29,7 +29,7 @@
 ## Remaining product work
 - [ ] Human browser/device verification of drag/drop timeline, local settings persistence and Arabic subtitle readability on Android.
 - [ ] Advanced kinetic typography presets, layered motion graphics and parallax.
-- [ ] Local Arabic TTS synthesis only if a redistributable voice is verified on Termux/Linux.
+- [x] Optional local Arabic WAV synthesis through an installed eSpeak NG Arabic voice; no network/API dependency, with manual recording fallback.
 - [ ] Dedicated first-run onboarding and global preferences sync across devices (current settings remain browser-local).
 - [ ] Include all unrelated media-library assets in portable project export.
 - [ ] Download retention policies, preview/resource management and broader storage cleanup beyond generated intermediates.

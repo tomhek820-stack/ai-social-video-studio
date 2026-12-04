@@ -1,57 +1,24 @@
 # AI Social Video Studio — Project Overview
 
-## 1. Purpose
-An Arabic-first, mobile-friendly social video production studio.
+## Purpose
+A local-first, Arabic RTL social-video production studio designed for mobile browsers and Android/Termux.
 
-The project aims to turn a simple topic into a complete social-media video using Codex for development and creative assistance, and open-source software for rendering.
+## Implemented workflow
+Topic → deterministic Arabic script → editable storyboard → user media library → Pillow scene artwork → FFmpeg render → SRT subtitles → optional narration/music mix → ffprobe quality report → downloads.
 
-## 2. Core requirements
-- Arabic-first interface and content.
-- Documentary, storytelling, educational and advertising content.
-- Mobile-first user experience.
-- Vertical, horizontal and square export targets.
-- No external AI APIs, paid or free.
-- No mandatory API keys.
-- Open-source rendering tools.
-- Reproducible video production.
-- Honest reporting of unsupported features.
+## Technology
+Python, Flask, SQLite, Pillow, arabic-reshaper, python-bidi, FFmpeg and ffprobe. No external AI APIs or API keys are used.
 
-## 3. Target users
-Users who manage video production from smartphones, especially Android and Termux users.
+## Implemented capabilities
+- Persistent projects and render jobs.
+- Arabic content templates for documentary, storytelling, education, advertising, news, facts and motivation.
+- Script editing and storyboard scene add/edit/reorder/duplicate/delete.
+- Image/video/audio uploads with signature and content verification, attribution metadata, preview and replacement.
+- Original programmatic illustrations with per-scene zoom/pan/static camera movement.
+- 9:16, 16:9 and 1:1 MP4 exports with quality profiles.
+- Scene-timed SRT subtitles and Arabic typography shaping.
+- Optional user narration and background music mixing with AAC verification.
+- Persistent progress, cooperative scene-boundary cancellation, retry and output QA.
 
-## 4. Technology stack
-- Python
-- Flask
-- Pillow
-- FFmpeg
-- HTML/CSS/JavaScript
-- Git and GitHub
-- GitHub Actions
-- Codex as the coding and creative AI assistant.
-
-## 5. Current implementation
-The current application provides:
-- Arabic RTL web interface.
-- Video project creation form.
-- Basic topic-based scene planning.
-- Programmatic graphic scene generation.
-- FFmpeg-based MP4 rendering.
-- Basic zoom and fade effects.
-- SRT subtitle generation.
-- Background rendering jobs within the Flask process.
-- Download endpoints for generated video and subtitles.
-
-## 6. Current limitations
-- The script generator uses templates, not an LLM inference engine.
-- Scene visuals are programmatically generated illustrations.
-- No realistic AI video generation is implemented.
-- No actual Arabic TTS integration is implemented in the renderer.
-- Background music is not yet implemented.
-- SRT files are generated but not burned into the video.
-- Scene transitions are currently basic fade effects.
-- Jobs are stored in memory and are lost when the server restarts.
-- The current web server is not a production deployment.
-- The mobile interface currently requires a running server.
-
-## 7. Definition of success
-A successful release must create a valid MP4 file, verify its streams and dimensions, provide Arabic subtitles, and accurately report which production features were used.
+## Limitations
+Text/script generation is deterministic and template-based, not LLM inference. Visuals are illustrations, not photorealistic footage. Arabic TTS synthesis is not bundled. SRT is downloadable but not yet burned into the video. Audio trim/fades/ducking/normalization, full visual timeline, public authentication and Android device-level visual QA remain incomplete.

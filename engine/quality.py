@@ -27,6 +27,8 @@ def validate_project(project):
             if duration<=0 or duration>600: errors.append(f"المشهد {i}: مدة غير صالحة")
             if s.get("camera_movement","slow_zoom") not in {"slow_zoom","pan_left","pan_right","static"}:
                 errors.append(f"المشهد {i}: حركة كاميرا غير مدعومة")
+            if s.get("subtitle_position","lower") not in {"upper","middle","lower"}:
+                errors.append(f"المشهد {i}: موضع ترجمة غير مدعوم")
             total+=max(0,duration)
             if len(str(s.get("caption",""))) > 100: warnings.append(f"المشهد {i}: النص الظاهر طويل")
             subtitle=str(s.get("subtitle") or narration)

@@ -1,5 +1,6 @@
 """Local audio capability discovery and safe FFmpeg audio processing."""
 import os
+import json
 import shutil
 import subprocess
 
@@ -7,17 +8,59 @@ def discover_audio():
     engines={}
     for name in ("ffmpeg","ffprobe","piper","espeak-ng","espeak"):
         engines[name]=shutil.which(name)
-    voices=[]
+    voices=[];voice_ids=[]
     for binary in (engines.get("espeak-ng"),engines.get("espeak")):
         if binary:
             try:
                 p=subprocess.run([binary,"--voices"],capture_output=True,text=True,timeout=10)
-                voices=[line.strip() for line in p.stdout.splitlines() if "ar" in line.lower()]
+                for line in p.stdout.splitlines():
+                    columns=line.split()
+                    if len(columns)>1 and (columns[1].lower()=="ar" or columns[1].lower().startswith("ar-")):
+                        voices.append(line.strip())
+                        voice_ids.append("ar")
                 break
             except (OSError,subprocess.SubprocessError):
                 pass
-    return {"binaries":engines,"arabic_voices":voices,
-            "tts_available":bool(voices),"manual_audio_supported":bool(engines["ffmpeg"])}
+    return {"binaries":engines,"arabic_voices":voices,"arabic_voice_ids":sorted(set(voice_ids)),
+            "tts_available":bool(voice_ids),"manual_audio_supported":bool(engines["ffmpeg"])}
+
+def synthesize_narration(text,output_path,voice="ar",speed=155,pitch=50):
+    """Synthesize Arabic speech with an installed local eSpeak voice; never uses a network service."""
+    text=str(text or "").strip()
+    if not text: raise ValueError("نص التعليق الصوتي فارغ")
+    if len(text)>8000: raise ValueError("نص التعليق الصوتي يتجاوز 8000 حرف")
+    binary=shutil.which("espeak-ng") or shutil.which("espeak")
+    if not binary: raise RuntimeError("لم يتم العثور على eSpeak NG/eSpeak محلياً؛ ثبّت المحرك أو ارفع تسجيلاً صوتياً")
+    capabilities=discover_audio()
+    if voice not in capabilities.get("arabic_voice_ids",[]):
+        raise ValueError("الصوت العربي المحدد غير مثبت على هذا الجهاز")
+    try:
+        speed=int(speed);pitch=int(pitch)
+    except (TypeError,ValueError):
+        raise ValueError("سرعة الصوت وطبقته يجب أن تكونا أرقاماً صحيحة")
+    if not 80<=speed<=260: raise ValueError("سرعة النطق يجب أن تكون بين 80 و260")
+    if not 0<=pitch<=99: raise ValueError("طبقة الصوت يجب أن تكون بين 0 و99")
+    os.makedirs(os.path.dirname(os.path.abspath(output_path)),exist_ok=True)
+    command=[binary,"-v",voice,"-s",str(speed),"-p",str(pitch),"-w",output_path,"--stdin"]
+    try:
+        result=subprocess.run(command,input=text,capture_output=True,text=True,timeout=120,check=False)
+    except subprocess.TimeoutExpired as exc:
+        if os.path.exists(output_path): os.remove(output_path)
+        raise RuntimeError("تجاوز توليد التعليق الصوتي مهلة 120 ثانية") from exc
+    if result.returncode or not os.path.isfile(output_path) or os.path.getsize(output_path)<128:
+        if os.path.exists(output_path): os.remove(output_path)
+        raise RuntimeError("تعذر توليد الصوت المحلي: "+(result.stderr or result.stdout)[-1200:])
+    probe=subprocess.run(["ffprobe","-v","error","-show_entries","stream=codec_type,sample_rate,channels:format=duration","-of","json",output_path],capture_output=True,text=True,timeout=20,check=False)
+    try:
+        report=json.loads(probe.stdout);stream=next((item for item in report.get("streams",[]) if item.get("codec_type")=="audio"),None)
+        duration=float(report.get("format",{}).get("duration",0))
+    except (ValueError,TypeError,StopIteration):
+        stream=None;duration=0
+    if probe.returncode or not stream or duration<=0:
+        if os.path.exists(output_path): os.remove(output_path)
+        raise RuntimeError("ملف WAV الناتج لا يحتوي على مسار صوت صالح")
+    return {"path":output_path,"duration":duration,"voice":voice,"sample_rate":stream.get("sample_rate")}
+
 
 def mix_audio(video_path,narration_path,output_path,music_path=None,
               narration_volume=1.0,music_volume=0.18,narration_start=0,

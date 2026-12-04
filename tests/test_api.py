@@ -24,6 +24,8 @@ class ApiTests(unittest.TestCase):
         self.assertIn('aria-label="التنقل الرئيسي"',response.get_data(as_text=True))
         self.assertIn('href="#history-section"',response.get_data(as_text=True))
         self.assertIn('href="#settings-section"',response.get_data(as_text=True))
+        self.assertIn("راجع السيناريو والمشاهد",response.get_data(as_text=True))
+        self.assertIn("ابدأ أول مشروع",response.get_data(as_text=True))
         self.assertIn("ai-social-video-studio.preferences.v1",response.get_data(as_text=True))
         self.assertIn('id="save-settings"',response.get_data(as_text=True))
         self.assertIn('id="cleanup-temp"',response.get_data(as_text=True))

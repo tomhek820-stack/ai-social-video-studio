@@ -1,82 +1,22 @@
 # Installation and Usage
 
 ## Android / Termux
-
-Install packages:
-
 ```bash
 pkg update -y
 pkg install python ffmpeg git -y
-```
-
-Clone the project:
-
-```bash
 git clone https://github.com/tomhek820-stack/ai-social-video-studio.git
 cd ai-social-video-studio
-```
-
-Install Python dependencies:
-
-```bash
 pip install -r requirements.txt
-```
-
-Run syntax validation:
-
-```bash
-python -m compileall -q engine app
-```
-
-Start the application:
-
-```bash
+python -m compileall -q engine app tests
+python -m unittest discover -s tests -v
 python app/server.py
 ```
+Open http://127.0.0.1:8080 in the phone browser. Keep Termux running.
 
-Open the following address in the phone browser:
+SQLite database is created as studio.sqlite3; generated files are in output/ and uploaded media in uploads/. Back up these directories before moving or reinstalling. The server binds to localhost and is not intended for public exposure.
 
-http://127.0.0.1:8080
+## FFmpeg
+Install FFmpeg with the Termux package manager. ffprobe is normally provided by the same package and is required for verified render reports.
 
-Keep Termux running while using the application.
-
-## Stop the server
-Press CTRL+C in Termux.
-
-## GitHub updates
-
-```bash
-git pull origin main
-```
-
-## Upload changes
-
-```bash
-git add .
-git commit -m "Describe your changes"
-git push origin main
-```
-
-## Troubleshooting
-
-### FFmpeg not found
-```bash
-pkg install ffmpeg
-ffmpeg -version
-```
-
-### Python dependencies missing
-```bash
-pip install -r requirements.txt
-```
-
-### Port already in use
-Stop the previous server or select another port:
-
-```bash
-PORT=8081 python app/server.py
-```
-
-Then visit:
-
-http://127.0.0.1:8081
+## Stop
+Press CTRL+C in Termux. In-flight jobs are marked interrupted on next startup rather than reported as completed.

@@ -34,6 +34,13 @@ def validate_project(project):
                 errors.append(f"المشهد {i}: حركة عنوان غير مدعومة")
             if len(str(s.get("lower_third",""))) > 80:
                 warnings.append(f"المشهد {i}: نص الشريط السفلي طويل")
+            svg_overlay=s.get("svg_overlay","")
+            if svg_overlay:
+                try:
+                    from engine.svg_overlay import parse_svg_overlay
+                    parse_svg_overlay(svg_overlay)
+                except ValueError as exc:
+                    errors.append(f"المشهد {i}: طبقة SVG غير صالحة — {exc}")
             try: transition_duration=float(s.get("transition_duration",0.6))
             except (TypeError,ValueError): transition_duration=-1
             if not math.isfinite(transition_duration) or not 0.1<=transition_duration<=1.5:

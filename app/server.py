@@ -1,7 +1,8 @@
-import os, sys, json, uuid, threading, mimetypes
+import os, sys, json, uuid, threading, mimetypes, shutil, subprocess
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 from flask import Flask, request, jsonify, send_from_directory, render_template_string
 from werkzeug.utils import secure_filename
+from PIL import Image
 from engine.script_writer import make_project
 from engine.subtitles import make_srt
 from engine.renderer import render
@@ -255,6 +256,20 @@ def upload_media():
     file.save(path)
     if os.path.getsize(path)>250*1024*1024:
         os.remove(path); return _json_error("حجم الملف يتجاوز 250MB")
+    try:
+        if ext in {"png","jpg","jpeg","webp"}:
+            with Image.open(path) as image:
+                image.verify()
+        else:
+            if not shutil.which("ffprobe"):
+                os.remove(path); return _json_error("يلزم تثبيت ffprobe للتحقق من ملفات الصوت والفيديو",503)
+            probe=subprocess.run(["ffprobe","-v","error","-show_entries","stream=codec_type","-of","csv=p=0",path],capture_output=True,text=True,timeout=20)
+            expected="video" if ext in {"mp4","mov"} else "audio"
+            if probe.returncode or expected not in probe.stdout.splitlines():
+                raise ValueError("نوع المسار داخل الملف لا يطابق الامتداد")
+    except Exception:
+        if os.path.exists(path): os.remove(path)
+        return _json_error("تعذر التحقق من سلامة ملف الوسائط")
     meta={"filename":saved,"original_name":filename,"license":str(request.form.get("license","غير محدد"))[:300],"mime":mimetypes.guess_type(filename)[0] or "application/octet-stream","size":os.path.getsize(path)}
     with open(path+".json","w",encoding="utf-8") as f: json.dump(meta,f,ensure_ascii=False)
     return jsonify(meta),201

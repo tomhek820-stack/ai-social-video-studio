@@ -4,11 +4,11 @@
 
 - Repository: tomhek820-stack/ai-social-video-studio
 - Working branch: codex/mission-foundation
-- Current branch head before this ledger update: f61677415189c64493cd45eb5c252ec38cccc4bc
-- Last verified code commit: 349df7b1ef51024514cc36ec88a8d46b2ec61d73
-- Last verified GitHub Actions run: 47434521507 — SUCCESS
-- Verified checks: Python compilation passed; 25 automated tests passed in 7.070 seconds.
-- Draft PR: https://github.com/tomhek820-stack/ai-social-video-studio/pull/1 (base main).
+- Current verified branch head: 8f34e010bd66769d0e28d3d455cd6824f1f95ea0
+- GitHub Actions run: 47434741358 — SUCCESS
+- PR #1 checks: SUCCESS for the same head.
+- Verified checks: Python compilation passed; 25 automated tests passed in 8.550 seconds.
+- Draft PR: https://github.com/tomhek820-stack/ai-social-video-studio/pull/1 (base main, mergeable).
 
 ## Implemented
 
@@ -33,8 +33,9 @@
 
 ## Verified evidence
 
-- GitHub Actions run 47434521507 for commit 349df7b1ef51024514cc36ec88a8d46b2ec61d73: SUCCESS.
-- 25 tests passed in 7.070 seconds.
+- GitHub Actions run 47434741358 for branch head 8f34e010bd66769d0e28d3d455cd6824f1f95ea0: SUCCESS.
+- Pull request CI for PR #1: SUCCESS.
+- 25 tests passed in 8.550 seconds.
 - Real FFmpeg MP4 tests passed for all three aspect ratios and camera motion.
 - Actual audio mixing, subtitle pixel-difference, scene preview and uploaded image-to-scene background tests passed.
 - Project ZIP export/import roundtrip with referenced image assets passed.
@@ -54,8 +55,7 @@
 
 ## Exact next action
 
-1. Inspect the newest push and PR #1 CI runs for the current branch head after this ledger update.
-2. Fix any failing check from actual logs and rerun.
-3. Update this ledger with the final SHA, run ID and test count.
-4. Continue with video-background frame extraction, drag-and-drop timeline and Android visual/resource validation.
-5. Keep PR #1 draft until required manual validation is complete; do not claim Beta/Stable.
+1. Perform manual Android/Termux review of Arabic subtitle readability, scene previews, storage and rendering performance.
+2. If the review is satisfactory, mark PR #1 ready for review and merge after final review.
+3. Continue with video-background frame extraction, drag-and-drop timeline, hard FFmpeg cancellation and remaining documented items.
+4. Do not claim Beta/Stable until all release criteria and manual checks pass.

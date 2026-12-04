@@ -87,6 +87,9 @@ function renderStoryboard(){
   Object.entries(fields).forEach(([key,label])=>{const l=document.createElement('label');l.textContent=label;const input=document.createElement('textarea');input.value=scene[key]||'';input.dataset.field=key;card.append(l,input)});
   const l=document.createElement('label');l.textContent='المدة بالثواني';const duration=document.createElement('input');duration.type='number';duration.min='1';duration.max='600';duration.value=scene.duration;duration.dataset.field='duration';card.append(l,duration);
   const cameraLabel=document.createElement('label');cameraLabel.textContent='حركة الكاميرا';const camera=document.createElement('select');camera.dataset.field='camera_movement';[['slow_zoom','تقريب بطيء'],['pan_left','تحريك لليسار'],['pan_right','تحريك لليمين'],['static','ثابت']].forEach(([value,label])=>{const option=document.createElement('option');option.value=value;option.textContent=label;camera.appendChild(option)});camera.value=scene.camera_movement||'slow_zoom';card.append(cameraLabel,camera);
+  const preview=document.createElement('img');preview.alt='معاينة المشهد '+(index+1);preview.hidden=true;preview.style.maxWidth='100%';preview.style.maxHeight='360px';
+  const previewButton=document.createElement('button');previewButton.textContent='معاينة المشهد';previewButton.onclick=()=>{preview.src='/api/projects/'+activeProject.id+'/scenes/'+index+'/preview?t='+Date.now();preview.hidden=false};
+  card.append(previewButton,preview);
   const save=document.createElement('button');save.textContent='حفظ المشهد';save.onclick=()=>saveScene(index,card);
   const up=document.createElement('button');up.textContent='أعلى';up.disabled=index===0;up.onclick=()=>moveScene(index,-1);
   const down=document.createElement('button');down.textContent='أسفل';down.disabled=index===data.scenes.length-1;down.onclick=()=>moveScene(index,1);

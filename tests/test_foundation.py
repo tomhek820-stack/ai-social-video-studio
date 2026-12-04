@@ -122,6 +122,14 @@ class QualityTests(unittest.TestCase):
         self.assertIsNotNone(diff.crop((80,220,900,500)).getbbox())
         self.assertGreater(with_overlay.getpixel((200,320))[0],with_overlay.getpixel((200,320))[1]*2)
 
+    def test_parallax_camera_requires_a_vector_foreground(self):
+        project=make_project("عمق متوازي",15)
+        project["scenes"][0]["camera_movement"]="parallax"
+        project["scenes"][0]["svg_overlay"]=""
+        report=validate_project(project)
+        self.assertFalse(report["ok"])
+        self.assertTrue(any("تتطلب طبقة SVG" in error for error in report["errors"]))
+
     def test_svg_overlay_rejects_active_content_external_resources_and_unsupported_shapes(self):
         from engine.svg_overlay import parse_svg_overlay
         unsafe=[
@@ -263,6 +271,36 @@ class RenderIntegrationTests(unittest.TestCase):
                 report=probe_media(path)
                 self.assertTrue(report["ok"],report)
                 self.assertEqual(report["video"]["codec_name"],"h264")
+
+    def test_parallax_foreground_moves_independently_in_real_mp4(self):
+        from io import BytesIO
+        from PIL import Image, ImageChops
+        from engine.renderer import render
+        with tempfile.TemporaryDirectory() as d:
+            project=make_project("اختبار العمق المتوازي",15)
+            project["scenes"]=project["scenes"][:1]
+            scene=project["scenes"][0]
+            scene.update(duration=3,camera_movement="parallax",quality="draft",
+                svg_overlay='<svg viewBox="0 0 1080 1920"><rect x="120" y="260" width="420" height="180" fill="#ff3333"/></svg>',
+                title_animation="static")
+            project["quality"]="draft"
+            path=render(project,d)
+            report=probe_media(path)
+            self.assertTrue(report["ok"],report)
+            def foreground_bounds(timestamp):
+                frame=subprocess.run(["ffmpeg","-hide_banner","-loglevel","error","-ss",str(timestamp),"-i",path,
+                    "-frames:v","1","-f","image2pipe","-vcodec","png","pipe:1"],capture_output=True,check=True,timeout=30)
+                with Image.open(BytesIO(frame.stdout)) as image:
+                    red,green,blue=image.convert("RGB").split()
+                    mask=ImageChops.multiply(Image.eval(red,lambda value:255 if value>130 else 0),
+                        ImageChops.multiply(Image.eval(green,lambda value:255 if value<100 else 0),
+                                            Image.eval(blue,lambda value:255 if value<100 else 0)))
+                    return mask.crop((80,200,700,560)).getbbox()
+            early=foreground_bounds(0.5)
+            late=foreground_bounds(2.0)
+            self.assertIsNotNone(early)
+            self.assertIsNotNone(late)
+            self.assertNotEqual(early,late)
 
     def test_animated_lower_third_renders_real_mp4(self):
         from engine.renderer import render

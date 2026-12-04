@@ -51,7 +51,8 @@ class QualityTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             path=os.path.join(d,"captions.srt")
             make_srt(make_project("اللغة العربية",15)["scenes"],path)
-            with open(path,encoding="utf-8") as stream:\n                self.assertIn("اللغة العربية",stream.read())
+            with open(path,encoding="utf-8") as stream:
+                self.assertIn("اللغة العربية",stream.read())
 
 @unittest.skipUnless(shutil.which("ffmpeg") and shutil.which("ffprobe"),"FFmpeg/ffprobe unavailable")
 class RenderIntegrationTests(unittest.TestCase):

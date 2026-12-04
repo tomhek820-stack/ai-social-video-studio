@@ -12,7 +12,7 @@ Statuses are evidence-based: IMPLEMENTED means code exists; TESTED requires a pa
 | Script editor and storyboard | IMPLEMENTED | Script panel, scene add/edit/reorder/duplicate/delete |
 | Scene timeline and preview | IMPLEMENTED | Duration-weighted scene bar and real Pillow-generated JPEG preview |
 | Media library and image scene backgrounds | IMPLEMENTED | Verified upload, preview, attribution, replacement and image-to-scene assignment |
-| Portable project ZIP export/import | IMPLEMENTED | Includes project data and referenced image backgrounds; unrelated library assets excluded |
+| Portable project ZIP export/import | TESTED | Project and referenced image roundtrip in tests/test_api.py; unrelated library assets excluded |
 | Original graphic scenes and camera motion | IMPLEMENTED | Pillow illustrations; zoom, pan-left, pan-right, static |
 | Vertical / landscape / square exports | IMPLEMENTED | 1080x1920, 1920x1080 and 1080x1080 |
 | Draft / standard / high encoding | IMPLEMENTED | Configurable FFmpeg preset and CRF |

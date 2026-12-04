@@ -91,6 +91,12 @@ function renderStoryboard(){
  const data=activeProject.data;
  const heading=document.createElement('h3');heading.textContent='مخطط المشاهد: '+activeProject.title;host.appendChild(heading);
  const exportLink=document.createElement('a');exportLink.href='/api/projects/'+activeProject.id+'/export';exportLink.textContent='تصدير المشروع مع الصور المستخدمة (ZIP)';exportLink.className='links';host.appendChild(exportLink);
+ const exportGrid=document.createElement('div');exportGrid.className='grid';
+ const projectProfile=document.createElement('select');projectProfile.id='project-profile';[['vertical','عمودي 9:16'],['landscape','أفقي 16:9'],['square','مربع 1:1']].forEach(([value,label])=>{const option=document.createElement('option');option.value=value;option.textContent=label;projectProfile.appendChild(option)});projectProfile.value=data.profile||'vertical';
+ const projectQuality=document.createElement('select');projectQuality.id='project-quality';[['draft','مسودة سريعة'],['standard','قياسية'],['high','عالية']].forEach(([value,label])=>{const option=document.createElement('option');option.value=value;option.textContent=label;projectQuality.appendChild(option)});projectQuality.value=data.quality||'standard';
+ const profileLabel=document.createElement('label');profileLabel.textContent='صيغة التصدير للمشروع';
+ const qualityLabel=document.createElement('label');qualityLabel.textContent='جودة التصدير للمشروع';
+ const profileBox=document.createElement('div');profileBox.append(profileLabel,projectProfile);const qualityBox=document.createElement('div');qualityBox.append(qualityLabel,projectQuality);exportGrid.append(profileBox,qualityBox);host.appendChild(exportGrid);
  const scriptLabel=document.createElement('label');scriptLabel.textContent='محرر السيناريو الكامل';
  const scriptEditor=document.createElement('textarea');scriptEditor.value=data.script||data.scenes.map(scene=>scene.narration).join('\n\n');
  const saveScript=document.createElement('button');saveScript.textContent='حفظ السيناريو';
@@ -121,7 +127,7 @@ function renderStoryboard(){
  renderUpdated.onclick=async()=>{
   renderUpdated.disabled=true;
   try{
-   data.script=scriptEditor.value;data.research_notes=researchEditor.value;
+   data.script=scriptEditor.value;data.research_notes=researchEditor.value;data.profile=projectProfile.value;data.quality=projectQuality.value;
    data.references=referencesEditor.value.split('\\n').map(value=>value.trim()).filter(Boolean).slice(0,30);
    host.querySelectorAll('[data-scene-index]').forEach(card=>{
     const index=Number(card.dataset.sceneIndex);if(!Number.isInteger(index)||!data.scenes[index])return;

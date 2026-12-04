@@ -192,7 +192,9 @@ def _render_unlocked(project,outdir):
     profile = project.get("profile", "vertical")
     if profile not in profiles:
         raise ValueError("صيغة الفيديو غير مدعومة")
-    W, H = profiles[profile]
+    target_size = profiles[profile]
+    # Generate in a stable portrait coordinate space, then fit to target.
+    W, H = 1080, 1920
     if not shutil.which("ffmpeg"):
         raise RuntimeError("FFmpeg غير مثبت")
 
@@ -206,6 +208,15 @@ def _render_unlocked(project,outdir):
         clip=os.path.join(outdir,f"clip_{i}.mp4")
 
         create_scene(scene,image,i)
+        if target_size != (W, H):
+            source = Image.open(image).convert("RGB")
+            tw, th = target_size
+            background = source.resize((tw, th), Image.Resampling.LANCZOS).filter(ImageFilter.GaussianBlur(32))
+            foreground = source.copy()
+            foreground.thumbnail((tw, th), Image.Resampling.LANCZOS)
+            background.paste(foreground, ((tw-foreground.width)//2, (th-foreground.height)//2))
+            background.save(image, quality=94)
+        W, H = target_size
 
         vf=(
             f"zoompan=z='min(zoom+0.0008,1.12)'"

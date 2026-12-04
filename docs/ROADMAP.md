@@ -17,7 +17,7 @@
 - [x] Arabic font discovery, shaping and text wrapping.
 - [x] Per-scene zoom, pan-left, pan-right and static camera movement.
 - [x] Per-scene cut/crossfade transitions rendered by FFmpeg xfade.
-- [x] Independent animated title/lower-third overlay with slide-up/fade/static modes, real FFmpeg render and ffprobe test.
+- [x] Independent animated title/lower-third overlay with slide-up/fade/static modes, real FFmpeg render and ffprobe test.\n- [x] Safe per-scene SVG vector overlays with primitive shapes, input validation, preview and actual MP4 frame verification.
 - [x] Vertical, landscape and square MP4 profiles with quality presets.
 - [x] Real MP4 verification for draft, standard and high encoding presets.
 - [x] Editable SRT and burned-in Arabic subtitle layer with position controls.
@@ -35,7 +35,7 @@
 - [ ] Download retention policies, preview/resource management and broader storage cleanup beyond generated intermediates.
 - [x] Hard cancellation during an active FFmpeg encode; subprocess termination test passed.
 - [x] Bounded local rotating logs and non-destructive temporary output cleanup with automated preservation tests.
-- [ ] Complete end-to-end process restart test.
+- [x] Complete end-to-end process restart test using independent Python processes; project and uploaded media survive, active job becomes an explicit recovery error.
 - [ ] Android/Termux device performance validation.
 - [ ] Authentication if exposing beyond localhost.
 

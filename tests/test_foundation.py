@@ -70,6 +70,11 @@ class QualityTests(unittest.TestCase):
         project["scenes"][1]["transition"]="crossfade"
         project["scenes"][1]["transition_duration"]=9
         self.assertFalse(validate_project(project)["ok"])
+
+    def test_invalid_title_animation_is_rejected(self):
+        project=make_project("حركة العنوان",15)
+        project["scenes"][0]["title_animation"]="spin-randomly"
+        self.assertFalse(validate_project(project)["ok"])
     def test_script_has_distinct_story_arc_and_style(self):
         documentary=make_project("موضوع عربي",30,"documentary")
         educational=make_project("موضوع عربي",30,"education")
@@ -129,6 +134,21 @@ class RenderIntegrationTests(unittest.TestCase):
             self.assertTrue(report["ok"],report)
             self.assertEqual((report["video"]["width"],report["video"]["height"]),(1080,1920))
             self.assertFalse(report["has_audio"])
+    def test_animated_lower_third_renders_real_mp4(self):
+        from engine.renderer import render
+        with tempfile.TemporaryDirectory() as d:
+            project=make_project("عنوان متحرك",15)
+            project["scenes"]=project["scenes"][:1]
+            project["scenes"][0]["duration"]=2
+            project["scenes"][0]["title_animation"]="slide_up"
+            project["scenes"][0]["lower_third"]="معلومة افتتاحية"
+            project["quality"]="draft"
+            path=render(project,d)
+            report=probe_media(path)
+            self.assertTrue(report["ok"],report)
+            self.assertEqual(report["video"]["codec_name"],"h264")
+            self.assertGreater(report["duration"],1.8)
+
     def test_crossfade_transition_renders_real_overlapped_mp4(self):
         from engine.renderer import render
         with tempfile.TemporaryDirectory() as d:

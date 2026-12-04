@@ -55,6 +55,8 @@ def validate_project(project):
         if total>1800: errors.append("مدة المشروع تتجاوز 30 دقيقة")
     profile=project.get("profile","vertical") if isinstance(project,dict) else "vertical"
     if profile not in PROFILES: errors.append("نسبة أبعاد غير مدعومة")
+    quality=project.get("quality","standard") if isinstance(project,dict) else "standard"
+    if quality not in {"draft","standard","high"}: errors.append("مستوى جودة غير مدعوم")
     if isinstance(project,dict):
         references=project.get("references",[])
         if not isinstance(references,list) or len(references)>30 or any(not isinstance(item,str) or len(item)>500 for item in references):

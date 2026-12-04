@@ -89,6 +89,15 @@ function renderStoryboard(){
   Object.entries(fields).forEach(([key,label])=>{const l=document.createElement('label');l.textContent=label;const input=document.createElement('textarea');input.value=scene[key]||'';input.dataset.field=key;card.append(l,input)});
   const l=document.createElement('label');l.textContent='المدة بالثواني';const duration=document.createElement('input');duration.type='number';duration.min='1';duration.max='600';duration.value=scene.duration;duration.dataset.field='duration';card.append(l,duration);
   const cameraLabel=document.createElement('label');cameraLabel.textContent='حركة الكاميرا';const camera=document.createElement('select');camera.dataset.field='camera_movement';[['slow_zoom','تقريب بطيء'],['pan_left','تحريك لليسار'],['pan_right','تحريك لليمين'],['static','ثابت']].forEach(([value,label])=>{const option=document.createElement('option');option.value=value;option.textContent=label;camera.appendChild(option)});camera.value=scene.camera_movement||'slow_zoom';card.append(cameraLabel,camera);
+  const transitionLabel=document.createElement('label');transitionLabel.textContent='الانتقال إلى هذا المشهد';
+  const transition=document.createElement('select');transition.dataset.field='transition';
+  [['cut','قطع مباشر'],['crossfade','تلاشي متداخل']].forEach(([value,label])=>{const option=document.createElement('option');option.value=value;option.textContent=label;transition.appendChild(option)});
+  transition.value=scene.transition||'cut';
+  const transitionDurationLabel=document.createElement('label');transitionDurationLabel.textContent='مدة التداخل بالثواني';
+  const transitionDuration=document.createElement('input');transitionDuration.type='number';transitionDuration.min='0.1';transitionDuration.max='1.5';transitionDuration.step='0.1';transitionDuration.value=scene.transition_duration??0.6;transitionDuration.dataset.field='transition_duration';
+  const transitionDurationWrap=document.createElement('div');transitionDurationWrap.append(transitionDurationLabel,transitionDuration);
+  const syncTransition=()=>{transitionDurationWrap.hidden=transition.value!=='crossfade'};
+  transition.onchange=syncTransition;syncTransition();card.append(transitionLabel,transition,transitionDurationWrap);
   const mediaLabel=document.createElement('label');mediaLabel.textContent='خلفية من مكتبة الصور والفيديو';
   const mediaSelect=document.createElement('select');mediaSelect.dataset.field='media_filename';
   const noMedia=document.createElement('option');noMedia.value='';noMedia.textContent='استخدم الخلفية الأصلية';mediaSelect.appendChild(noMedia);mediaSelect.value=scene.media_filename||'';
@@ -115,7 +124,7 @@ function renderStoryboard(){
  });
  const add=document.createElement('button');add.textContent='إضافة مشهد';add.onclick=addScene;host.appendChild(add);
 }
-async function saveScene(index,card){try{const scene={...activeProject.data.scenes[index]};card.querySelectorAll('[data-field]').forEach(el=>scene[el.dataset.field]=['duration','media_timestamp'].includes(el.dataset.field)?Number(el.value):el.value);await api('/api/projects/'+activeProject.id+'/scenes/'+index,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(scene)});await openProject(activeProject.id);notice.textContent='تم حفظ المشهد.'}catch(e){alert(e.message)}}
+async function saveScene(index,card){try{const scene={...activeProject.data.scenes[index]};card.querySelectorAll('[data-field]').forEach(el=>scene[el.dataset.field]=['duration','media_timestamp','transition_duration'].includes(el.dataset.field)?Number(el.value):el.value);await api('/api/projects/'+activeProject.id+'/scenes/'+index,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(scene)});await openProject(activeProject.id);notice.textContent='تم حفظ المشهد.'}catch(e){alert(e.message)}}
 async function moveScene(index,delta){try{const order=activeProject.data.scenes.map((_,i)=>i);[order[index],order[index+delta]]=[order[index+delta],order[index]];await api('/api/projects/'+activeProject.id+'/scenes/reorder',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({order})});await openProject(activeProject.id)}catch(e){alert(e.message)}}
 async function sceneAction(index,action){try{const method=action==='delete'?'DELETE':'POST';if(action==='delete'&&!confirm('حذف هذا المشهد؟'))return;await api('/api/projects/'+activeProject.id+'/scenes/'+index+(action==='duplicate'?'/duplicate':''),{method});await openProject(activeProject.id)}catch(e){alert(e.message)}}
 async function addScene(){try{await api('/api/projects/'+activeProject.id+'/scenes',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({duration:4,narration:'اكتب التعليق الصوتي',visual:'اكتب وصف المشهد',caption:'عنوان المشهد',style:activeProject.data.style||'documentary'})});await openProject(activeProject.id)}catch(e){alert(e.message)}}

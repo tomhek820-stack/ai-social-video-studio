@@ -363,15 +363,25 @@ def _render_unlocked(project,outdir,progress_callback=None,cancel_event=None):
             x_expr="iw/2-(iw/zoom/2)"
         overlay_path=os.path.join(outdir,f"title_{i}.png")
         W,H=target_size
-        create_title_overlay(scene).save(overlay_path)
         animation=scene.get("title_animation","fade")
+        title_layer=create_title_overlay(scene)
+        if animation=="pop_in":
+            bounds=title_layer.getbbox()
+            if bounds: title_layer=title_layer.crop(bounds)
+        title_layer.save(overlay_path)
+        title_x="0"
+        title_filter="format=rgba"
         if animation=="slide_up":
             title_y="if(lt(t\\,0.45),H*(1-t/0.45),0)"
-            title_fade=",fade=t=in:st=0:d=0.35:alpha=1"
+            title_filter="format=rgba,fade=t=in:st=0:d=0.35:alpha=1"
         elif animation=="fade":
-            title_y="0"; title_fade=",fade=t=in:st=0:d=0.35:alpha=1"
+            title_y="0"; title_filter="format=rgba,fade=t=in:st=0:d=0.35:alpha=1"
+        elif animation=="pop_in":
+            title_x="(main_w-overlay_w)/2"
+            title_y="main_h-520+(275-overlay_h)/2"
+            title_filter="scale=w='trunc(iw*(0.72+0.28*min(t/0.4\\,1))/2)*2':h='trunc(ih*(0.72+0.28*min(t/0.4\\,1))/2)*2':eval=frame,format=rgba"
         else:
-            title_y="0"; title_fade=""
+            title_y="0"
         fade_filters=[]
         if i==0: fade_filters.append("fade=t=in:st=0:d=0.5")
         if i==len(project["scenes"])-1: fade_filters.append(f"fade=t=out:st={max(0,duration-0.5)}:d=0.5")
@@ -386,16 +396,16 @@ def _render_unlocked(project,outdir,progress_callback=None,cancel_event=None):
                 f"[0:v]{base_filter}[base];"
                 "[1:v]scale=w='trunc(iw*(1+0.012*t)/2)*2':h='trunc(ih*(1+0.012*t)/2)*2':eval=frame,format=rgba[vector];"
                 "[base][vector]overlay=x='(main_w-overlay_w)/2+10*t':y='(main_h-overlay_h)/2-5*t':shortest=1[composed];"
-                f"[2:v]format=rgba{title_fade}[title];"
-                f"[composed][title]overlay=x=0:y='{title_y}':shortest=1"
+                f"[2:v]{title_filter}[title];"
+                f"[composed][title]overlay=x='{title_x}':y='{title_y}':shortest=1"
                 + (","+",".join(fade_filters) if fade_filters else "")
                 + ",format=yuv420p[vout]"
             )
         else:
             filter_graph=(
                 f"[0:v]{base_filter}[base];"
-                f"[1:v]format=rgba{title_fade}[title];"
-                f"[base][title]overlay=x=0:y='{title_y}':shortest=1"
+                f"[1:v]{title_filter}[title];"
+                f"[base][title]overlay=x='{title_x}':y='{title_y}':shortest=1"
                 + (","+",".join(fade_filters) if fade_filters else "")
                 + ",format=yuv420p[vout]"
             )

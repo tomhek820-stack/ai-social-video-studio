@@ -347,7 +347,8 @@ def _cleanup_render_temporaries():
             temporary=(name=="list.txt" or
                 (name.startswith("scene_") and name.endswith(".jpg") and name[6:-4].isdigit()) or
                 (name.startswith("title_") and name.endswith(".png") and name[6:-4].isdigit()) or
-                (name.startswith("clip_") and name.endswith(".mp4") and name[5:-4].isdigit()))
+                (name.startswith("clip_") and name.endswith(".mp4") and name[5:-4].isdigit()) or
+                (name.startswith("vector_") and name.endswith(".png") and name[7:-4].isdigit()))
             path=os.path.join(folder,name)
             if not temporary or os.path.islink(path) or not os.path.isfile(path): continue
             try:

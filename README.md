@@ -42,6 +42,9 @@ python scripts/render_video.py --topic "موضوع الفيديو" --duration 20
 ```
 Or open GitHub Actions → Render Studio Video, enter the topic and export settings, then download the verified artifact package.
 
+## Documentation
+See docs/USER_GUIDE.md, docs/API.md, docs/CONFIGURATION.md and docs/TROUBLESHOOTING.md for usage, endpoints and local setup.
+
 ## Tests
 ```bash
 python -m compileall -q engine app scripts tests

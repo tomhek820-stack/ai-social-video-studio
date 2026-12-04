@@ -31,7 +31,7 @@ The Flask app binds to 127.0.0.1 by default.
 | GET | /media/{filename} | Preview an uploaded media asset |
 | GET | /download/{job_id}/{filename} | Download whitelisted completed-job artifacts |
 
-For scene media, set scene.media_filename to a validated uploaded image or video. For video files, scene.media_timestamp is the frame position in seconds (default 0). Extraction requires local FFmpeg/ffprobe and a timestamp within the source duration.
+For scene media, set scene.media_filename to a validated uploaded image or video. A scene may also include svg_overlay containing the supported safe SVG primitive subset; invalid or active SVG content is rejected by project quality validation. For video files, scene.media_timestamp is the frame position in seconds (default 0). Extraction requires local FFmpeg/ffprobe and a timestamp within the source duration.
 
 Project endpoints use JSON except ZIP import/export. Media/audio endpoints use multipart/form-data. ZIP import rejects traversal paths, duplicate entries, symlinks and oversized archives. Download filenames are restricted to final.mp4, subtitles.srt, script.json and quality.json.
 

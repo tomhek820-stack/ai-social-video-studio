@@ -1,11 +1,11 @@
 # Changelog
 
-## 2026-12-05 — Animated title and lower-third compositor (CI pending)
+## 2026-12-05 — Animated title and lower-third compositor (31-test CI passed)
 - Added a separate transparent Pillow title/lower-third layer so the title can animate independently from camera movement.
 - Added per-scene slide-up, fade and static title animation modes.
 - Added editable lower-third kicker text and opening-scene title defaults.
 - Integrated title overlays into still previews and actual FFmpeg scene encoding.
-- Added a real-MP4 integration test and editor wiring assertions.
+- Added a real-MP4 integration test and editor wiring assertions; CI run 47437059278 passed 31 tests in 17.515 seconds.
 - No external APIs or API keys.
 
 ## 2026-12-05 — Video backgrounds, crossfades and timeline controls

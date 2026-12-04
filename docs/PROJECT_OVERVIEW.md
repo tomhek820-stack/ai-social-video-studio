@@ -4,23 +4,27 @@
 A local-first, Arabic RTL social-video production studio designed for mobile browsers and Android/Termux.
 
 ## Implemented workflow
-Topic and user content brief → research notes and source references → deterministic Arabic script → editable storyboard → user media library → Pillow scene artwork → FFmpeg render → SRT subtitles → optional narration/music mix → ffprobe quality report → export package.
+Topic and user content brief → research notes and source references → deterministic Arabic script → editable storyboard → image/video media selection → local video-frame extraction → independent animated title/lower-third layer → cut/crossfade transitions and camera motion → Arabic burned subtitles/SRT → FFmpeg MP4 render → optional narration/music mix → ffprobe quality report → persistent job/download history and export.
 
 ## Technology
 Python, Flask, SQLite, Pillow, arabic-reshaper, python-bidi, FFmpeg and ffprobe. No external AI APIs or API keys are used.
 
 ## Implemented capabilities
-- Persistent projects and render jobs.
+- Persistent projects and render jobs with restart recovery.
 - Arabic content templates for documentary, storytelling, education, advertising, news, facts and motivation.
 - User-supplied content brief, research notes and source references; factual scripts warn when references are absent.
-- Script editing and storyboard scene add/edit/reorder/duplicate/delete.
-- Image/video/audio uploads with signature and content verification, attribution metadata, preview and replacement; uploaded images can be assigned to individual scenes.
-- Original programmatic illustrations with per-scene zoom/pan/static camera movement.
-- 9:16, 16:9 and 1:1 MP4 exports with quality profiles.
-- Scene-timed SRT subtitles and Arabic typography shaping.
-- Optional user narration and background music with trim, sync, fades, ducking and normalization.
-- Persistent progress, cooperative scene-boundary cancellation, retry and output QA.
-- Standalone CLI and manual GitHub Actions artifact workflow.
+- Script editing, storyboard scene CRUD, reorder and duration-weighted timeline.
+- Drag/drop and keyboard timeline reorder controls connected to the persistent reorder API.
+- Image/video/audio uploads with signature and content verification, attribution, preview and replacement.
+- Uploaded image backgrounds and timestamp-based video-frame backgrounds.
+- Portable project ZIP export/import with referenced image and video assets.
+- Original Pillow illustrations, separate animated titles/lower thirds, camera zoom/pan and FFmpeg crossfades.
+- 9:16, 16:9 and 1:1 MP4 exports with draft/standard/high quality profiles.
+- Scene-timed SRT and Arabic connected-glyph subtitles burned into rendered scenes.
+- Optional user narration/music with trim, sync, fades, ducking, normalization and AAC verification.
+- Persistent progress, active FFmpeg process cancellation, retry and output QA.
+- Persistent production history/download center, local rotating diagnostics and safe temporary-render cleanup.
+- Standalone CLI, manual GitHub Actions artifact workflow and Termux health/start/test scripts.
 
-## Limitations
-Text generation is deterministic and template-based, not LLM inference. Visuals are illustrations, not photorealistic footage. Arabic TTS synthesis is not bundled. SRT is downloadable but not yet burned into the video. A visual timeline, advanced motion graphics, public authentication and Android device-level visual QA remain incomplete.
+## Honest limitations
+Text generation is deterministic and template-based, not LLM inference. Visuals are original programmatic illustrations and user-provided media, not photorealistic AI footage. Arabic TTS synthesis is not bundled. Human Arabic subtitle visual QA and Android device-level performance verification remain pending. Parallax and advanced kinetic typography are not implemented. Public authentication/deployment is not implemented; the server binds to localhost.

@@ -28,7 +28,7 @@
 - [ ] Dedicated first-run onboarding and global preferences sync across devices (current settings remain browser-local).\n- [ ] Include all unrelated media-library assets in portable project export.
 - [ ] Download history, preview/resource management and safe storage cleanup.
 - [ ] Hard cancellation during an active FFmpeg encode.
-- [ ] Verify rotating log and safe cleanup tests in CI; complete end-to-end process restart test.
+- [x] Bounded local rotating logs and non-destructive temporary output cleanup with automated preservation tests.\n- [ ] Complete end-to-end process restart test.
 - [ ] Android/Termux device performance validation.
 - [ ] Authentication if exposing beyond localhost.
 

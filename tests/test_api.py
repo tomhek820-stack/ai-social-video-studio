@@ -84,7 +84,9 @@ class ApiTests(unittest.TestCase):
                     self.assertNotEqual(rerender_id,job_id)
             finally:
                 if job_id: server.CANCEL_EVENTS.pop(job_id,None)
-                if rerender_id: server.CANCEL_EVENTS.pop(rerender_id,None)
+                if rerender_id:
+                    server.store.update_job(rerender_id,status="cancelled",message="test cleanup")
+                    server.CANCEL_EVENTS.pop(rerender_id,None)
                 server.OUT=old_out
 
     def test_project_create_edit_duplicate_delete_and_storyboard(self):

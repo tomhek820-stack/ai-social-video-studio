@@ -74,3 +74,8 @@ At the end of every task provide:
 - Known limitations.
 - Next recommended task.
 - Documentation updated.
+
+## Additional completion requirements
+
+Read CODEX_FINAL_REQUIREMENTS.md before major development tasks.
+The project is not complete until its product completion gates have been audited.

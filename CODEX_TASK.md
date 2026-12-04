@@ -261,3 +261,11 @@ Report:
 Do not mark unfinished work complete.
 
 Start now.
+
+## Mandatory final requirements
+
+Before considering the project complete, also read and implement:
+CODEX_FINAL_REQUIREMENTS.md
+
+This file extends the master development specification.
+All its completion gates and testing requirements are mandatory.

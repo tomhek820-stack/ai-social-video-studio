@@ -23,7 +23,7 @@ Statuses are evidence-based. IMPLEMENTED means code exists; TESTED requires a pa
 | SRT and burned-in subtitles | IMPLEMENTED | Editable Arabic text, shaping, background panel and positions; human visual review pending |
 | Local TTS discovery | PARTIAL | Detects local binaries/voices; no bundled synthesis |
 | Manual narration/music production | TESTED | Sync, trim, volume, fades, ducking, normalization and AAC verification |
-| Persistent jobs / progress / cancellation / retry | TESTED | SQLite and cooperative scene-boundary cancellation |
+| Persistent jobs / progress / cancellation / retry | TESTED | SQLite history, progress, retry and active FFmpeg process termination; CI pending for new cancellation test |
 | Standalone render CLI and Actions artifact | TESTED | MP4/script/SRT/quality package |
 | System health / Termux scripts | TESTED | Offline module/binary/disk/RAM checks |
 | Main navigation and local export preferences | TESTED | Responsive Arabic section navigation and browser-local profile/quality preferences; CI run 47437499344 |\n| Public hosting / authentication | BLOCKED | Localhost-only single-user app |

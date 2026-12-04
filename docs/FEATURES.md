@@ -16,7 +16,7 @@ Statuses are evidence-based. IMPLEMENTED means code exists; TESTED requires a pa
 | Portable project ZIP export/import | TESTED | Project and referenced image/video roundtrip |
 | Original graphic scenes and camera movement | TESTED | Pillow illustrations; zoom, pan-left, pan-right and static |
 | Scene-to-scene crossfade | TESTED | FFmpeg xfade render and output-duration assertion; CI run 47436591946 |
-| Animated titles and lower thirds | IN_PROGRESS | Separate transparent title layer, slide-up/fade/static modes and editable lower-third text implemented; new real MP4 CI test pending |
+| Animated titles and lower thirds | TESTED | Separate transparent title layer, slide-up/fade/static modes and editable lower-third text; real MP4 test in 31-test CI run 47437059278 |
 | Vertical / landscape / square MP4 | TESTED | 1080x1920, 1920x1080 and 1080x1080 |
 | Draft / standard / high encoding | IMPLEMENTED | Configurable FFmpeg preset and CRF; full profile matrix pending |
 | MP4 quality assurance | TESTED | ffprobe stream, dimensions, codec and duration |

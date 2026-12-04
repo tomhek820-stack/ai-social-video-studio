@@ -26,6 +26,8 @@ class ApiTests(unittest.TestCase):
         self.assertIn("transition_duration",response.get_data(as_text=True))
         self.assertIn("title_animation",response.get_data(as_text=True))
         self.assertIn("lower_third",response.get_data(as_text=True))
+        self.assertIn('id="job-history"',response.get_data(as_text=True))
+        self.assertIn("refreshJobs",response.get_data(as_text=True))
 
     def test_system_health_reports_local_dependencies_and_resources(self):
         response=self.client.get("/api/system/health")

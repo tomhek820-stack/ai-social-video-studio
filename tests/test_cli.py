@@ -8,6 +8,14 @@ import unittest
 from engine.quality import probe_media
 
 class RenderCliTests(unittest.TestCase):
+    def test_offline_system_check_script(self):
+        script=os.path.join(os.path.dirname(os.path.dirname(__file__)),"scripts","check_system.py")
+        result=subprocess.run([sys.executable,script],capture_output=True,text=True,timeout=30)
+        self.assertEqual(result.returncode,0,result.stdout+result.stderr)
+        report=json.loads(result.stdout)
+        self.assertTrue(report["modules"]["flask"])
+        self.assertTrue(report["binaries"]["ffprobe"])
+
     def test_cli_creates_complete_verified_render_package(self):
         with tempfile.TemporaryDirectory() as output:
             script=os.path.join(os.path.dirname(os.path.dirname(__file__)),"scripts","render_video.py")

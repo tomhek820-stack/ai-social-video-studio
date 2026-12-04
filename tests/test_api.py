@@ -154,14 +154,14 @@ class ApiTests(unittest.TestCase):
                 folder=os.path.join(output_dir,job_id);os.makedirs(folder)
                 server.store.create_job(job_id,project_id=project_id,output_dir=folder)
                 server.store.update_job(job_id,status="done",progress=100)
-                for name in ("scene_0.jpg","title_0.png","clip_0.mp4","list.txt","final.mp4","script.json","quality.json"):
+                for name in ("scene_0.jpg","title_0.png","clip_0.mp4","vector_0.png","list.txt","final.mp4","script.json","quality.json"):
                     with open(os.path.join(folder,name),"wb") as stream:stream.write(b"temporary-or-final")
                 response=self.client.post("/api/storage/cleanup")
                 self.assertEqual(response.status_code,200,response.get_json())
-                self.assertEqual(response.get_json()["removed_files"],4)
+                self.assertEqual(response.get_json()["removed_files"],5)
                 for name in ("final.mp4","script.json","quality.json"):
                     self.assertTrue(os.path.isfile(os.path.join(folder,name)))
-                for name in ("scene_0.jpg","title_0.png","clip_0.mp4","list.txt"):
+                for name in ("scene_0.jpg","title_0.png","clip_0.mp4","vector_0.png","list.txt"):
                     self.assertFalse(os.path.exists(os.path.join(folder,name)))
             finally:
                 server.OUT=old_out

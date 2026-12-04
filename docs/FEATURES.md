@@ -11,13 +11,13 @@ Statuses are evidence-based: IMPLEMENTED means code exists; TESTED requires a pa
 | Project persistence / CRUD / duplication | IMPLEMENTED | SQLite store and API |
 | Script editor and storyboard | IMPLEMENTED | Script panel, scene add/edit/reorder/duplicate/delete |
 | Scene timeline and preview | IMPLEMENTED | Duration-weighted scene bar and real Pillow-generated JPEG preview |
-| Media library and scene backgrounds | IMPLEMENTED | Verified upload, preview, attribution, replacement and uploaded image assignment per scene |
+| Media library and image scene backgrounds | IMPLEMENTED | Verified upload, preview, attribution, replacement and image-to-scene assignment |
+| Portable project ZIP export/import | IMPLEMENTED | Includes project data and referenced image backgrounds; unrelated library assets excluded |
 | Original graphic scenes and camera motion | IMPLEMENTED | Pillow illustrations; zoom, pan-left, pan-right, static |
 | Vertical / landscape / square exports | IMPLEMENTED | 1080x1920, 1920x1080 and 1080x1080 |
 | Draft / standard / high encoding | IMPLEMENTED | Configurable FFmpeg preset and CRF |
 | MP4 quality assurance | IMPLEMENTED | ffprobe stream, dimensions, codec and duration |
 | SRT and burned-in subtitles | IMPLEMENTED | Editable scene text, Arabic shaping, background panel and upper/middle/lower positions; human visual review pending |
-| Arabic shaping and font fallback | IMPLEMENTED | arabic-reshaper, python-bidi; device visual review pending |
 | Local TTS discovery | PARTIAL | Detects binaries and Arabic voices; no bundled synthesis |
 | Manual narration/music production | IMPLEMENTED | Sync, trim, volume, fades, ducking, normalization and AAC verification |
 | Persistent jobs / progress / cancellation / retry | IMPLEMENTED | SQLite and cooperative scene-boundary cancellation |

@@ -13,7 +13,7 @@ Arabic-first, mobile-oriented, local video production studio for Android/Termux 
 - Animated independent title/lower-third layers (slide-up, fade and static), camera movement, cut/crossfade transitions and safe per-scene SVG vector overlays.
 - Arabic SRT and burned-in subtitle panels with connected glyph shaping and configurable placement.
 - User media upload, validation, preview, license/source metadata and replacement.
-- FFmpeg H.264 MP4 export in vertical 9:16, landscape 16:9 and square 1:1 with draft/standard/high profiles.
+- FFmpeg H.264 MP4 export in vertical 9:16, landscape 16:9 and square 1:1 with draft/standard/high profiles, including a two-layer SVG parallax motion mode.
 - Local audio production: narration/music upload, sync, trim, volume, fades, ducking, normalization and AAC verification.
 - ffprobe quality reports, persistent progress, active FFmpeg cancellation, retry and restart recovery.
 - Bounded local rotating diagnostic logs and safe cleanup of temporary render intermediates.

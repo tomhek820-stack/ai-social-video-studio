@@ -11,6 +11,7 @@ from engine.renderer import render, render_scene_preview
 from engine.store import Store
 from engine.quality import validate_project, probe_media
 from engine.audio import discover_audio, mix_audio
+from engine.logging_setup import configure_logging
 
 app=Flask(__name__)
 ROOT=os.path.dirname(os.path.dirname(__file__))
@@ -19,6 +20,7 @@ UPLOADS=os.path.join(ROOT,"uploads")
 os.makedirs(OUT,exist_ok=True); os.makedirs(UPLOADS,exist_ok=True)
 app.config["MAX_CONTENT_LENGTH"]=250*1024*1024
 store=Store()
+logger=configure_logging(ROOT)
 store.recover_interrupted_jobs()
 LOCK=threading.RLock()
 CANCEL_EVENTS={}
@@ -238,6 +240,7 @@ def _run_job(job_id,project,cancel_event=None):
         if cancel_event is not None and cancel_event.is_set():
             store.update_job(job_id,status="cancelled",message="تم إلغاء المهمة",error=None)
         else:
+            logger.exception("render job failed job_id=%s",job_id)
             store.update_job(job_id,status="error",message="فشل إنشاء الفيديو",error=str(exc))
     finally:
         CANCEL_EVENTS.pop(job_id,None)
@@ -597,6 +600,7 @@ def mix_job_audio(job_id):
         store.update_job(job_id,message="تم تركيب التعليق الصوتي والتحقق من مسار AAC")
         return jsonify(ok=True,has_audio=True,duration=report["duration"])
     except Exception as exc:
+        logger.exception("audio mix failed job_id=%s",job_id)
         return _json_error("فشل تركيب الصوت: "+str(exc),400)
     finally:
         for path in saved+[mixed]:
@@ -679,6 +683,7 @@ def upload_media():
     try:
         _verify_media_file(path,ext)
     except Exception:
+        logger.exception("media upload validation failed extension=%s",ext)
         if os.path.exists(path): os.remove(path)
         return _json_error("تعذر التحقق من سلامة ملف الوسائط")
     meta={"filename":saved,"original_name":filename,"license":str(request.form.get("license","غير محدد"))[:300],"mime":mimetypes.guess_type(filename)[0] or "application/octet-stream","size":os.path.getsize(path)}

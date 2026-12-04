@@ -5,7 +5,7 @@ The Flask app binds to 127.0.0.1 by default.
 | Method | Route | Purpose |
 |---|---|---|
 | GET | /health | Readiness status |
-| GET | /api/system/health | Local tools, database, storage and RAM |
+| GET | /api/system/health | Local tools, database, storage and RAM |\n| POST | /api/storage/cleanup | Remove only generated intermediate scene/title/clip/list files from finished jobs; preserve final deliverables and uploads |
 | GET | /api/projects | List saved projects |
 | POST | /api/projects | Create project and start render |
 | GET/PUT/DELETE | /api/projects/{id} | Read, update or delete project |

@@ -63,11 +63,11 @@ def make_project(topic,duration=60,style="documentary"):
     title=re.sub(r"\s+"," ",topic).strip()[:100]
     copy=STYLE_COPY[style]
     hook=copy["opening"].format(topic=title)
-    count=max(3,min(10,round(duration/8)))
+    count=max(5,min(10,round(duration/8)))
     base,extra=divmod(duration,count)
     scenes=[]
     for i in range(count):
-        role=ROLES[min(i*len(ROLES)//count,len(ROLES)-1)]
+        role=ROLES[round(i*(len(ROLES)-1)/(count-1))]
         narration=copy[role].format(topic=title)
         caption=(title if i==0 else {
             "context":"السياق","detail":"تفاصيل مهمة","insight":"الفكرة الأساسية","ending":"الخلاصة"

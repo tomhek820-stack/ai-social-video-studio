@@ -8,7 +8,7 @@ Statuses are evidence-based. IMPLEMENTED means code exists; TESTED requires a pa
 | Content brief, research notes and source references | IMPLEMENTED | User-supplied editable material |
 | Deterministic Arabic content generation | TESTED | Style templates, scripts, scene roles and social metadata; not LLM inference |
 | Factual content quality warning | TESTED | News/facts without references receive warnings |
-| Project persistence / CRUD / duplication | TESTED | SQLite and API tests |\n| Production history and download center | TESTED | Persistent job list, verified downloads and audio mixer re-openable after page reload; audio panel CI pending |
+| Project persistence / CRUD / duplication | TESTED | SQLite and API tests |\n| Production history and download center | IN_PROGRESS | Persistent job list, verified downloads, active-job resume/cancel and audio mixer re-openable after page reload; latest CI pending |
 | Script editor and storyboard | TESTED | Script editing, scene add/edit/reorder/duplicate/delete and save-then-rerender endpoint; actual MP4 rerender integration in CI run 47439499715 |
 | Scene timeline, drag/drop and preview | IMPLEMENTED | Duration-weighted timeline, drag/drop and keyboard reordering wired to reorder API; browser interaction QA pending |
 | Media library and image scene backgrounds | TESTED | Upload, preview, attribution, replacement and image assignment |

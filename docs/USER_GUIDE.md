@@ -9,10 +9,10 @@ Enter a topic, intended message/audience, verified research notes and references
 For news and facts projects, attach sources. The quality report warns when factual content has no references.
 
 ## 3. Edit the script and storyboard
-Open the saved project. Edit the full script and save it. The duration-weighted timeline summarizes scene lengths. Each scene supports narration, visual description, caption, subtitle text and placement, camera movement, duration and an optional uploaded image background. Choose an uploaded image from the media library as a background and generate a real scene-art preview before rendering. Video files are not yet assignable as scene backgrounds. Save a scene, move it up/down, duplicate it, delete it or add a new scene. Scene changes persist in SQLite.
+Open the saved project. Edit the full script and save it. The duration-weighted timeline summarizes scene lengths. Each scene supports narration, visual description, caption, subtitle text and placement, camera movement, duration and an optional uploaded image background. Generate a real scene-art preview before rendering. Save a scene, move it up/down, duplicate it, delete it or add a new scene. Scene changes persist in SQLite.
 
 ## 4. Manage media
-Upload images, videos and audio. Files are checked by extension, signature and actual content; maximum request size is 250MB. Add a license/source note. Preview uploaded media and use Replace to atomically replace an asset with a validated file of the same extension.
+Upload images, videos and audio. Files are checked by extension, signature and actual content; maximum request size is 250MB. Add a license/source note. Preview uploaded media and use Replace to atomically replace an asset with a validated file of the same extension. Uploaded images can be selected as scene backgrounds; video backgrounds are not yet supported.
 
 Only upload media you own or have permission to use.
 
@@ -26,8 +26,11 @@ After a render completes, use the audio panel to upload narration and optional m
 
 No TTS voice is bundled. The local capabilities panel reports installed binaries and discovered Arabic voices only.
 
-## 7. Download
+## 7. Export and import projects
+Open a project and select Export project to create a ZIP containing its project data and referenced image backgrounds. Use the Import project form to restore that ZIP on another installation. Only referenced scene images are packaged; unrelated media-library assets are not included.
+
+## 8. Download
 Download the final MP4, SRT, script JSON and quality report from the completed job links.
 
-## 8. Standalone rendering
+## 9. Standalone rendering
 Use scripts/render_video.py or the GitHub Actions workflow named Render Studio Video. The Actions artifact is temporary and is not permanent hosting.

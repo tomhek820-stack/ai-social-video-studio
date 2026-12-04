@@ -111,7 +111,9 @@ def create_project():
     if style not in {"documentary","story","education","advertising","news","facts","motivation"}: return _json_error("نوع المحتوى غير مدعوم")
     profile=data.get("profile","vertical")
     if profile not in {"vertical","landscape","square"}: return _json_error("صيغة الفيديو غير مدعومة")
-    project=make_project(topic,duration,style); project.update({"profile":profile,"quality":data.get("quality","standard")})
+    quality=data.get("quality","standard")
+    if quality not in {"draft","standard","high"}: return _json_error("مستوى الجودة غير مدعوم")
+    project=make_project(topic,duration,style); project.update({"profile":profile,"quality":quality})
     pid=store.save_project(project); jid=store.create_job(project_id=pid,output_dir=os.path.join(OUT,uuid.uuid4().hex))
     # Keep job folder keyed by job ID for safe downloads.
     store.update_job(jid,output_dir=os.path.join(OUT,jid))

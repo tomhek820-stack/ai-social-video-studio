@@ -1,28 +1,18 @@
 # Changelog
 
+## Autonomous foundation implementation
+
+- Added SQLite project and job persistence with restart recovery for interrupted work.
+- Added project CRUD, duplication and editing routes.
+- Replaced in-memory job status with persistent progress, error and status records.
+- Added local project validation and ffprobe output verification.
+- Added media uploads with extension allowlist, secure filenames, upload size limit and attribution metadata.
+- Added local audio engine discovery and an FFmpeg audio mixing helper.
+- Added vertical, landscape and square export profiles and quality presets.
+- Improved FFmpeg error reporting, timeouts and MP4 fast-start metadata.
+- Added automated persistence, validation, subtitle and real MP4 rendering tests.
+- Added GitHub Actions CI for Python compilation and integration tests.
+- Restricted the web server to localhost by default and whitelisted download artifacts.
+
 ## Initial documented baseline
-
-### Existing project
-- Created GitHub repository.
-- Added initial Codex skill.
-- Added Flask web interface.
-- Added template-based scene planning.
-- Added Pillow graphic rendering.
-- Added FFmpeg video assembly.
-- Added SRT subtitle generation.
-- Added basic zoom and fade effects.
-- Added basic GitHub Actions syntax validation.
-
-### Documentation release
-- Added project overview.
-- Added architecture documentation.
-- Added installation instructions.
-- Added video engine documentation.
-- Added zero API policy.
-- Added feature implementation status.
-- Added development roadmap.
-- Added testing strategy.
-- Added contributor guide.
-- Added AGENTS.md.
-- Added CODEX.md.
-- Expanded Codex skill.
+- Arabic RTL Flask interface, Pillow scenes, FFmpeg assembly and SRT generation.

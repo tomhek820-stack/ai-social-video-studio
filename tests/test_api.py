@@ -50,6 +50,19 @@ class ApiTests(unittest.TestCase):
         response=self.client.get("/download/abcdef123456/private.db")
         self.assertEqual(response.status_code,400)
 
+    def test_job_cancel_and_retry_are_persisted(self):
+        with patch("app.server.threading.Thread.start"):
+            created=self.client.post("/api/projects",json={"topic":"اختبار الإلغاء","duration":15}).get_json()
+            job_id=created["job_id"]
+            cancelled=self.client.post("/api/jobs/"+job_id+"/cancel")
+            self.assertEqual(cancelled.status_code,200)
+            self.assertEqual(server.store.get_job(job_id)["status"],"cancelled")
+            retried=self.client.post("/api/jobs/"+job_id+"/retry")
+        self.assertEqual(retried.status_code,202)
+        new_id=retried.get_json()["job_id"]
+        self.assertEqual(server.store.get_job(new_id)["status"],"queued")
+        server.CANCEL_EVENTS.clear()
+
     def test_valid_image_upload_is_verified_and_listed(self):
         with tempfile.TemporaryDirectory() as media_dir:
             old=server.UPLOADS

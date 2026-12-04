@@ -8,11 +8,10 @@
 
 - Repository: tomhek820-stack/ai-social-video-studio
 - Branch: codex/mission-foundation
-- Last verified branch commit: e766d3623b5886c85d8cefea959c71a3826e7d67
-- Latest application-code commit: fae85d805632a6d6bcfa336c7149d09f8b1a5588
-- GitHub Actions run: 47442274451 — SUCCESS
+- Last verified branch commit: 4f61a70a1be71f739f8b0a6b08388a77b29bc119
+- GitHub Actions run: 47443052461 — SUCCESS
 - Python compilation: PASS
-- Automated tests: 41 passed in 31.417 seconds
+- Automated tests: 44 passed in 25.465 seconds
 - Real MP4 output and ffprobe checks: PASS
 - Vertical, landscape and square output: PASS
 - Draft, standard and high quality profiles: PASS
@@ -22,6 +21,8 @@
 - Narration/music mix and AAC verification: PASS
 - Optional local eSpeak NG Arabic WAV synthesis, media-library persistence and direct mixer integration: PASS
 - Configurable per-scene subtitle color, size, panel opacity and outline: PASS
+- Safe SVG primitive overlays in preview and extracted final MP4 frames: PASS
+- Two-process application restart with project/upload preservation and interrupted-job recovery: PASS
 - Active FFmpeg cancellation, rotating logs and safe temporary cleanup: PASS
 - Persistent job history, resumable active jobs, history-based audio mixer and download allowlist: PASS
 
@@ -36,7 +37,7 @@ The complete cycle is supported locally without external AI APIs or API keys. Na
 1. Human visual review of Arabic RTL subtitle readability and safe areas on Android.
 2. Android/Termux memory, rendering performance and process restart testing.
 3. Browser drag/drop timeline and local settings behavior on actual mobile browsers.
-4. Parallax, SVG scene authoring and advanced kinetic typography.
+4. Parallax, advanced kinetic typography and full SVG paths/filters/text/transforms beyond the tested primitive subset.
 5. Human-quality Arabic TTS is not provided; optional eSpeak NG synthesis is available when the local binary and Arabic voice are installed, with manual upload as fallback.
 6. Download retention policies, browser download execution QA and broader storage management beyond safe temporary cleanup.
 7. Public authentication before any non-localhost deployment.

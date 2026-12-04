@@ -13,10 +13,13 @@ python app/server.py
 ```
 Open http://127.0.0.1:8080 in the phone browser. Keep Termux running.
 
-SQLite database is created as studio.sqlite3; generated files are in output/ and uploaded media in uploads/. Back up these directories before moving or reinstalling. The server binds to localhost and is not intended for public exposure.
+The app creates studio.sqlite3, output/ and uploads/. Back up these folders before reinstalling or moving devices. They are excluded from Git.
+
+## Optional Arabic fonts
+Noto Naskh Arabic or Noto Sans Arabic is preferred. Set STUDIO_FONT to a readable Arabic TTF path if automatic discovery does not find a suitable font. arabic-reshaper and python-bidi are installed from requirements.txt.
 
 ## FFmpeg
-Install FFmpeg with the Termux package manager. ffprobe is normally provided by the same package and is required for verified render reports.
+FFmpeg and ffprobe are required for rendering, validating uploaded audio/video and mixing narration.
 
 ## Stop
-Press CTRL+C in Termux. In-flight jobs are marked interrupted on next startup rather than reported as completed.
+Press CTRL+C in Termux. Jobs left running at restart are marked interrupted and can be retried from the UI.

@@ -10,7 +10,7 @@ Every original mission item is retained below and assigned an evidence-based sta
 - [IMPLEMENTED] Settings — local browser-persisted default export profile and quality settings; real browser persistence review pending.
 - [TESTED] Project history/download center — persistent job history, status, timestamps and only existing whitelisted artifact links; CI run 47437346146.
 - [TESTED] Error notifications — API errors and job errors surfaced in UI.
-- [PARTIAL] First-run guidance — installation/user guide exists; in-app onboarding pending.
+- [IMPLEMENTED] First-run guidance — workflow hint and empty-project call to action are wired; browser walkthrough pending.
 
 ## B. Content
 - [TESTED] Documentary, storytelling, education, advertising, news explainers, facts, motivation and short-form export templates.
@@ -59,7 +59,7 @@ Every original mission item is retained below and assigned an evidence-based sta
 ## I. Infrastructure
 - [TESTED] SQLite projects/jobs, persistence, progress, restart recovery, retry and persistent job history.\n- [TESTED] Active FFmpeg cancellation — subprocess termination and timeout handling; test run 47437890475 passed.
 - [TESTED] Active encode cancellation terminates a real long-running subprocess; automated test run 47437890475 passed.
-- [IN_PROGRESS] Structured rotating logs — bounded local RotatingFileHandler and failure diagnostics implemented; rotation test awaiting CI.
+- [TESTED] Structured rotating logs — bounded local RotatingFileHandler and failure diagnostics; rotation test passed in CI run 47438427758.
 - [TESTED] Health endpoint and local resource monitoring.
 
 ## J. Delivery

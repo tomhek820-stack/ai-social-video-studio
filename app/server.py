@@ -277,6 +277,44 @@ def _valid_upload_signature(stream, ext):
     }
     return signatures.get(ext,False)
 
+def _verify_media_file(path,ext):
+    if ext in {"png","jpg","jpeg","webp"}:
+        with Image.open(path) as image: image.verify()
+    else:
+        if not shutil.which("ffprobe"):
+            raise RuntimeError("يلزم تثبيت ffprobe للتحقق من ملفات الصوت والفيديو")
+        probe=subprocess.run(["ffprobe","-v","error","-show_entries","stream=codec_type","-of","csv=p=0",path],capture_output=True,text=True,timeout=20)
+        expected="video" if ext in {"mp4","mov"} else "audio"
+        if probe.returncode or expected not in probe.stdout.splitlines():
+            raise ValueError("نوع المسار داخل الملف لا يطابق الامتداد")
+
+@app.put("/api/media/<filename>")
+def replace_media(filename):
+    if filename!=secure_filename(filename) or "." not in filename: return _json_error("اسم ملف غير صالح",400)
+    path=os.path.join(UPLOADS,filename); sidecar=path+".json"
+    if not os.path.isfile(path) or not os.path.isfile(sidecar): return _json_error("الأصل غير موجود",404)
+    file=request.files.get("file")
+    if not file or not file.filename: return _json_error("اختر ملف الاستبدال")
+    ext=filename.rsplit(".",1)[1].lower()
+    if file.filename.rsplit(".",1)[-1].lower()!=ext or ext not in ALLOWED: return _json_error("يجب أن يكون امتداد الملف البديل مطابقًا للأصل")
+    if not _valid_upload_signature(file.stream,ext): return _json_error("محتوى الملف لا يطابق امتداده")
+    temp_path=path+".replacement"
+    try:
+        file.save(temp_path)
+        if os.path.getsize(temp_path)>250*1024*1024: raise ValueError("حجم الملف يتجاوز 250MB")
+        _verify_media_file(temp_path,ext)
+        with open(sidecar,encoding="utf-8") as stream: meta=json.load(stream)
+        os.replace(temp_path,path)
+        meta["original_name"]=secure_filename(file.filename) or meta.get("original_name",filename)
+        meta["size"]=os.path.getsize(path)
+        meta["mime"]=mimetypes.guess_type(meta["original_name"])[0] or meta.get("mime","application/octet-stream")
+        if request.form.get("license"): meta["license"]=str(request.form["license"])[:300]
+        with open(sidecar,"w",encoding="utf-8") as stream: json.dump(meta,stream,ensure_ascii=False)
+        return jsonify(meta)
+    except Exception as exc:
+        if os.path.exists(temp_path): os.remove(temp_path)
+        return _json_error("فشل استبدال الوسيط: "+str(exc))
+
 @app.post("/api/media")
 def upload_media():
     file=request.files.get("file")
@@ -294,16 +332,7 @@ def upload_media():
     if os.path.getsize(path)>250*1024*1024:
         os.remove(path); return _json_error("حجم الملف يتجاوز 250MB")
     try:
-        if ext in {"png","jpg","jpeg","webp"}:
-            with Image.open(path) as image:
-                image.verify()
-        else:
-            if not shutil.which("ffprobe"):
-                os.remove(path); return _json_error("يلزم تثبيت ffprobe للتحقق من ملفات الصوت والفيديو",503)
-            probe=subprocess.run(["ffprobe","-v","error","-show_entries","stream=codec_type","-of","csv=p=0",path],capture_output=True,text=True,timeout=20)
-            expected="video" if ext in {"mp4","mov"} else "audio"
-            if probe.returncode or expected not in probe.stdout.splitlines():
-                raise ValueError("نوع المسار داخل الملف لا يطابق الامتداد")
+        _verify_media_file(path,ext)
     except Exception:
         if os.path.exists(path): os.remove(path)
         return _json_error("تعذر التحقق من سلامة ملف الوسائط")

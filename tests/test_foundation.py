@@ -47,6 +47,14 @@ class QualityTests(unittest.TestCase):
         self.assertEqual(documentary["scenes"][-1]["role"],"ending")
         self.assertNotEqual(documentary["script"],educational["script"])
         self.assertEqual(sum(scene["duration"] for scene in documentary["scenes"]),30)
+
+    def test_factual_project_warns_when_sources_are_missing(self):
+        project=make_project("موضوع خبري",30,"news")
+        report=validate_project(project)
+        self.assertTrue(any("بلا مراجع" in warning for warning in report["warnings"]))
+        project["references"]=["https://example.org/source"]
+        report=validate_project(project)
+        self.assertFalse(any("بلا مراجع" in warning for warning in report["warnings"]))
     def test_subtitles_are_written(self):
         with tempfile.TemporaryDirectory() as d:
             path=os.path.join(d,"captions.srt")

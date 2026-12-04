@@ -78,6 +78,13 @@ class ApiTests(unittest.TestCase):
                 self.assertEqual(response.status_code,201,response.get_json())
                 self.assertTrue(os.path.isfile(os.path.join(media_dir,response.get_json()["filename"])))
                 self.assertEqual(len(self.client.get("/api/media").get_json()["assets"]),1)
+                replacement=Image.new("RGB",(8,8),"red")
+                second=io.BytesIO(); replacement.save(second,format="PNG"); second.seek(0)
+                replaced=self.client.put("/api/media/"+response.get_json()["filename"],data={
+                    "file":(second,"replacement.png"),"license":"ترخيص محدث"
+                },content_type="multipart/form-data")
+                self.assertEqual(replaced.status_code,200,replaced.get_json())
+                self.assertEqual(replaced.get_json()["license"],"ترخيص محدث")
             finally:
                 server.UPLOADS=old
 

@@ -145,6 +145,12 @@ def create_scene(scene, path, index):
     img.save(path,quality=95)
 
 def render(project,outdir):
+    global W, H
+    profiles = {"vertical": (1080, 1920), "landscape": (1920, 1080), "square": (1080, 1080)}
+    profile = project.get("profile", "vertical")
+    if profile not in profiles:
+        raise ValueError("صيغة الفيديو غير مدعومة")
+    W, H = profiles[profile]
     if not shutil.which("ffmpeg"):
         raise RuntimeError("FFmpeg غير مثبت")
 
@@ -169,14 +175,20 @@ def render(project,outdir):
             "format=yuv420p"
         )
 
-        subprocess.run([
+        quality = project.get("quality", "standard")
+        presets = {"draft": ("ultrafast", "28"), "standard": ("veryfast", "22"), "high": ("medium", "18")}
+        if quality not in presets:
+            raise ValueError("مستوى الجودة غير مدعوم")
+        preset, crf = presets[quality]
+        result = subprocess.run([
             "ffmpeg","-y","-loop","1","-i",image,
             "-vf",vf,"-frames:v",str(frames),
-            "-c:v","libx264","-preset","ultrafast",
-            "-crf","20","-pix_fmt","yuv420p",
-            clip
-        ],check=True,stdout=subprocess.DEVNULL,
-          stderr=subprocess.DEVNULL)
+            "-c:v","libx264","-preset",preset,
+            "-crf",crf,"-pix_fmt","yuv420p",
+            "-movflags","+faststart",clip
+        ],check=False,capture_output=True,text=True,timeout=max(120,duration*20))
+        if result.returncode:
+            raise RuntimeError("فشل ترميز المشهد: " + result.stderr[-1800:])
 
         clips.append(clip)
 
@@ -186,9 +198,12 @@ def render(project,outdir):
             f.write("file '"+clip+"'\n")
 
     output=os.path.join(outdir,"final.mp4")
-    subprocess.run([
+    result = subprocess.run([
         "ffmpeg","-y","-f","concat","-safe","0",
-        "-i",listing,"-c","copy",output
-    ],check=True)
-
+        "-i",listing,"-c","copy","-movflags","+faststart",output
+    ],check=False,capture_output=True,text=True,timeout=3600)
+    if result.returncode:
+        raise RuntimeError("فشل تجميع الفيديو: " + result.stderr[-1800:])
+    if not os.path.isfile(output) or os.path.getsize(output) < 1024:
+        raise RuntimeError("ملف الفيديو النهائي مفقود أو تالف")
     return output

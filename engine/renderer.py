@@ -275,7 +275,7 @@ def _render_unlocked(project,outdir,progress_callback=None,cancel_event=None):
     return output
 
 
-def render(project, outdir):
-    # Scene dimensions are module globals; serialize renders to prevent cross-job races.
+def render(project, outdir, progress_callback=None, cancel_event=None):
+    # Scene dimensions are module globals; serialize renders to protect shared output dimensions.
     with _RENDER_LOCK:
-        return _render_unlocked(project, outdir)
+        return _render_unlocked(project, outdir, progress_callback, cancel_event)

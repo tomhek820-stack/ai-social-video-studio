@@ -63,8 +63,8 @@ class QualityTests(unittest.TestCase):
             make_srt(scenes,path)
             with open(path,encoding="utf-8") as stream:
                 output=stream.read()
-                self.assertIn("اللغة العربية",output)
                 self.assertIn("ترجمة مخصصة",output)
+                self.assertIn("لفهم الصورة",output)
 
     def test_subtitles_accept_numeric_string_durations(self):
         with tempfile.TemporaryDirectory() as d:

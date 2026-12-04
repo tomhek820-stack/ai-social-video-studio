@@ -30,9 +30,9 @@ def mix_audio(video_path, narration_path, output_path, music_path=None,
     args=["ffmpeg","-y","-i",video_path,"-i",narration_path]
     if music_path: args += ["-stream_loop","-1","-i",music_path]
     if music_path:
-        filt=f"[1:a]volume={nv}[voice];[2:a]volume={mv}[music];[voice][music]amix=inputs=2:duration=first:dropout_transition=2[a]"
+        filt=f"[1:a]volume={nv},apad[voice];[2:a]volume={mv}[music];[voice][music]amix=inputs=2:duration=first:dropout_transition=2[a]"
     else:
-        filt=f"[1:a]volume={nv}[a]"
+        filt=f"[1:a]volume={nv},apad[a]"
     args += ["-filter_complex",filt,"-map","0:v:0","-map","[a]","-c:v","copy","-c:a","aac","-b:a","192k","-shortest",output_path]
     subprocess.run(args,capture_output=True,text=True,check=True,timeout=3600)
     return output_path

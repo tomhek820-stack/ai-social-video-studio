@@ -5,6 +5,8 @@
 - [x] Project CRUD, content brief/research notes, script editor and interactive storyboard.
 - [x] Scene add/edit/reorder/duplicate/delete, duration-weighted timeline and real previews.
 - [x] Media upload, verification, preview, attribution and replacement.
+- [x] Assign uploaded images as scene backgrounds.
+- [x] Portable project ZIP export/import with referenced image assets.
 - [x] Deterministic Arabic content templates and social metadata.
 - [x] Arabic font discovery, glyph shaping and text wrapping.
 - [x] Per-scene zoom, pan-left, pan-right and static camera movement.
@@ -19,10 +21,10 @@
 ## Remaining product work
 - [ ] Human visual QA of Arabic subtitle readability across Android fonts and screen sizes.
 - [ ] Local Arabic TTS synthesis only if a redistributable voice can be verified on Termux/Linux.
-- [x] Assign uploaded images as scene backgrounds.\n- [ ] Video frame attachment and timeline drag-and-drop.
+- [ ] Video frame attachment and timeline drag-and-drop.
 - [ ] Advanced transitions, animated lower thirds and layered motion graphics.
-- [ ] Download history and project export/import package.
-- [ ] Preview rendering, storage cleanup controls and finer resource monitoring.
+- [ ] Include all media-library assets in portable project export.
+- [ ] Download history, preview/resource management and storage cleanup controls.
 - [ ] Hard cancellation during an active FFmpeg encode.
 - [ ] End-to-end restart test with a running app and browser.
 - [ ] Android/Termux device verification.

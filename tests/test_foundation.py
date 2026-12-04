@@ -1,0 +1,63 @@
+import json
+import os
+import shutil
+import subprocess
+import tempfile
+import unittest
+
+from engine.store import Store
+from engine.quality import validate_project, probe_media
+from engine.script_writer import make_project
+from engine.subtitles import make_srt
+
+class PersistenceTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp=tempfile.TemporaryDirectory()
+        self.store=Store(os.path.join(self.tmp.name,"studio.db"))
+    def tearDown(self): self.tmp.cleanup()
+    def test_project_survives_new_store_instance(self):
+        data=make_project("اختبار الاستمرارية",30)
+        pid=self.store.save_project(data)
+        restored=Store(self.store.path).get_project(pid)
+        self.assertEqual(restored["data"]["title"],data["title"])
+    def test_job_progress_and_restart_recovery(self):
+        self.store.create_job("job-1")
+        self.store.update_job("job-1",status="running",progress=40)
+        Store(self.store.path).recover_interrupted_jobs()
+        job=self.store.get_job("job-1")
+        self.assertEqual(job["status"],"error")
+        self.assertEqual(job["progress"],40)
+    def test_project_delete(self):
+        pid=self.store.save_project({"title":"x"})
+        self.assertTrue(self.store.delete_project(pid))
+        self.assertIsNone(self.store.get_project(pid))
+
+class QualityTests(unittest.TestCase):
+    def test_valid_generated_project(self):
+        self.assertTrue(validate_project(make_project("موضوع عربي",30))["ok"])
+    def test_invalid_scene_is_reported(self):
+        report=validate_project({"scenes":[{"duration":0,"narration":"","visual":""}]})
+        self.assertFalse(report["ok"])
+        self.assertGreaterEqual(len(report["errors"]),3)
+    def test_subtitles_are_written(self):
+        with tempfile.TemporaryDirectory() as d:
+            path=os.path.join(d,"captions.srt")
+            make_srt(make_project("اللغة العربية",15)["scenes"],path)
+            self.assertIn("اللغة العربية",open(path,encoding="utf-8").read())
+
+@unittest.skipUnless(shutil.which("ffmpeg") and shutil.which("ffprobe"),"FFmpeg/ffprobe unavailable")
+class RenderIntegrationTests(unittest.TestCase):
+    def test_real_mp4_render_and_probe(self):
+        from engine.renderer import render
+        with tempfile.TemporaryDirectory() as d:
+            project=make_project("اختبار فيديو فعلي",15)
+            project["scenes"]=project["scenes"][:2]
+            for scene in project["scenes"]: scene["duration"]=2
+            path=render(project,d)
+            self.assertTrue(os.path.getsize(path)>1000)
+            report=probe_media(path)
+            self.assertTrue(report["ok"],report)
+            self.assertEqual((report["video"]["width"],report["video"]["height"]),(1080,1920))
+            self.assertFalse(report["has_audio"])
+
+if __name__=="__main__": unittest.main()

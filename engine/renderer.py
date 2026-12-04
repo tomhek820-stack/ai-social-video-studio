@@ -181,6 +181,16 @@ def create_scene(scene, path, index):
     draw=ImageDraw.Draw(img)
 
     draw_text(draw,title[:65],H-310,65)
+    subtitle_text=str(scene.get("subtitle") or scene.get("narration","")).strip()
+    if subtitle_text:
+        position=scene.get("subtitle_position","lower")
+        subtitle_y={"upper":390,"middle":H//2,"lower":H-560}.get(position,H-560)
+        subtitle_layer=Image.new("RGBA",(W,H),(0,0,0,0))
+        subtitle_draw=ImageDraw.Draw(subtitle_layer)
+        subtitle_draw.rounded_rectangle((70,subtitle_y-112,W-70,subtitle_y+112),radius=28,fill=(0,0,0,165))
+        img=Image.alpha_composite(img.convert("RGBA"),subtitle_layer).convert("RGB")
+        draw=ImageDraw.Draw(img)
+        draw_text(draw,subtitle_text[:220],subtitle_y,36,"white")
     draw.line((180,H-220,W-180,H-220),fill=(65,210,190),width=5)
     draw_text(draw,"AI SOCIAL VIDEO STUDIO",H-145,28,
               (100,225,205))

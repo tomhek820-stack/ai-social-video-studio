@@ -1,59 +1,57 @@
 # Development Progress Ledger
 
-## Session record — 2026-12-05
+## Session record — 2026-12-05 continuation
 
 - Repository: tomhek820-stack/ai-social-video-studio
 - Working branch: codex/mission-foundation
-- Latest known remote branch head before this ledger refresh: 83a90efe37b9a9793e41acd40d45531fdd31feb0
-- Last verified branch commit: 164c708a9d76a6888c5c6565db312fa316d40e99
-- Last verified CI run: 47440198785 — SUCCESS, 37 tests passed in 30.568 seconds.
-- Current branch-head CI: run 47440436617 — IN PROGRESS at the time of this ledger refresh; the runner is still in setup-python, with no test failure reported yet. Several earlier push-triggered runs are queued/in progress because each GitHub file update creates a commit; inspect the newest run before claiming HEAD is green.
-- PR #1: open, draft, mergeable=true; base main; mergeable_state unstable while checks were running.
-- Remote comparison: branch is 363 commits ahead and 4 behind main. The four main-only commits are add/revert commits from staging logging files on the default branch; the final main tree has those accidental files removed. No user files were overwritten.
-- No local checkout/worktree is exposed to this session, so a local `git status` command could not be run. Remote branch head, commit history and compare-to-main file list were inspected through GitHub.
+- Branch head immediately before this ledger update: dde2f8534b068c461c52bf81d33de8f4b0abf9a0
+- Latest application-code commit verified by CI: fae85d805632a6d6bcfa336c7149d09f8b1a5588
+- Latest successful code CI: run 47441738432 — SUCCESS; compilation passed and 41 tests passed in 40.384 seconds.
+- Run 47442274451 is checking the current documentation/release-report head; run 47442237535 checks the CI workflow path-filter commit. Both were in progress when this ledger was updated; inspect them before describing the current head/workflow as green.
+- PR #1 remains OPEN and DRAFT, base main. GitHub reported mergeability unknown while checks were running; do not merge or declare Beta/Stable.
+- Remote comparison: branch is 391 commits ahead and 4 behind main. The four main-only commits are add/revert commits from staging logging files on the default branch; the final main tree has those accidental files removed. The branch diff includes the app, renderer, persistence, tests and documentation listed by GitHub's compare endpoint.
+- No local checkout/worktree is exposed to this session. A local git status cannot be run; remote refs, commit history, PR and branch comparison were inspected through GitHub.
 
 ## Implemented and tested in this continuation
 
-- Video backgrounds: upload, per-scene timestamp, ffprobe duration guard, local FFmpeg frame extraction, preview, portable project ZIP roundtrip and actual MP4 render.
-- FFmpeg crossfade transitions with duration-aware overlap and legacy fade compatibility.
-- Independent title/lower-third RGBA layer with slide-up, fade and static modes.
-- Draggable/keyboard timeline wiring to persistent reorder API (browser interaction QA pending).
-- Persistent production history/download center with file-existence checks and download allowlist.
-- Completed-job audio mixer can be reopened from history after reload; active jobs can be resumed or cancelled from history.
-- Responsive Arabic section navigation, local browser preferences for export profile/quality, and first-run empty-project guidance.
-- Save-edited-project-and-rerender workflow: collects script, research notes, references, all scene fields, profile and quality; saves project; starts a new job; rejects duplicate active renders. Integration test renders actual MP4 and verifies with ffprobe.
-- Active FFmpeg cancellation using monitored Popen, graceful terminate and forced kill; process termination test passed.
-- Bounded local rotating logs with three backups.
-- Safe cleanup of only generated scene/title/clip/list intermediates inside completed job output directories; final MP4, scripts, SRT, quality reports, project database and uploads are preserved.
-- Quality presets draft/standard/high all tested with real MP4 output.
-- History supports re-opening narration/music mixer, resuming/cancelling active jobs and preserving card state while render progress updates.
-- Documentation refreshed: README, project overview, architecture, installation, configuration, API, user guide, video engine, testing, feature registry, roadmap, changelog and release evidence.
+- Optional local Arabic text-to-speech through eSpeak NG: discover installed Arabic voice, synthesize actual WAV locally, verify the generated stream/duration with ffprobe, save the file and metadata to the media library, preview/download it, and select the generated asset directly in the narration mixer.
+- Verified actual Arabic WAV generation and mixing into a real MP4 in CI; no external API, service or API key is involved. The voice is synthetic and may sound robotic; user-recorded narration remains supported.
+- Fixed the production-history audio mixer so it appends to the selected history card panel instead of always attaching to the global notice element.
+- Added per-scene Arabic subtitle controls for white/yellow/cyan text, font size, background opacity and outline width; project validation rejects unsupported values and the settings are persisted by scene save/rerender.
+- Subtitle styling was checked through actual Pillow preview pixel differences and a real FFmpeg MP4 render.
+- Fixed a test response resource leak by closing the WAV preview response.
+- Refreshed README, installation, architecture, project overview, user guide, video engine, API, testing, feature registry, feature summary, roadmap, changelog and release report. Removed stale TTS claims and repaired literal escaped-newline artifacts in several Markdown files.
+- Added CI path filters to reduce redundant runs for isolated documentation changes; the open PR may still trigger checks because its full diff contains code changes.
 
 ## CI evidence
 
-- Run 47440198785, commit 164c708a9d76a6888c5c6565db312fa316d40e99: SUCCESS, 37 tests passed in 30.568 seconds.
-- Run 47439908184, commit 1365fde0bea7d203e40e0324efbce4fe38ba06cb: SUCCESS, 37 tests passed in 31.173 seconds.
-- Run 47439858635, commit 0cc6927c24ba9db716e44336c322bc39e5b82bd8: SUCCESS, 37 tests passed in 37.332 seconds.
-- Run 47439499715, commit 6b5e02e9e839034390aca8bfb7b122dc468b5cd2: SUCCESS, 37 tests passed in 24.144 seconds; includes actual saved-project rerender.
-- Run 47438771448: SUCCESS, 36 tests passed; includes draft/standard/high preset MP4 verification.
-- Run 47438427758: SUCCESS, 35 tests passed; includes cancellation, log rotation and safe cleanup tests.
-- Run 47437059278: SUCCESS, 31 tests passed; includes animated title/lower-third MP4 verification.
-- Changes after the last verified commit are documentation/evidence updates; current head CI is in progress.
+- Run 47441738432, application-code commit fae85d805632a6d6bcfa336c7149d09f8b1a5588: SUCCESS, 41 tests passed in 40.384 seconds. This includes:
+  - test_arabic_espeak_generates_real_wav_and_mixes_into_mp4 — PASS.
+  - test_local_tts_asset_is_saved_and_selected_by_audio_mixer — PASS.
+  - test_subtitle_style_changes_real_preview_pixels — PASS.
+  - test_subtitle_style_values_are_validated — PASS.
+  - real MP4 rendering, ffprobe validation, camera movement, transitions, quality profiles, video background, project rerender, audio mixing, persistence, cancellation, upload/download security and CLI tests — PASS.
+- Run 47441513268, commit 2c190594aa71c8361b31c616030c29993b351511: SUCCESS, 41 tests passed in 39.197 seconds.
+- Run 47441489809, commit 4e7f418c553e3b520075b51c5279ea3deb6a30a2: SUCCESS, 40 tests passed; actual Arabic eSpeak synthesis test passed.
+- Run 47441371231, commit 3210181b89f90274968d5f4962baf21a11d6afe2: SUCCESS, 39 tests passed (before the CI image installed eSpeak NG, so synthesis was not exercised there).
+- Run 47440510752, commit c4efa1c63d2f3f7f48df1673bf22a47cd98d44cd: SUCCESS, 37 tests passed in 24.377 seconds.
+- Earlier feature evidence remains recorded in FEATURE_REGISTRY.md and docs/TESTING.md for video backgrounds, crossfades, animated titles, rerender, cancellation, log rotation and safe cleanup.
 
 ## Current incomplete / blocked items
 
-- Human visual review of Arabic subtitle readability/safe areas on Android.
-- Android/Termux performance and process restart verification.
-- Browser drag/drop interaction and localStorage behavior on actual mobile browsers.
-- Parallax, SVG scene authoring and advanced kinetic typography.
-- No bundled Arabic TTS; user narration upload is implemented and tested.
-- Public authentication/multi-user hosting is not implemented; server binds to localhost.
-- Download retention policies and broader storage management remain open; safe temporary cleanup is implemented.
-- The four main-only commits noted above remain in main history, but their accidental files were reverted and no user data was removed.
+- Human visual review of Arabic RTL subtitle readability, font rendering and safe areas on an actual Android device.
+- Human browser/device verification of timeline drag/drop, keyboard/touch interaction and localStorage preferences on Android.
+- Subtitle font-family selection and shadow controls; current per-scene color/size/panel/outline/position controls are tested.
+- Parallax, SVG scene authoring and advanced kinetic typography/layer compositing.
+- Natural human-quality Arabic TTS; optional eSpeak NG speech is synthetic. Manual narration upload is supported.
+- End-to-end server process restart test with persistent project/job/media data; store-level recovery is tested, but full process restart is still open.
+- Android/Termux performance and low-memory rendering validation.
+- Download retention policies and broader storage management beyond the safe temporary-intermediate cleanup.
+- Public authentication/multi-user hosting. The app remains localhost-only and should not be exposed publicly.
 
 ## Exact next action
 
-1. Check GitHub Actions run 47440332634 and all newer runs for the current branch head; inspect logs for any failing check and repair before proceeding.
-2. If green, update this ledger's branch head and latest verified CI run.
-3. Continue with the next open feature in FEATURE_REGISTRY: Android visual/resource verification where possible, then parallax/SVG/advanced kinetic typography or a verified local TTS alternative. Do not claim unsupported capabilities.
-4. Recheck PR #1 mergeability and changed files; do not merge or declare Beta/Stable until manual release gates are met.
+1. Inspect GitHub Actions runs 47442274451 and 47442237535; fix any workflow, compile or test failures and verify the latest relevant run.
+2. Continue from the first incomplete visual/editor work in FEATURE_REGISTRY: implement a tested SVG/vector overlay or parallax-capable layered compositor without breaking the existing Pillow/FFmpeg pipeline; retain the current PARTIAL/NOT IMPLEMENTED statuses until real preview and MP4 evidence passes.
+3. Add a full process-restart integration test using a child server process and a temporary SQLite database; verify saved project recovery and explicit interrupted-job state without deleting uploaded media.
+4. Do not claim Android visual QA, natural Arabic TTS, Beta or Stable without the corresponding device/human evidence.

@@ -15,7 +15,7 @@
 - [x] Portable project ZIP export/import with referenced image and video assets.
 - [x] Deterministic Arabic content templates and social metadata.
 - [x] Arabic font discovery, shaping and text wrapping.
-- [x] Per-scene zoom, pan-left, pan-right and static camera movement.
+- [x] Per-scene zoom, pan-left, pan-right, static and SVG-backed parallax camera movement.
 - [x] Per-scene cut/crossfade transitions rendered by FFmpeg xfade.
 - [x] Independent animated title/lower-third overlay with slide-up/fade/static modes, real FFmpeg render and ffprobe test.
 - [x] Safe per-scene SVG vector overlays with primitive shapes, input validation, preview and actual MP4 frame verification.
@@ -30,7 +30,6 @@
 ## Remaining product work
 - [ ] Human browser/device verification of drag/drop timeline, local settings persistence and Arabic subtitle readability on Android.
 - [ ] Advanced kinetic typography presets and richer layered motion graphics.
-- [x] SVG-backed two-layer parallax with independent foreground motion and frame-to-frame MP4 verification.
 - [x] SVG-backed two-layer parallax with independent foreground motion, tested in a real MP4 by comparing extracted frame bounding boxes.
 - [x] Optional local Arabic WAV synthesis through an installed eSpeak NG Arabic voice; no network/API dependency, with manual recording fallback.
 - [ ] Dedicated first-run onboarding and global preferences sync across devices (current settings remain browser-local).

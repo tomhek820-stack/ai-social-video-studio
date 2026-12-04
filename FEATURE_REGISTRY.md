@@ -6,8 +6,8 @@ Every original mission item is retained below and assigned an evidence-based sta
 - [TESTED] Arabic RTL — tests/test_api.py.
 - [IMPLEMENTED] Responsive mobile interface — responsive CSS and viewport; Android device review pending.
 - [TESTED] Dashboard — tests/test_api.py.
-- [TESTED] Navigation — responsive Arabic anchor navigation connected to creation, projects, history, settings and media sections; CI run 47437499344.
-- [TESTED] Settings — local browser-persisted default export profile and quality settings; CI run 47437499344.
+- [IMPLEMENTED] Navigation — responsive Arabic anchor navigation connected to creation, projects, history, settings and media sections; real browser interaction review pending.
+- [IMPLEMENTED] Settings — local browser-persisted default export profile and quality settings; real browser persistence review pending.
 - [TESTED] Project history/download center — persistent job history, status, timestamps and only existing whitelisted artifact links; CI run 47437346146.
 - [TESTED] Error notifications — API errors and job errors surfaced in UI.
 - [PARTIAL] First-run guidance — installation/user guide exists; in-app onboarding pending.
@@ -57,9 +57,9 @@ Every original mission item is retained below and assigned an evidence-based sta
 - [TESTED] Audio stream verification for mixed audio output.
 
 ## I. Infrastructure
-- [TESTED] SQLite projects/jobs, persistence, progress, restart recovery, retry and persistent job history.\n- [IN_PROGRESS] Active FFmpeg cancellation — subprocess termination and timeout handling implemented; new process-kill test awaiting CI.
-- [IN_PROGRESS] Active encode cancellation is implemented in code; automated process termination test is awaiting CI.
-- [PARTIAL] Logging persists job errors; structured rotating log files pending.
+- [TESTED] SQLite projects/jobs, persistence, progress, restart recovery, retry and persistent job history.\n- [TESTED] Active FFmpeg cancellation — subprocess termination and timeout handling; test run 47437890475 passed.
+- [TESTED] Active encode cancellation terminates a real long-running subprocess; automated test run 47437890475 passed.
+- [IN_PROGRESS] Structured rotating logs — bounded local RotatingFileHandler and failure diagnostics implemented; rotation test awaiting CI.
 - [TESTED] Health endpoint and local resource monitoring.
 
 ## J. Delivery

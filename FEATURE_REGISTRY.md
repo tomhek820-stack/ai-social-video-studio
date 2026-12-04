@@ -22,7 +22,7 @@ Every original mission item is retained below and assigned an evidence-based sta
 - [TESTED] Scene planning, editing, ordering, duplication, deletion, duration, narration and visual descriptions.
 - [TESTED] Save edited storyboard and render a new MP4 from the same project; actual MP4, persistence and duplicate-job guard passed in CI run 47439499715.
 - [TESTED] Scene-to-scene crossfade — FFmpeg xfade render and duration integration test.
-- [TESTED] Camera movement — slow zoom, pan-left, pan-right and static.
+- [TESTED] Camera movement — slow zoom, pan-left, pan-right, static and SVG-backed two-layer parallax.
 - [TESTED] Image backgrounds — uploaded image assigned to a scene and included in portable project export.
 - [TESTED] Video backgrounds — uploaded video frame extracted at selected timestamp for scene preview and final MP4; project ZIP roundtrip tested.
 - [IMPLEMENTED] Drag-and-drop timeline — browser drag/drop and keyboard reordering connected to reorder API; browser/device interaction review pending.
@@ -38,7 +38,7 @@ Every original mission item is retained below and assigned an evidence-based sta
 - [TESTED] Safe per-scene SVG primitive overlays — editable scene field, bounded viewBox, rect/circle/ellipse/line/polygon/polyline, script/external-resource rejection, preview pixels and real FFmpeg MP4 frame verification; CI run 47443052461.
 - [PARTIAL] Layered compositions and cinematic overlays; advanced compositing pending.
 - [TESTED] Animated titles and lower thirds — separate transparent Pillow overlay, slide-up/fade/static modes and editable kicker text; real MP4 test passed in CI run 47437059278.
-- [NOT IMPLEMENTED] Parallax.
+- [TESTED] Two-layer SVG parallax — background slow zoom and independently moving transparent SVG foreground, verified by two extracted MP4 frames and bounding-box displacement in CI run 47443743353.
 - [TESTED] Camera zoom/pan, scene fade in/out and crossfade transitions.
 - [IMPLEMENTED] Opening/ending scene roles and title treatments.
 - [IMPLEMENTED] Deterministic visual templates.

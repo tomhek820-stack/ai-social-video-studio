@@ -2,13 +2,13 @@
 
 ## Status
 
-**NOT READY for Beta, Release Candidate or Stable.** The repository now has a verified local Alpha production workflow, but Android visual validation, advanced visual features and public deployment controls remain open.
+**NOT READY for Beta, Release Candidate or Stable.** The repository has a verified local Alpha production workflow, but Android visual validation, advanced visual features and public deployment controls remain open.
 
 ## Verified baseline
 
 - Repository: tomhek820-stack/ai-social-video-studio
 - Branch: codex/mission-foundation
-- Last verified code commit: 1365fde0bea7d203e40e0324efbce4fe38ba06cb
+- Last verified source-code commit: 1365fde0bea7d203e40e0324efbce4fe38ba06cb
 - GitHub Actions run: 47439908184 — SUCCESS
 - Python compilation: PASS
 - Automated tests: 37 passed in 31.173 seconds
@@ -20,13 +20,13 @@
 - Save-edited-project and rerender endpoint: PASS, including actual MP4 and duplicate-job guard
 - Narration/music mix and AAC verification: PASS
 - Active FFmpeg cancellation, rotating logs and safe temporary cleanup: PASS
-- Persistent job history, resumable active jobs and download allowlist: PASS
+- Persistent job history, resumable active jobs, history-based audio mixer and download allowlist: PASS
 
 ## Verified production cycle
 
 Create project → deterministic script → editable storyboard → image/video background selection → local video frame extraction → title/lower-third animation → crossfade/camera motion → Arabic SRT and burned subtitle layer → FFmpeg MP4 render → user narration/music mix → ffprobe quality report → persistent download history.
 
-The complete cycle is supported locally without external AI APIs or API keys. The narration path is manual upload; local Arabic TTS synthesis is not shipped.
+The complete cycle is supported locally without external AI APIs or API keys. Narration is supplied by user upload; local Arabic TTS synthesis is not shipped.
 
 ## Remaining blockers
 
@@ -35,7 +35,7 @@ The complete cycle is supported locally without external AI APIs or API keys. Th
 3. Browser drag/drop timeline and local settings behavior on actual mobile browsers.
 4. Parallax, SVG scene authoring and advanced kinetic typography.
 5. Verified local Arabic TTS synthesis; otherwise remain manual narration-only.
-6. Structured download retention/history and broader storage management beyond safe temporary cleanup.
+6. Download retention policies, browser download execution QA and broader storage management beyond safe temporary cleanup.
 7. Public authentication before any non-localhost deployment.
 
 ## Compliance

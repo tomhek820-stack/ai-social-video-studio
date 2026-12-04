@@ -15,6 +15,6 @@ Run python scripts/check_system.py to inspect installed Python modules, FFmpeg/f
 
 Browser-local export preferences store only default aspect ratio and quality in localStorage on that device; they are not synchronized to another browser.
 
-Logs rotate at 2MB with three backups. The cleanup endpoint only removes generated scene_*.jpg, title_*.png, clip_*.mp4 and list.txt intermediates from finished jobs. It preserves final MP4, script, SRT, quality report, user projects and uploaded media.
+Logs rotate at 2MB with three backups. The cleanup endpoint only removes generated scene_*.jpg, title_*.png, clip_*.mp4, vector_*.png and list.txt intermediates from finished jobs. It preserves final MP4, script, SRT, quality report, user projects and uploaded media.
 
 SQLite databases, output files, uploads and logs are excluded from Git. Back them up separately.

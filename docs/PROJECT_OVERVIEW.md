@@ -14,7 +14,7 @@ Python, Flask, SQLite, Pillow, arabic-reshaper, python-bidi, FFmpeg and ffprobe.
 - Arabic content templates for documentary, storytelling, education, advertising, news, facts and motivation.
 - User-supplied content brief, research notes and source references; factual scripts warn when references are absent.
 - Script editing and storyboard scene add/edit/reorder/duplicate/delete.
-- Image/video/audio uploads with signature and content verification, attribution metadata, preview and replacement.
+- Image/video/audio uploads with signature and content verification, attribution metadata, preview and replacement; uploaded images can be assigned to individual scenes.
 - Original programmatic illustrations with per-scene zoom/pan/static camera movement.
 - 9:16, 16:9 and 1:1 MP4 exports with quality profiles.
 - Scene-timed SRT subtitles and Arabic typography shaping.

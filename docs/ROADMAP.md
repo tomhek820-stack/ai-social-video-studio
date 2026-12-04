@@ -17,7 +17,7 @@
 - [x] Vertical, landscape and square MP4 profiles with quality presets.
 - [x] Editable SRT and burned-in Arabic subtitle layer with position controls.
 - [x] User narration/music upload, synchronization, trimming, fades, ducking and normalization.
-- [x] Persistent render progress, cooperative cancellation and retry.
+- [x] Persistent render progress, active FFmpeg process cancellation, retry and restart recovery (new active-process test awaiting CI).
 - [x] Standalone render CLI and manual GitHub Actions artifact workflow.
 - [x] Offline system health checks and Termux start/test scripts.
 

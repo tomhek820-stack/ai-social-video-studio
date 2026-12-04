@@ -17,7 +17,7 @@
 - [x] Vertical, landscape and square MP4 profiles with quality presets.
 - [x] Editable SRT and burned-in Arabic subtitle layer with position controls.
 - [x] User narration/music upload, synchronization, trimming, fades, ducking and normalization.
-- [x] Persistent render progress, active FFmpeg process cancellation, retry and restart recovery (new active-process test awaiting CI).
+- [x] Persistent render progress, active FFmpeg process cancellation, retry and restart recovery.
 - [x] Standalone render CLI and manual GitHub Actions artifact workflow.
 - [x] Offline system health checks and Termux start/test scripts.
 
@@ -28,7 +28,7 @@
 - [ ] Dedicated first-run onboarding and global preferences sync across devices (current settings remain browser-local).\n- [ ] Include all unrelated media-library assets in portable project export.
 - [ ] Download history, preview/resource management and safe storage cleanup.
 - [ ] Hard cancellation during an active FFmpeg encode.
-- [ ] Structured rotating logs and end-to-end process restart test.
+- [ ] Verify rotating log and safe cleanup tests in CI; complete end-to-end process restart test.
 - [ ] Android/Termux device performance validation.
 - [ ] Authentication if exposing beyond localhost.
 

@@ -17,12 +17,19 @@ def main():
     parser=argparse.ArgumentParser(description="Render an Arabic social video with local tools")
     parser.add_argument("--topic",required=True)
     parser.add_argument("--duration",type=int,default=20)
+    parser.add_argument("--brief",default="")
+    parser.add_argument("--research-notes",default="")
+    parser.add_argument("--references-file")
     parser.add_argument("--style",choices=["documentary","story","education","advertising","news","facts","motivation"],default="documentary")
     parser.add_argument("--profile",choices=list(PROFILES),default="vertical")
     parser.add_argument("--quality",choices=["draft","standard","high"],default="draft")
     parser.add_argument("--output",default="output")
     args=parser.parse_args()
-    project=make_project(args.topic,args.duration,args.style)
+    references=[]
+    if args.references_file:
+        with open(args.references_file,encoding="utf-8") as stream:
+            references=[line.strip() for line in stream if line.strip()][:30]
+    project=make_project(args.topic,args.duration,args.style,args.brief,args.research_notes,references)
     project.update({"profile":args.profile,"quality":args.quality})
     report=validate_project(project)
     if not report["ok"]:

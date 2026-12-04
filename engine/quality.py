@@ -26,8 +26,11 @@ def validate_project(project):
             try: duration=float(s.get("duration",0))
             except (TypeError,ValueError): duration=0
             if duration<=0 or duration>600: errors.append(f"المشهد {i}: مدة غير صالحة")
-            if s.get("camera_movement","slow_zoom") not in {"slow_zoom","pan_left","pan_right","static"}:
+            movement=s.get("camera_movement","slow_zoom")
+            if movement not in {"slow_zoom","pan_left","pan_right","static","parallax"}:
                 errors.append(f"المشهد {i}: حركة كاميرا غير مدعومة")
+            if movement=="parallax" and not str(s.get("svg_overlay","")).strip():
+                errors.append(f"المشهد {i}: حركة العمق المتوازي تتطلب طبقة SVG أمامية")
             if s.get("transition","cut") not in {"cut","crossfade","fade"}:
                 errors.append(f"المشهد {i}: انتقال غير مدعوم")
             if s.get("title_animation","fade") not in {"slide_up","fade","static"}:

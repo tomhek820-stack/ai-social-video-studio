@@ -148,6 +148,19 @@ class RenderIntegrationTests(unittest.TestCase):
             self.assertTrue(report["ok"],report)
             self.assertEqual((report["video"]["width"],report["video"]["height"]),(1080,1920))
             self.assertFalse(report["has_audio"])
+    def test_all_three_encoding_quality_presets_render_verified_mp4(self):
+        from engine.renderer import render
+        for quality in ("draft","standard","high"):
+            with self.subTest(quality=quality), tempfile.TemporaryDirectory() as d:
+                project=make_project("جودة الإخراج",15)
+                project["scenes"]=project["scenes"][:1]
+                project["scenes"][0]["duration"]=2
+                project["quality"]=quality
+                path=render(project,d)
+                report=probe_media(path)
+                self.assertTrue(report["ok"],report)
+                self.assertEqual(report["video"]["codec_name"],"h264")
+
     def test_animated_lower_third_renders_real_mp4(self):
         from engine.renderer import render
         with tempfile.TemporaryDirectory() as d:

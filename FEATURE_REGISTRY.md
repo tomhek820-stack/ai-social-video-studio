@@ -18,7 +18,7 @@ Every original mission item is retained below and assigned an evidence-based sta
 - [TESTED] Research notes and source references persist; factual content without sources warns users.
 
 ## C. Storyboard
-- [TESTED] Scene planning, editing, ordering, duplication, deletion, duration, narration and visual descriptions.\n- [IN_PROGRESS] Save edited storyboard and render a new MP4 from the same project; API route, duplicate-job guard and integration test added, CI pending.
+- [TESTED] Scene planning, editing, ordering, duplication, deletion, duration, narration and visual descriptions.\n- [TESTED] Save edited storyboard and render a new MP4 from the same project; actual MP4, persistence and duplicate-job guard passed in CI run 47439499715.
 - [TESTED] Scene-to-scene crossfade — FFmpeg xfade render and duration integration test.
 - [TESTED] Camera movement — slow zoom, pan-left, pan-right and static.
 - [TESTED] Image backgrounds — uploaded image assigned to a scene and included in portable project export.

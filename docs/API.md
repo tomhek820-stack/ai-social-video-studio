@@ -22,7 +22,7 @@ The Flask app binds to 127.0.0.1 by default.
 | POST | /api/jobs/{id}/cancel | Terminate active FFmpeg encoding/assembly or stop at the next render boundary |
 | POST | /api/jobs/{id}/retry | Retry a failed/cancelled job |
 | GET | /api/audio/capabilities | Discover local audio tools/voices |
-| POST | /api/jobs/{id}/mix-audio | Mix narration/music with trim, sync, fades, ducking and normalization |
+| POST | /api/jobs/{id}/mix-audio | Mix narration/music with trim, sync, fades, ducking and normalization; replaces final.mp4 only after AAC verification |
 | GET/POST | /api/media | List or upload media |
 | PUT | /api/media/{filename} | Replace validated media |
 | GET | /media/{filename} | Preview an uploaded media asset |

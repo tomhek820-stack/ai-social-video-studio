@@ -3,7 +3,7 @@
 ## Implemented foundation
 - [x] SQLite projects and persistent render jobs.
 - [x] Project CRUD, content brief/research notes, script editor and interactive storyboard.
-- [x] Scene add/edit/reorder/duplicate/delete, duration timeline and real previews.
+- [x] Scene add/edit/reorder/duplicate/delete, duration timeline and real previews.\n- [x] Persistent production history and download center with verified artifact availability.
 - [x] Timeline drag/drop and keyboard reorder controls connected to the scene reorder API (browser/device interaction QA pending).
 - [x] Media upload, verification, preview, attribution and replacement.
 - [x] Assign uploaded images as scene backgrounds.
@@ -22,10 +22,10 @@
 - [x] Offline system health checks and Termux start/test scripts.
 
 ## Remaining product work
-- [ ] Human browser/device verification of drag/drop timeline and Arabic subtitle readability on Android.
+- [ ] Human browser/device verification of drag/drop timeline, local settings persistence and Arabic subtitle readability on Android.
 - [ ] Advanced kinetic typography presets, animated lower thirds, layered motion graphics and parallax.
 - [ ] Local Arabic TTS synthesis only if a redistributable voice is verified on Termux/Linux.
-- [ ] Include all unrelated media-library assets in portable project export.
+- [ ] Dedicated first-run onboarding and global preferences sync across devices (current settings remain browser-local).\n- [ ] Include all unrelated media-library assets in portable project export.
 - [ ] Download history, preview/resource management and safe storage cleanup.
 - [ ] Hard cancellation during an active FFmpeg encode.
 - [ ] Structured rotating logs and end-to-end process restart test.

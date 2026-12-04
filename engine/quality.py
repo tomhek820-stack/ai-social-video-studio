@@ -2,6 +2,7 @@
 import json
 import os
 import re
+import math
 import shutil
 import subprocess
 
@@ -29,6 +30,14 @@ def validate_project(project):
                 errors.append(f"المشهد {i}: حركة كاميرا غير مدعومة")
             if s.get("subtitle_position","lower") not in {"upper","middle","lower"}:
                 errors.append(f"المشهد {i}: موضع ترجمة غير مدعوم")
+            media_name=s.get("media_filename")
+            if media_name:
+                if not isinstance(media_name,str) or os.path.basename(media_name)!=media_name or media_name.rsplit(".",1)[-1].lower() not in {"png","jpg","jpeg","webp","mp4","mov"}:
+                    errors.append(f"المشهد {i}: مرجع الوسيط غير صالح")
+                try: media_timestamp=float(s.get("media_timestamp",0) or 0)
+                except (TypeError,ValueError): media_timestamp=-1
+                if not math.isfinite(media_timestamp) or media_timestamp<0 or media_timestamp>=86400:
+                    errors.append(f"المشهد {i}: زمن إطار الفيديو غير صالح")
             total+=max(0,duration)
             if len(str(s.get("caption",""))) > 100: warnings.append(f"المشهد {i}: النص الظاهر طويل")
             subtitle=str(s.get("subtitle") or narration)

@@ -15,8 +15,8 @@ from engine.logging_setup import configure_logging
 
 app=Flask(__name__)
 ROOT=os.path.dirname(os.path.dirname(__file__))
-OUT=os.path.join(ROOT,"output")
-UPLOADS=os.path.join(ROOT,"uploads")
+OUT=os.path.abspath(os.environ.get("STUDIO_OUT",os.path.join(ROOT,"output")))
+UPLOADS=os.path.abspath(os.environ.get("STUDIO_UPLOADS",os.path.join(ROOT,"uploads")))
 os.makedirs(OUT,exist_ok=True); os.makedirs(UPLOADS,exist_ok=True)
 app.config["MAX_CONTENT_LENGTH"]=250*1024*1024
 store=Store()

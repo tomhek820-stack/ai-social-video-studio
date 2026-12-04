@@ -1,5 +1,6 @@
 import os, sys, json, uuid, threading, mimetypes, shutil, subprocess
 from io import BytesIO
+import zipfile, stat
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 from flask import Flask, request, jsonify, send_from_directory, send_file, render_template_string
 from werkzeug.utils import secure_filename
@@ -240,6 +241,92 @@ def project_detail(project_id):
         report=validate_project(data)
         if not report["ok"]: return jsonify(error="بيانات المشاهد غير صالحة",report=report),400
     store.save_project(data,project_id); return jsonify(saved=True)
+
+@app.get("/api/projects/<project_id>/export")
+def export_project(project_id):
+    project=store.get_project(project_id)
+    if not project: return _json_error("المشروع غير موجود",404)
+    data=project["data"]
+    buffer=BytesIO()
+    try:
+        with zipfile.ZipFile(buffer,"w",compression=zipfile.ZIP_DEFLATED) as archive:
+            archive.writestr("project.json",json.dumps(data,ensure_ascii=False,indent=2))
+            included=set()
+            for scene in data.get("scenes",[]):
+                filename=scene.get("media_filename")
+                if not filename or filename in included: continue
+                if filename!=secure_filename(filename): raise ValueError("مرجع وسيط غير صالح")
+                path=os.path.join(UPLOADS,filename)
+                if not os.path.isfile(path): raise ValueError("ملف وسيط مفقود: "+filename)
+                archive.write(path,"media/"+filename)
+                sidecar=path+".json"
+                if os.path.isfile(sidecar): archive.write(sidecar,"media/"+filename+".json")
+                included.add(filename)
+        buffer.seek(0)
+        return send_file(buffer,mimetype="application/zip",as_attachment=True,download_name="studio-project-"+project_id+".zip")
+    except Exception as exc:
+        return _json_error("تعذر تصدير المشروع: "+str(exc),400)
+
+@app.post("/api/projects/import")
+def import_project():
+    upload=request.files.get("file")
+    if not upload or not upload.filename or not upload.filename.lower().endswith(".zip"):
+        return _json_error("اختر ملف مشروع ZIP")
+    raw=upload.read()
+    if len(raw)>250*1024*1024: return _json_error("حجم حزمة المشروع يتجاوز 250MB")
+    saved=[]
+    try:
+        with zipfile.ZipFile(BytesIO(raw)) as archive:
+            entries=archive.infolist()
+            if len(entries)>100: raise ValueError("عدد ملفات الحزمة كبير")
+            total=sum(entry.file_size for entry in entries)
+            if total>250*1024*1024: raise ValueError("الحجم بعد فك الضغط يتجاوز 250MB")
+            for entry in entries:
+                name=entry.filename
+                mode=entry.external_attr>>16
+                if name.startswith("/") or "\\" in name or ".." in name.split("/") or stat.S_ISLNK(mode):
+                    raise ValueError("مسار غير آمن داخل الحزمة")
+                if name not in {"project.json"} and not (name.startswith("media/") and name.count("/")==1):
+                    raise ValueError("الحزمة تحتوي مسارًا غير مسموح")
+            data=json.loads(archive.read("project.json").decode("utf-8"))
+            report=validate_project(data)
+            if not report["ok"]: raise ValueError("بيانات المشروع غير صالحة: "+"; ".join(report["errors"]))
+            mapping={}
+            for entry in entries:
+                name=entry.filename
+                if not name.startswith("media/") or name.endswith(".json"): continue
+                filename=name.split("/",1)[1]
+                ext=filename.rsplit(".",1)[-1].lower() if "." in filename else ""
+                if filename!=secure_filename(filename) or ext not in {"png","jpg","jpeg","webp"}:
+                    raise ValueError("وسيط غير مسموح")
+                content=archive.read(name)
+                if len(content)>250*1024*1024: raise ValueError("ملف وسيط كبير")
+                stream=BytesIO(content)
+                if not _valid_upload_signature(stream,ext): raise ValueError("توقيع صورة غير صالح")
+                new_name=uuid.uuid4().hex+"."+ext
+                new_path=os.path.join(UPLOADS,new_name)
+                with open(new_path,"wb") as target: target.write(content)
+                _verify_media_file(new_path,ext)
+                saved.append(new_path)
+                mapping[filename]=new_name
+                meta_name=name+".json"
+                try: meta=json.loads(archive.read(meta_name).decode("utf-8"))
+                except KeyError: meta={"license":"مستوردة — المصدر الأصلي غير مرفق"}
+                meta.update({"filename":new_name,"original_name":meta.get("original_name",filename),
+                             "size":len(content),"mime":mimetypes.guess_type(filename)[0] or "image/"+ext})
+                with open(new_path+".json","w",encoding="utf-8") as target: json.dump(meta,target,ensure_ascii=False)
+                saved.append(new_path+".json")
+            for scene in data.get("scenes",[]):
+                old=scene.get("media_filename")
+                if old:
+                    if old not in mapping: raise ValueError("حزمة المشروع لا تحتوي صورة المشهد: "+old)
+                    scene["media_filename"]=mapping[old]
+            project_id=store.save_project(data)
+            return jsonify(id=project_id,imported_media=len(mapping)),201
+    except Exception as exc:
+        for path in saved:
+            if os.path.exists(path): os.remove(path)
+        return _json_error("تعذر استيراد المشروع: "+str(exc),400)
 
 @app.post("/api/projects/<project_id>/duplicate")
 def duplicate_project(project_id):

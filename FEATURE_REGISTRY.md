@@ -57,8 +57,8 @@ Every original mission item is retained below and assigned an evidence-based sta
 - [TESTED] Audio stream verification for mixed audio output.
 
 ## I. Infrastructure
-- [TESTED] SQLite projects/jobs, persistence, progress, restart recovery, retry and cooperative cancellation.
-- [PARTIAL] Cancellation cannot interrupt an FFmpeg encode already running.
+- [TESTED] SQLite projects/jobs, persistence, progress, restart recovery, retry and persistent job history.\n- [IN_PROGRESS] Active FFmpeg cancellation — subprocess termination and timeout handling implemented; new process-kill test awaiting CI.
+- [IN_PROGRESS] Active encode cancellation is implemented in code; automated process termination test is awaiting CI.
 - [PARTIAL] Logging persists job errors; structured rotating log files pending.
 - [TESTED] Health endpoint and local resource monitoring.
 

@@ -113,7 +113,7 @@ class QualityTests(unittest.TestCase):
         from PIL import Image, ImageChops
         from engine.renderer import render_scene_preview
         scene=make_project("طبقة SVG",15)["scenes"][0]
-        scene["svg_overlay"]='<svg viewBox="0 0 1080 1920"><rect x="120" y="260" width="420" height="180" rx="20" fill="#ff3333"/><circle cx="760" cy="350" r="100" fill="#00e5ff" opacity="0.8"/></svg>'
+        scene["svg_overlay"]='<svg viewBox="0 0 1080 1920"><rect x="120" y="260" width="420" height="180" rx="20" fill="#ff3333"/><circle cx="760" cy="350" r="100" fill="#00e5ff" opacity="0.8"/><polygon points="120,600 340,520 420,760" fill="#ffdc5a"/></svg>'
         with_overlay=Image.open(BytesIO(render_scene_preview(scene,0))).convert("RGB")
         scene["svg_overlay"]=""
         without_overlay=Image.open(BytesIO(render_scene_preview(scene,0))).convert("RGB")

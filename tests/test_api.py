@@ -45,6 +45,10 @@ class ApiTests(unittest.TestCase):
         self.assertIn("refreshJobs",response.get_data(as_text=True))
         self.assertIn("appendAudioMixer(job.id,audioPanel)",response.get_data(as_text=True))
         self.assertIn("function appendAudioMixer(id,container=notice)",response.get_data(as_text=True))
+        self.assertIn('id="tts-form"',response.get_data(as_text=True))
+        self.assertIn("api('/api/audio/synthesize'",response.get_data(as_text=True))
+        self.assertIn("container.appendChild(form)",response.get_data(as_text=True))
+        self.assertIn("narration_asset",response.get_data(as_text=True))
         self.assertIn("function updateJobHistoryStatus(job)",response.get_data(as_text=True))
         self.assertIn("متابعة هذه المهمة",response.get_data(as_text=True))
 
@@ -208,6 +212,33 @@ class ApiTests(unittest.TestCase):
                 server.UPLOADS,server.OUT=old_uploads,old_out
 
     @unittest.skipUnless(shutil.which("ffmpeg") and shutil.which("ffprobe"),"FFmpeg/ffprobe unavailable")
+    @unittest.skipUnless(shutil.which("espeak-ng") or shutil.which("espeak"),"local eSpeak engine unavailable")
+    def test_local_tts_asset_is_saved_and_selected_by_audio_mixer(self):
+        if "ar" not in server.discover_audio().get("arabic_voice_ids",[]):
+            self.skipTest("No installed Arabic eSpeak voice")
+        with tempfile.TemporaryDirectory() as media_dir,tempfile.TemporaryDirectory() as output_dir:
+            old_uploads,old_out=server.UPLOADS,server.OUT
+            server.UPLOADS,server.OUT=media_dir,output_dir
+            try:
+                generated=self.client.post("/api/audio/synthesize",json={"text":"هذا اختبار صوت عربي محلي داخل الاستوديو","speed":155,"pitch":50})
+                self.assertEqual(generated.status_code,201,generated.get_json())
+                asset=generated.get_json()["asset"]
+                audio_path=os.path.join(media_dir,asset["filename"])
+                self.assertTrue(os.path.isfile(audio_path))
+                self.assertEqual(self.client.get(generated.get_json()["preview_url"]).status_code,200)
+                pid=server.store.save_project({"title":"دمج التعليق المحلي"})
+                job_id="localttsjob123"
+                folder=os.path.join(output_dir,job_id);os.makedirs(folder)
+                server.store.create_job(job_id,project_id=pid,output_dir=folder)
+                server.store.update_job(job_id,status="done",progress=100)
+                video=os.path.join(folder,"final.mp4")
+                subprocess.run(["ffmpeg","-y","-f","lavfi","-i","color=c=navy:s=320x240:r=24:d=4","-c:v","libx264","-pix_fmt","yuv420p",video],check=True,capture_output=True,timeout=30)
+                mixed=self.client.post(f"/api/jobs/{job_id}/mix-audio",data={"narration_asset":asset["filename"]})
+                self.assertEqual(mixed.status_code,200,mixed.get_json())
+                self.assertTrue(mixed.get_json()["has_audio"])
+            finally:
+                server.UPLOADS,server.OUT=old_uploads,old_out
+
     def test_audio_mix_api_replaces_video_only_after_validation(self):
         with tempfile.TemporaryDirectory() as out:
             old_out=server.OUT; server.OUT=out

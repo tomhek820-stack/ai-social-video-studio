@@ -33,6 +33,10 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(project["profile"],"square")
         self.assertEqual(project["brief"],"رسالة الفيديو التعليمية")
         self.assertEqual(project["references"],["https://example.org/reference"])
+        preview=self.client.get(f"/api/projects/{pid}/scenes/0/preview")
+        self.assertEqual(preview.status_code,200)
+        self.assertEqual(preview.mimetype,"image/jpeg")
+        self.assertTrue(preview.data.startswith(b"\\xff\\xd8"))
         original_count=len(project["scenes"])
         scene={"duration":2,"narration":"مشهد إضافي","visual":"رسم تجريدي","caption":"إضافة"}
         added=self.client.post("/api/projects/"+pid+"/scenes",json=scene)

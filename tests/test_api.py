@@ -85,6 +85,28 @@ class ApiTests(unittest.TestCase):
         response=self.client.get("/download/abcdef123456/private.db")
         self.assertEqual(response.status_code,400)
 
+    def test_storage_cleanup_removes_only_known_temporary_render_files(self):
+        with tempfile.TemporaryDirectory() as output_dir:
+            old_out=server.OUT;server.OUT=output_dir
+            try:
+                project_id=server.store.save_project({"title":"حماية ملفات المشروع"})
+                job_id="cleanupjob123"
+                folder=os.path.join(output_dir,job_id);os.makedirs(folder)
+                server.store.create_job(job_id,project_id=project_id,output_dir=folder)
+                server.store.update_job(job_id,status="done",progress=100)
+                for name in ("scene_0.jpg","title_0.png","clip_0.mp4","list.txt","final.mp4","script.json","quality.json"):
+                    with open(os.path.join(folder,name),"wb") as stream:stream.write(b"temporary-or-final")
+                response=self.client.post("/api/storage/cleanup")
+                self.assertEqual(response.status_code,200,response.get_json())
+                self.assertEqual(response.get_json()["removed_files"],4)
+                for name in ("final.mp4","script.json","quality.json"):
+                    self.assertTrue(os.path.isfile(os.path.join(folder,name)))
+                for name in ("scene_0.jpg","title_0.png","clip_0.mp4","list.txt"):
+                    self.assertFalse(os.path.exists(os.path.join(folder,name)))
+            finally:
+                server.OUT=old_out
+
+
     @unittest.skipUnless(shutil.which("ffmpeg") and shutil.which("ffprobe"),"FFmpeg/ffprobe unavailable")
     def test_video_upload_frame_preview_project_roundtrip_and_real_mp4_render(self):
         with tempfile.TemporaryDirectory() as media_dir, tempfile.TemporaryDirectory() as output_dir, tempfile.TemporaryDirectory() as source_dir:

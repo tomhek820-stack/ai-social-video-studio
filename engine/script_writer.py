@@ -83,8 +83,11 @@ def make_project(topic,duration=60,style="documentary",brief="",research_notes="
         })
     hashtags=["#"+tag for tag in ["صناعة_المحتوى","فيديو_عربي",""+re.sub(r"\s+","_",title)[:24]]]
     description=f"شرح عربي تمهيدي حول {title}. أُنشئ النص بقوالب محلية قابلة للتحرير، وليس عبر نموذج ذكاء اصطناعي متصل."
+    refs=[str(item).strip()[:500] for item in (references or []) if str(item).strip()][:30]
     return {
-        "title":title,"topic":title,"duration":duration,"style":style,"language":"ar",
+        "title":title,"topic":title,"brief":str(brief)[:2000],
+        "research_notes":str(research_notes)[:8000],"references":refs,
+        "duration":duration,"style":style,"language":"ar",
         "generation_method":"deterministic_local_templates","hook":hook,
         "script":"\n\n".join(scene["narration"] for scene in scenes),
         "description":description,"hashtags":hashtags,

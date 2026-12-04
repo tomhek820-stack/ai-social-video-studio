@@ -143,6 +143,36 @@ def _run_job(job_id,project,cancel_event=None):
     finally:
         CANCEL_EVENTS.pop(job_id,None)
 
+def _system_health():
+    disk=shutil.disk_usage(ROOT)
+    ram_available=None
+    try:
+        with open("/proc/meminfo",encoding="ascii") as stream:
+            for line in stream:
+                if line.startswith("MemAvailable:"):
+                    ram_available=int(line.split()[1])//1024
+                    break
+    except (OSError,ValueError):
+        try: ram_available=(os.sysconf("SC_AVPHYS_PAGES")*os.sysconf("SC_PAGE_SIZE"))//(1024*1024)
+        except (ValueError,OSError,AttributeError): pass
+    tools={"ffmpeg":shutil.which("ffmpeg"),"ffprobe":shutil.which("ffprobe")}
+    database_ok=True
+    try: store.list_projects(1)
+    except Exception: database_ok=False
+    return {"ok":bool(tools["ffmpeg"] and tools["ffprobe"] and database_ok and disk.free>256*1024*1024),
+            "tools":tools,"database":database_ok,"storage_free_mb":disk.free//(1024*1024),
+            "storage_total_mb":disk.total//(1024*1024),"ram_available_mb":ram_available,
+            "low_memory":ram_available is not None and ram_available<512}
+
+@app.get("/health")
+def health():
+    status=_system_health()
+    return jsonify(status),200 if status["ok"] else 503
+
+@app.get("/api/system/health")
+def system_health():
+    return jsonify(_system_health())
+
 @app.get("/")
 def home(): return render_template_string(PAGE)
 

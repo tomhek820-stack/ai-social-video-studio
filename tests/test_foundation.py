@@ -70,6 +70,33 @@ class QualityTests(unittest.TestCase):
         scene.update(subtitle_outline_width=4)
         self.assertTrue(validate_project(project)["ok"])
 
+    def test_svg_vector_overlay_changes_real_scene_preview_pixels(self):
+        from io import BytesIO
+        from PIL import Image, ImageChops
+        from engine.renderer import render_scene_preview
+        scene=make_project("طبقة SVG",15)["scenes"][0]
+        scene["svg_overlay"]='<svg viewBox="0 0 1080 1920"><rect x="120" y="260" width="420" height="180" rx="20" fill="#ff3333"/><circle cx="760" cy="350" r="100" fill="#00e5ff" opacity="0.8"/></svg>'
+        with_overlay=Image.open(BytesIO(render_scene_preview(scene,0))).convert("RGB")
+        scene["svg_overlay"]=""
+        without_overlay=Image.open(BytesIO(render_scene_preview(scene,0))).convert("RGB")
+        diff=ImageChops.difference(with_overlay,without_overlay).convert("L")
+        self.assertIsNotNone(diff.crop((80,220,900,500)).getbbox())
+        self.assertGreater(with_overlay.getpixel((200,320))[0],with_overlay.getpixel((200,320))[1]*2)
+
+    def test_svg_overlay_rejects_active_content_external_resources_and_unsupported_shapes(self):
+        from engine.svg_overlay import parse_svg_overlay
+        unsafe=[
+            '<!DOCTYPE svg><svg viewBox="0 0 10 10"></svg>',
+            '<svg viewBox="0 0 10 10"><script>alert(1)</script></svg>',
+            '<svg viewBox="0 0 10 10"><image href="https://example.org/a.png"/></svg>',
+            '<svg viewBox="0 0 10 10"><path d="M0 0"/></svg>'
+        ]
+        for source in unsafe:
+            with self.subTest(source=source),self.assertRaises(ValueError):parse_svg_overlay(source)
+        project=make_project("SVG غير آمن",15)
+        project["scenes"][0]["svg_overlay"]=unsafe[1]
+        self.assertFalse(validate_project(project)["ok"])
+
     def test_valid_generated_project(self):
         self.assertTrue(validate_project(make_project("موضوع عربي",30))["ok"])
     def test_invalid_scene_is_reported(self):
@@ -168,7 +195,9 @@ class RenderIntegrationTests(unittest.TestCase):
             for scene in project["scenes"]: scene["duration"]=2
             project["scenes"][1]["camera_movement"]="pan_left"
             project["scenes"][2]["camera_movement"]="pan_right"
-            project["scenes"][0].update(subtitle_color="cyan",subtitle_font_size=44,subtitle_bg_opacity=120,subtitle_outline_width=4)
+            project["scenes"][0].update(subtitle_color="cyan",subtitle_font_size=44,subtitle_bg_opacity=120,subtitle_outline_width=4,
+                svg_overlay='<svg viewBox="0 0 1080 1920"><rect x="120" y="260" width="420" height="180" fill="#ff3333"/></svg>',
+                camera_movement="static")
             path=render(project,d)
             self.assertTrue(os.path.getsize(path)>1000)
             report=probe_media(path)

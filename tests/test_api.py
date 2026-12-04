@@ -54,6 +54,7 @@ class ApiTests(unittest.TestCase):
         from engine.script_writer import make_project
         with tempfile.TemporaryDirectory() as output_dir:
             old_out=server.OUT;server.OUT=output_dir
+            job_id=None;rerender_id=None
             try:
                 project=make_project("إعادة إنتاج المشروع",15)
                 project["scenes"]=project["scenes"][:1]
@@ -79,9 +80,11 @@ class ApiTests(unittest.TestCase):
                 with patch("app.server.threading.Thread.start"):
                     rerender=self.client.post(f"/api/projects/{project_id}/render")
                     self.assertEqual(rerender.status_code,202,rerender.get_json())
-                    self.assertNotEqual(rerender.get_json()["job_id"],job_id)
+                    rerender_id=rerender.get_json()["job_id"]
+                    self.assertNotEqual(rerender_id,job_id)
             finally:
-                for key in list(server.CANCEL_EVENTS): server.CANCEL_EVENTS.pop(key,None)
+                if job_id: server.CANCEL_EVENTS.pop(job_id,None)
+                if rerender_id: server.CANCEL_EVENTS.pop(rerender_id,None)
                 server.OUT=old_out
 
     def test_project_create_edit_duplicate_delete_and_storyboard(self):

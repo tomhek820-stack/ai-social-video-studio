@@ -8,8 +8,8 @@
 
 - Repository: tomhek820-stack/ai-social-video-studio
 - Branch: codex/mission-foundation
-- Verified code commit: 0ebeb69b60ff346d735fb208b9d97c343c0e5096
-- GitHub Actions run: 47433386847 — SUCCESS
+- Verified code commit: df79bd657b57198970f183a55678c7e5d90d441c
+- GitHub Actions run: 47434080227 — SUCCESS
 - Python compilation: PASS
 - Automated tests: 25 passed in 9.677 seconds
 - Real MP4 output: PASS
@@ -23,7 +23,7 @@
 
 - Arabic RTL dashboard, script editor, content brief and source notes.
 - SQLite project and job persistence.
-- Storyboard editing, duration timeline and generated scene previews.
+- Storyboard editing, duration timeline, generated scene previews and uploaded image backgrounds.
 - Validated media upload, attribution and replacement.
 - Original Pillow scenes, camera motion and three export profiles.
 - Arabic SRT and burned-in scene subtitles.

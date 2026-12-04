@@ -24,13 +24,15 @@ class ApiTests(unittest.TestCase):
 
     def test_project_create_edit_duplicate_delete_and_storyboard(self):
         with patch("app.server.threading.Thread.start"):
-            response=self.client.post("/api/projects",json={"topic":"اختبار واجهة","duration":30,"style":"education","profile":"square"})
+            response=self.client.post("/api/projects",json={"topic":"اختبار واجهة","duration":30,"style":"education","profile":"square","brief":"رسالة الفيديو التعليمية","research_notes":"ملاحظة موثقة","references":"https://example.org/reference"})
         self.assertEqual(response.status_code,202)
         payload=response.get_json()
         pid=payload["id"]
         self.assertEqual(self.client.get("/api/projects/"+pid).status_code,200)
         project=self.client.get("/api/projects/"+pid).get_json()["project"]["data"]
         self.assertEqual(project["profile"],"square")
+        self.assertEqual(project["brief"],"رسالة الفيديو التعليمية")
+        self.assertEqual(project["references"],["https://example.org/reference"])
         original_count=len(project["scenes"])
         scene={"duration":2,"narration":"مشهد إضافي","visual":"رسم تجريدي","caption":"إضافة"}
         added=self.client.post("/api/projects/"+pid+"/scenes",json=scene)

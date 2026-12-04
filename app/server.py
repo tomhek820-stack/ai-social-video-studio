@@ -89,11 +89,16 @@ function renderStoryboard(){
   Object.entries(fields).forEach(([key,label])=>{const l=document.createElement('label');l.textContent=label;const input=document.createElement('textarea');input.value=scene[key]||'';input.dataset.field=key;card.append(l,input)});
   const l=document.createElement('label');l.textContent='المدة بالثواني';const duration=document.createElement('input');duration.type='number';duration.min='1';duration.max='600';duration.value=scene.duration;duration.dataset.field='duration';card.append(l,duration);
   const cameraLabel=document.createElement('label');cameraLabel.textContent='حركة الكاميرا';const camera=document.createElement('select');camera.dataset.field='camera_movement';[['slow_zoom','تقريب بطيء'],['pan_left','تحريك لليسار'],['pan_right','تحريك لليمين'],['static','ثابت']].forEach(([value,label])=>{const option=document.createElement('option');option.value=value;option.textContent=label;camera.appendChild(option)});camera.value=scene.camera_movement||'slow_zoom';card.append(cameraLabel,camera);
-  const mediaLabel=document.createElement('label');mediaLabel.textContent='خلفية من مكتبة الصور';
+  const mediaLabel=document.createElement('label');mediaLabel.textContent='خلفية من مكتبة الصور والفيديو';
   const mediaSelect=document.createElement('select');mediaSelect.dataset.field='media_filename';
   const noMedia=document.createElement('option');noMedia.value='';noMedia.textContent='استخدم الخلفية الأصلية';mediaSelect.appendChild(noMedia);mediaSelect.value=scene.media_filename||'';
-  api('/api/media').then(result=>result.assets.filter(asset=>asset.mime.startsWith('image/')).forEach(asset=>{const option=document.createElement('option');option.value=asset.filename;option.textContent=asset.original_name;mediaSelect.appendChild(option);mediaSelect.value=scene.media_filename||''})).catch(()=>{});
-  card.append(mediaLabel,mediaSelect);
+  const timestampLabel=document.createElement('label');timestampLabel.textContent='موضع الإطار داخل الفيديو (بالثواني)';
+  const timestampInput=document.createElement('input');timestampInput.type='number';timestampInput.min='0';timestampInput.max='86400';timestampInput.step='0.1';timestampInput.value=scene.media_timestamp??0;timestampInput.dataset.field='media_timestamp';
+  const timestampWrap=document.createElement('div');timestampWrap.append(timestampLabel,timestampInput);
+  const syncTimestamp=()=>{const selected=mediaSelect.selectedOptions[0];timestampWrap.hidden=!(selected&&selected.dataset.kind==='video')};
+  mediaSelect.onchange=syncTimestamp;
+  api('/api/media').then(result=>result.assets.filter(asset=>asset.mime.startsWith('image/')||asset.mime.startsWith('video/')).forEach(asset=>{const option=document.createElement('option');option.value=asset.filename;option.textContent=(asset.mime.startsWith('video/')?'فيديو — ':'صورة — ')+asset.original_name;option.dataset.kind=asset.mime.startsWith('video/')?'video':'image';mediaSelect.appendChild(option);mediaSelect.value=scene.media_filename||'';syncTimestamp()})).catch(()=>{});
+  card.append(mediaLabel,mediaSelect,timestampWrap);
   const preview=document.createElement('img');preview.alt='معاينة المشهد '+(index+1);preview.hidden=true;preview.style.maxWidth='100%';preview.style.maxHeight='360px';
   const previewButton=document.createElement('button');previewButton.textContent='معاينة المشهد';previewButton.onclick=()=>{preview.src='/api/projects/'+activeProject.id+'/scenes/'+index+'/preview?t='+Date.now();preview.hidden=false};
   card.append(previewButton,preview);
@@ -110,7 +115,7 @@ function renderStoryboard(){
  });
  const add=document.createElement('button');add.textContent='إضافة مشهد';add.onclick=addScene;host.appendChild(add);
 }
-async function saveScene(index,card){try{const scene={...activeProject.data.scenes[index]};card.querySelectorAll('[data-field]').forEach(el=>scene[el.dataset.field]=el.dataset.field==='duration'?Number(el.value):el.value);await api('/api/projects/'+activeProject.id+'/scenes/'+index,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(scene)});await openProject(activeProject.id);notice.textContent='تم حفظ المشهد.'}catch(e){alert(e.message)}}
+async function saveScene(index,card){try{const scene={...activeProject.data.scenes[index]};card.querySelectorAll('[data-field]').forEach(el=>scene[el.dataset.field]=['duration','media_timestamp'].includes(el.dataset.field)?Number(el.value):el.value);await api('/api/projects/'+activeProject.id+'/scenes/'+index,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(scene)});await openProject(activeProject.id);notice.textContent='تم حفظ المشهد.'}catch(e){alert(e.message)}}
 async function moveScene(index,delta){try{const order=activeProject.data.scenes.map((_,i)=>i);[order[index],order[index+delta]]=[order[index+delta],order[index]];await api('/api/projects/'+activeProject.id+'/scenes/reorder',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({order})});await openProject(activeProject.id)}catch(e){alert(e.message)}}
 async function sceneAction(index,action){try{const method=action==='delete'?'DELETE':'POST';if(action==='delete'&&!confirm('حذف هذا المشهد؟'))return;await api('/api/projects/'+activeProject.id+'/scenes/'+index+(action==='duplicate'?'/duplicate':''),{method});await openProject(activeProject.id)}catch(e){alert(e.message)}}
 async function addScene(){try{await api('/api/projects/'+activeProject.id+'/scenes',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({duration:4,narration:'اكتب التعليق الصوتي',visual:'اكتب وصف المشهد',caption:'عنوان المشهد',style:activeProject.data.style||'documentary'})});await openProject(activeProject.id)}catch(e){alert(e.message)}}

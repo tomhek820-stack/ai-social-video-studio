@@ -118,6 +118,18 @@ refresh();refreshMedia();
 
 def _json_error(message,code=400): return jsonify(error=message),code
 
+def _resolve_scene_media(project):
+    for scene in project.get("scenes",[]):
+        filename=scene.get("media_filename")
+        if not filename: continue
+        if filename!=secure_filename(filename): raise ValueError("اسم وسيط المشهد غير صالح")
+        ext=filename.rsplit(".",1)[-1].lower() if "." in filename else ""
+        if ext not in {"png","jpg","jpeg","webp"}: raise ValueError("خلفية المشهد يجب أن تكون صورة")
+        path=os.path.realpath(os.path.join(UPLOADS,filename))
+        if os.path.commonpath([path,os.path.realpath(UPLOADS)])!=os.path.realpath(UPLOADS) or not os.path.isfile(path):
+            raise ValueError("صورة المشهد غير موجودة")
+        scene["_media_path"]=path
+
 def _run_job(job_id,project,cancel_event=None):
     folder=os.path.join(OUT,job_id)
     try:
@@ -314,7 +326,8 @@ def scene_preview(project_id,index):
     scenes=project["data"].get("scenes",[])
     if index<0 or index>=len(scenes): return _json_error("المشهد غير موجود",404)
     try:
-        preview=render_scene_preview(scenes[index],index,project["data"].get("profile","vertical"))
+        scene=dict(scenes[index]); _resolve_scene_media({"scenes":[scene]})
+        preview=render_scene_preview(scene,index,project["data"].get("profile","vertical"))
         return send_file(BytesIO(preview),mimetype="image/jpeg",max_age=0)
     except Exception as exc:
         return _json_error("تعذر إنشاء معاينة المشهد: "+str(exc),500)

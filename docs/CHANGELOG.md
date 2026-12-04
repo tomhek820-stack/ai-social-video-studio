@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-05 — SVG-backed two-layer parallax (46-test CI passed)
+- Added a parallax camera mode requiring a validated SVG foreground layer.
+- Background motion uses its own slow zoom while the transparent SVG layer is independently translated/scaled before title compositing.
+- Added an MP4 integration test that extracts two frames and verifies the foreground bounds move between timestamps.
+- Added cleanup coverage for temporary vector PNG frames.
+- GitHub Actions run 47443743353 passed 46 tests in 46.713 seconds.
+
 ## 2026-12-05 — SVG vector scene layers and process restart recovery (44-test CI passed)
 - Added a safe dependency-free SVG primitive renderer for per-scene rect, circle, ellipse, line, polygon and polyline layers.
 - Connected editable SVG source to the storyboard; vector overlays are composited in previews and final scene renders.

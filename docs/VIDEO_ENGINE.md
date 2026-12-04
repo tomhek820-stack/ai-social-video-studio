@@ -1,82 +1,27 @@
 # Video Engine Documentation
 
-## Current rendering pipeline
+## Rendering pipeline
+- Pillow draws original, deterministic graphic illustrations.
+- Arabic font discovery checks STUDIO_FONT, Android Noto fonts, Linux Noto fonts and DejaVu fallback.
+- arabic-reshaper and python-bidi provide connected Arabic glyphs and bidirectional display when installed.
+- FFmpeg creates zoom/pan-style scene clips and assembles H.264 MP4 with fast-start metadata.
+- The renderer serializes render calls because scene dimensions are shared module state.
 
-The current engine uses:
-- Pillow for graphic generation.
-- FFmpeg for video encoding.
-- Python for scene management.
+## Export profiles
+- vertical: 1080x1920
+- landscape: 1920x1080
+- square: 1080x1080
 
-## Scene generation
-
-Function:
-create_scene(scene, path, index)
-
-Location:
-engine/renderer.py
-
-Responsibilities:
-- Read scene title and visual description.
-- Detect basic visual themes using Arabic keywords.
-- Create a gradient background.
-- Draw topic-related illustrations.
-- Add Arabic title text.
-- Save a JPEG scene image.
-
-Supported theme heuristics currently include:
-- Ancient Egypt.
-- Space.
-- Sea.
-- Technology/city.
-- Generic scenes.
-
-These are illustrations, not photographic footage.
-
-## Animation
-
-Function:
-render(project, outdir)
-
-Current effects:
-- Slow zoom using FFmpeg zoompan.
-- Fade-in.
-- Fade-out.
-- H.264 encoding.
-- 30 FPS target.
-- 1080x1920 vertical output.
-
-## Concatenation
-
-Individual scene MP4 files are listed in list.txt and combined using FFmpeg concat demuxer.
+Quality presets choose FFmpeg preset/CRF combinations: draft (ultrafast / CRF 28), standard (veryfast / CRF 22), high (medium / CRF 18).
 
 ## Subtitles
+engine/subtitles.py produces UTF-8 SRT with scene-based timing. Burn-in is not yet enabled: do not confuse a downloadable SRT with embedded subtitles.
 
-engine/subtitles.py creates SRT files.
+## Audio
+engine/audio.py discovers local FFmpeg/ffprobe/Piper/eSpeak executables and Arabic voices exposed by eSpeak. The application does not claim TTS unless a voice is detected. mix_audio accepts user-provided narration and optional background music and creates an AAC audio stream; a complete timeline mixer UI and ducking/fade editor remain pending.
 
-Important:
-The current renderer does not burn subtitles into the final video and does not automatically mix narration.
+## Verification
+engine/quality.py validates project scenes and uses ffprobe to inspect actual MP4 streams, dimensions, codec and duration. Every completed render writes quality.json. The integration suite renders real MP4 files and probes all three aspect ratios.
 
-## Future engine requirements
-
-1. Implement scene-specific animation.
-2. Add cinematic camera movement.
-3. Add licensed image and footage management.
-4. Add Arabic font discovery and validation.
-5. Add local TTS integration.
-6. Add audio mixing.
-7. Add subtitle rendering and safe-area positioning.
-8. Add crossfade transitions.
-9. Add output validation using ffprobe.
-10. Add horizontal and square rendering presets.
-11. Add rendering progress and cancellation.
-12. Add configurable quality and encoding presets.
-
-## Output requirements
-
-Default target:
-- MP4
-- H.264
-- 1080x1920
-- 30 FPS
-
-Every successful render must be validated before being reported as complete.
+## Limitations
+Visual illustrations are not photorealistic. Device-specific Arabic font rendering still needs manual visual review. No remote AI API, hosted inference or API key is used.

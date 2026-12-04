@@ -1,17 +1,18 @@
 # Changelog
 
-## Autonomous implementation — production foundation
-- SQLite persistence for projects and render jobs, including interrupted-job recovery.
-- Arabic project dashboard, CRUD, duplicate and interactive storyboard scene editing.
-- Validated media upload, preview, attribution inventory and atomic replacement.
-- Deterministic Arabic script generation with style-specific scene arcs, descriptions, social description and hashtags.
-- Arabic font discovery, shaping and safe-area text wrapping.
-- Pillow/FFmpeg rendering for 9:16, 16:9 and 1:1 with draft/standard/high encoding profiles.
-- ffprobe validation and downloadable quality report.
-- Local audio engine discovery, user narration/music upload and verified AAC mixing.
-- Cooperative render cancellation, per-scene progress and retry endpoint.
-- Automated tests for persistence, APIs, upload security, real MP4 exports and audio mixing.
-- GitHub Actions CI for compilation and integration tests.
+## Autonomous implementation — local production foundation
+- Added SQLite persistence for projects and render jobs with interrupted-job recovery.
+- Added Arabic project dashboard, full-script editor and interactive storyboard scene operations.
+- Added media upload, content validation, preview, attribution and atomic replacement.
+- Added deterministic Arabic script templates with varied scene arcs, social description and hashtags.
+- Added Arabic font discovery, shaping and text wrapping.
+- Added original Pillow scene artwork and per-scene zoom/pan/static motion.
+- Added FFmpeg MP4 profiles for 9:16, 16:9 and 1:1 with quality presets.
+- Added SRT generation and ffprobe quality reports.
+- Added user narration/music upload, volume controls, AAC mixing and stream verification.
+- Added persistent render progress, cooperative cancellation and retry.
+- Added automated persistence, API, upload security, rendering profile and audio tests.
+- Added GitHub Actions compilation and integration workflow.
 
 ## Known limitations
-Burned-in subtitles, verified TTS synthesis, audio editing effects, public authentication and Android visual validation remain incomplete.
+Burned-in subtitles, verified local Arabic TTS, advanced audio effects, advanced motion graphics, public authentication and Android device-level visual QA remain incomplete.

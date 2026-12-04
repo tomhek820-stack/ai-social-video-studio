@@ -8,7 +8,8 @@ Every original mission item is retained below and assigned an evidence-based sta
 - [TESTED] Dashboard — tests/test_api.py.
 - [IMPLEMENTED] Navigation — responsive Arabic anchor navigation connected to creation, projects, history, settings and media sections; real browser interaction review pending.
 - [IMPLEMENTED] Settings — local browser-persisted default export profile and quality settings; real browser persistence review pending.
-- [TESTED] Project history/download center — persistent job history, status, timestamps and only existing whitelisted artifact links; CI run 47437346146.\n- [TESTED] Resume/cancel active jobs and reopen narration/music mixer from completed history cards after reload; CI run 47439858635 passed 37 tests.
+- [TESTED] Project history/download center — persistent job history, status, timestamps and only existing whitelisted artifact links; CI run 47437346146.
+- [TESTED] Resume/cancel active jobs and reopen narration/music mixer from completed history cards after reload; CI run 47439858635 passed 37 tests.
 - [TESTED] Error notifications — API errors and job errors surfaced in UI.
 - [IMPLEMENTED] First-run guidance — workflow hint and empty-project call to action are wired; browser walkthrough pending.
 
@@ -18,7 +19,8 @@ Every original mission item is retained below and assigned an evidence-based sta
 - [TESTED] Research notes and source references persist; factual content without sources warns users.
 
 ## C. Storyboard
-- [TESTED] Scene planning, editing, ordering, duplication, deletion, duration, narration and visual descriptions.\n- [TESTED] Save edited storyboard and render a new MP4 from the same project; actual MP4, persistence and duplicate-job guard passed in CI run 47439499715.
+- [TESTED] Scene planning, editing, ordering, duplication, deletion, duration, narration and visual descriptions.
+- [TESTED] Save edited storyboard and render a new MP4 from the same project; actual MP4, persistence and duplicate-job guard passed in CI run 47439499715.
 - [TESTED] Scene-to-scene crossfade — FFmpeg xfade render and duration integration test.
 - [TESTED] Camera movement — slow zoom, pan-left, pan-right and static.
 - [TESTED] Image backgrounds — uploaded image assigned to a scene and included in portable project export.
@@ -57,7 +59,8 @@ Every original mission item is retained below and assigned an evidence-based sta
 - [TESTED] Audio stream verification for mixed audio output.
 
 ## I. Infrastructure
-- [TESTED] SQLite projects/jobs, persistence, progress, restart recovery, retry and persistent job history.\n- [TESTED] Active FFmpeg cancellation — subprocess termination and timeout handling; test run 47437890475 passed.
+- [TESTED] SQLite projects/jobs, persistence, progress, restart recovery, retry and persistent job history.
+- [TESTED] Active FFmpeg cancellation — subprocess termination and timeout handling; test run 47437890475 passed.
 - [TESTED] Active encode cancellation terminates a real long-running subprocess; automated test run 47437890475 passed.
 - [TESTED] Structured rotating logs — bounded local RotatingFileHandler and failure diagnostics; rotation test passed in CI run 47438427758.
 - [TESTED] Health endpoint and local resource monitoring.
@@ -65,7 +68,7 @@ Every original mission item is retained below and assigned an evidence-based sta
 ## J. Delivery
 - [TESTED] Project ZIP export/import for referenced media.
 - [TESTED] MP4, SRT, script JSON and quality report download links are exposed from persistent history only when files exist and are whitelisted; browser download execution QA pending.
-- [PARTIAL] Download history and cleanup controls pending.
+- [TESTED] Persistent production history, resumable active jobs, completed-job audio mixer and whitelisted artifact links.\n- [PARTIAL] Retention policies, browser download execution QA and broader storage management remain pending.
 - [TESTED] Social descriptions, hashtags and project metadata.
 
 ## K. Quality

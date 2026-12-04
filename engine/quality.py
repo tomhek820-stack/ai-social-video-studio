@@ -25,6 +25,8 @@ def validate_project(project):
             try: duration=float(s.get("duration",0))
             except (TypeError,ValueError): duration=0
             if duration<=0 or duration>600: errors.append(f"المشهد {i}: مدة غير صالحة")
+            if s.get("camera_movement","slow_zoom") not in {"slow_zoom","pan_left","pan_right","static"}:
+                errors.append(f"المشهد {i}: حركة كاميرا غير مدعومة")
             total+=max(0,duration)
             if len(str(s.get("caption",""))) > 100: warnings.append(f"المشهد {i}: النص الظاهر طويل")
             subtitle=str(s.get("subtitle") or narration)

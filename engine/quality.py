@@ -28,6 +28,12 @@ def validate_project(project):
             if duration<=0 or duration>600: errors.append(f"المشهد {i}: مدة غير صالحة")
             if s.get("camera_movement","slow_zoom") not in {"slow_zoom","pan_left","pan_right","static"}:
                 errors.append(f"المشهد {i}: حركة كاميرا غير مدعومة")
+            if s.get("transition","cut") not in {"cut","crossfade"}:
+                errors.append(f"المشهد {i}: انتقال غير مدعوم")
+            try: transition_duration=float(s.get("transition_duration",0.6))
+            except (TypeError,ValueError): transition_duration=-1
+            if not math.isfinite(transition_duration) or not 0.1<=transition_duration<=1.5:
+                errors.append(f"المشهد {i}: مدة الانتقال يجب أن تكون بين 0.1 و1.5 ثانية")
             if s.get("subtitle_position","lower") not in {"upper","middle","lower"}:
                 errors.append(f"المشهد {i}: موضع ترجمة غير مدعوم")
             media_name=s.get("media_filename")

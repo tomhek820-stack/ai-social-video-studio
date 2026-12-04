@@ -49,24 +49,40 @@ class ApiTests(unittest.TestCase):
         self.assertIsInstance(report["storage_free_mb"],int)
         self.assertIsInstance(report["database"],bool)
 
+    @unittest.skipUnless(shutil.which("ffmpeg") and shutil.which("ffprobe"),"FFmpeg/ffprobe unavailable")
     def test_saved_project_can_be_rerendered_after_edits_and_rejects_duplicate_active_jobs(self):
         from engine.script_writer import make_project
-        project=make_project("إعادة إنتاج المشروع",15)
-        project_id=server.store.save_project(project)
-        with patch("app.server.threading.Thread.start"):
-            first=self.client.post(f"/api/projects/{project_id}/render")
-            self.assertEqual(first.status_code,202,first.get_json())
-            job_id=first.get_json()["job_id"]
-            duplicate=self.client.post(f"/api/projects/{project_id}/render")
-            self.assertEqual(duplicate.status_code,409)
-            server.store.update_job(job_id,status="done",progress=100)
-            edited=self.client.get(f"/api/projects/{project_id}").get_json()["project"]["data"]
-            edited["script"]="سيناريو معدل محفوظ"
-            edited["quality"]="draft"
-            self.assertEqual(self.client.put(f"/api/projects/{project_id}",json=edited).status_code,200)
-            rerender=self.client.post(f"/api/projects/{project_id}/render")
-            self.assertEqual(rerender.status_code,202,rerender.get_json())
-            self.assertNotEqual(rerender.get_json()["job_id"],job_id)
+        with tempfile.TemporaryDirectory() as output_dir:
+            old_out=server.OUT;server.OUT=output_dir
+            try:
+                project=make_project("إعادة إنتاج المشروع",15)
+                project["scenes"]=project["scenes"][:1]
+                project["scenes"][0]["duration"]=2
+                project["duration"]=2;project["quality"]="draft"
+                project_id=server.store.save_project(project)
+                with patch("app.server.threading.Thread.start"):
+                    first=self.client.post(f"/api/projects/{project_id}/render")
+                    self.assertEqual(first.status_code,202,first.get_json())
+                    job_id=first.get_json()["job_id"]
+                    duplicate=self.client.post(f"/api/projects/{project_id}/render")
+                    self.assertEqual(duplicate.status_code,409)
+                server._run_job(job_id,project,server.CANCEL_EVENTS[job_id])
+                completed=server.store.get_job(job_id)
+                self.assertEqual(completed["status"],"done",completed.get("error"))
+                final=os.path.join(output_dir,job_id,"final.mp4")
+                report=server.probe_media(final)
+                self.assertTrue(report["ok"],report)
+                edited=server.store.get_project(project_id)["data"]
+                edited["script"]="سيناريو معدل محفوظ"
+                edited["quality"]="draft"
+                self.assertEqual(self.client.put(f"/api/projects/{project_id}",json=edited).status_code,200)
+                with patch("app.server.threading.Thread.start"):
+                    rerender=self.client.post(f"/api/projects/{project_id}/render")
+                    self.assertEqual(rerender.status_code,202,rerender.get_json())
+                    self.assertNotEqual(rerender.get_json()["job_id"],job_id)
+            finally:
+                for key in list(server.CANCEL_EVENTS): server.CANCEL_EVENTS.pop(key,None)
+                server.OUT=old_out
 
     def test_project_create_edit_duplicate_delete_and_storyboard(self):
         with patch("app.server.threading.Thread.start"):

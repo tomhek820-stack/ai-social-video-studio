@@ -4,6 +4,8 @@ The Flask app binds to 127.0.0.1 by default.
 
 | Method | Route | Purpose |
 |---|---|---|
+| GET | /health | Readiness status |
+| GET | /api/system/health | Local tools, database, storage and RAM |
 | GET | /api/projects | List saved projects |
 | POST | /api/projects | Create project and start render |
 | GET/PUT/DELETE | /api/projects/{id} | Read, update or delete project |

@@ -10,11 +10,12 @@ Statuses are evidence-based. IMPLEMENTED means code exists; TESTED requires a pa
 | Factual content quality warning | TESTED | News/facts without references receive warnings |
 | Project persistence / CRUD / duplication | TESTED | SQLite and API tests |
 | Script editor and storyboard | TESTED | Script editing, scene add/edit/reorder/duplicate/delete |
-| Scene timeline and preview | TESTED | Duration-weighted timeline and actual Pillow JPEG preview |
+| Scene timeline, drag/drop and preview | IMPLEMENTED | Duration-weighted timeline, drag/drop and keyboard reordering wired to reorder API; browser interaction QA pending |
 | Media library and image scene backgrounds | TESTED | Upload, preview, attribution, replacement and image assignment |
-| Video scene backgrounds | IN_PROGRESS | Video upload already validated; scene frame extraction at a chosen timestamp, preview and render implemented; CI verification pending |
-| Portable project ZIP export/import | TESTED | Project and referenced media roundtrip |
+| Video scene backgrounds | TESTED | Timestamp-based FFmpeg frame extraction, preview, project ZIP roundtrip and actual MP4 render; 29-test CI run 47436591946 |
+| Portable project ZIP export/import | TESTED | Project and referenced image/video roundtrip |
 | Original graphic scenes and camera movement | TESTED | Pillow illustrations; zoom, pan-left, pan-right and static |
+| Scene-to-scene crossfade | TESTED | FFmpeg xfade render and output-duration assertion in 29-test CI run 47436591946 |
 | Vertical / landscape / square MP4 | TESTED | 1080x1920, 1920x1080 and 1080x1080 |
 | Draft / standard / high encoding | IMPLEMENTED | Configurable FFmpeg preset and CRF; full profile matrix pending |
 | MP4 quality assurance | TESTED | ffprobe stream, dimensions, codec and duration |

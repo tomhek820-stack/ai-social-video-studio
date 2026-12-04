@@ -113,6 +113,82 @@ def duplicate_project(project_id):
     data=p["data"]; data["title"]=str(data.get("title","مشروع"))+" — نسخة"
     return jsonify(id=store.save_project(data)),201
 
+@app.post("/api/projects/<project_id>/scenes")
+def add_scene(project_id):
+    p=store.get_project(project_id)
+    if not p: return _json_error("المشروع غير موجود",404)
+    scene=request.get_json(silent=True)
+    if not isinstance(scene,dict): return _json_error("بيانات المشهد غير صالحة")
+    scenes=p["data"].setdefault("scenes",[])
+    scene=dict(scene); scene["number"]=len(scenes)+1
+    scenes.append(scene)
+    report=validate_project(p["data"])
+    if not report["ok"]: return jsonify(error="المشهد غير صالح",report=report),400
+    store.save_project(p["data"],project_id)
+    return jsonify(scene=scene,index=len(scenes)-1),201
+
+@app.put("/api/projects/<project_id>/scenes/<int:index>")
+def edit_scene(project_id,index):
+    p=store.get_project(project_id)
+    if not p: return _json_error("المشروع غير موجود",404)
+    scenes=p["data"].get("scenes",[])
+    if index<0 or index>=len(scenes): return _json_error("المشهد غير موجود",404)
+    scene=request.get_json(silent=True)
+    if not isinstance(scene,dict): return _json_error("بيانات المشهد غير صالحة")
+    scene["number"]=index+1; scenes[index]=scene
+    report=validate_project(p["data"])
+    if not report["ok"]: return jsonify(error="المشهد غير صالح",report=report),400
+    store.save_project(p["data"],project_id)
+    return jsonify(saved=True,scene=scene)
+
+@app.post("/api/projects/<project_id>/scenes/reorder")
+def reorder_scenes(project_id):
+    p=store.get_project(project_id)
+    if not p: return _json_error("المشروع غير موجود",404)
+    order=(request.get_json(silent=True) or {}).get("order")
+    scenes=p["data"].get("scenes",[])
+    if not isinstance(order,list) or len(order)!=len(scenes) or sorted(order)!=list(range(len(scenes))):
+        return _json_error("ترتيب المشاهد يجب أن يحتوي كل فهرس مرة واحدة")
+    p["data"]["scenes"]=[scenes[i] for i in order]
+    for i,scene in enumerate(p["data"]["scenes"],1): scene["number"]=i
+    store.save_project(p["data"],project_id)
+    return jsonify(saved=True,scenes=p["data"]["scenes"])
+
+@app.post("/api/projects/<project_id>/scenes/<int:index>/duplicate")
+def duplicate_scene(project_id,index):
+    p=store.get_project(project_id)
+    if not p: return _json_error("المشروع غير موجود",404)
+    scenes=p["data"].get("scenes",[])
+    if index<0 or index>=len(scenes): return _json_error("المشهد غير موجود",404)
+    copied=dict(scenes[index]); copied["number"]=index+2
+    scenes.insert(index+1,copied)
+    for i,scene in enumerate(scenes,1): scene["number"]=i
+    store.save_project(p["data"],project_id)
+    return jsonify(saved=True,index=index+1),201
+
+@app.delete("/api/projects/<project_id>/scenes/<int:index>")
+def delete_scene(project_id,index):
+    p=store.get_project(project_id)
+    if not p: return _json_error("المشروع غير موجود",404)
+    scenes=p["data"].get("scenes",[])
+    if index<0 or index>=len(scenes): return _json_error("المشهد غير موجود",404)
+    if len(scenes)==1: return _json_error("لا يمكن حذف آخر مشهد")
+    scenes.pop(index)
+    for i,scene in enumerate(scenes,1): scene["number"]=i
+    store.save_project(p["data"],project_id)
+    return jsonify(saved=True,scene_count=len(scenes))
+
+@app.get("/api/media")
+def list_media():
+    assets=[]
+    for name in os.listdir(UPLOADS):
+        if not name.endswith(".json"): continue
+        try:
+            with open(os.path.join(UPLOADS,name),encoding="utf-8") as f: assets.append(json.load(f))
+        except (OSError,ValueError): continue
+    assets.sort(key=lambda item:item.get("filename",""))
+    return jsonify(assets=assets)
+
 @app.get("/api/jobs/<job_id>")
 def job_status(job_id):
     j=store.get_job(job_id)

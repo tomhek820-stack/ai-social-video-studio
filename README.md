@@ -3,7 +3,7 @@
 Arabic-first, mobile-oriented local video production studio.
 
 ## Current capabilities
-- Arabic RTL dashboard, persistent SQLite projects/jobs, script editor and storyboard.
+- Arabic RTL dashboard with responsive section navigation and browser-local export preferences, persistent SQLite projects/jobs, script editor and storyboard.
 - User-supplied content brief, research notes and source references; factual projects warn when references are missing.
 - Deterministic Arabic scripts, hooks, scene plans, descriptions and hashtags (not LLM inference).
 - Scene timeline, real Pillow scene previews, camera controls and editable subtitles.

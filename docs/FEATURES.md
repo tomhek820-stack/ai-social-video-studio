@@ -18,7 +18,7 @@ Statuses are evidence-based. IMPLEMENTED means code exists; TESTED requires a pa
 | Scene-to-scene crossfade | TESTED | FFmpeg xfade render and output-duration assertion; CI run 47436591946 |
 | Animated titles and lower thirds | TESTED | Separate transparent title layer, slide-up/fade/static modes and editable lower-third text; real MP4 test in 31-test CI run 47437059278 |
 | Vertical / landscape / square MP4 | TESTED | 1080x1920, 1920x1080 and 1080x1080 |
-| Draft / standard / high encoding | IMPLEMENTED | Configurable FFmpeg preset and CRF; full profile matrix pending |
+| Draft / standard / high encoding | TESTED | All three presets produced verified H.264 MP4 in CI run 47438771448 (36 tests) |
 | MP4 quality assurance | TESTED | ffprobe stream, dimensions, codec and duration |
 | SRT and burned-in subtitles | IMPLEMENTED | Editable Arabic text, shaping, background panel and positions; human visual review pending |
 | Local TTS discovery | PARTIAL | Detects local binaries/voices; no bundled synthesis |

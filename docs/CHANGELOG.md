@@ -1,13 +1,20 @@
 # Changelog
 
+## 2026-12-05 — Animated title and lower-third compositor (CI pending)
+- Added a separate transparent Pillow title/lower-third layer so the title can animate independently from camera movement.
+- Added per-scene slide-up, fade and static title animation modes.
+- Added editable lower-third kicker text and opening-scene title defaults.
+- Integrated title overlays into still previews and actual FFmpeg scene encoding.
+- Added a real-MP4 integration test and editor wiring assertions.
+- No external APIs or API keys.
+
 ## 2026-12-05 — Video backgrounds, crossfades and timeline controls
-- Storyboard media picker now supports uploaded videos as scene backgrounds with a per-scene timestamp.
-- FFmpeg extracts a single verified frame locally; previews and final renders use the same extracted frame.
-- Portable project ZIP now preserves referenced video assets and their timestamps.
-- Added real FFmpeg crossfade transitions between scenes while preserving cut transitions and legacy fade project values.
-- Added draggable and keyboard-operable timeline reordering, connected to the persistent scene reorder API.
+- Storyboard media picker supports uploaded videos as scene backgrounds with a per-scene timestamp.
+- FFmpeg extracts a verified frame locally; previews and final renders use the same extracted frame.
+- Portable project ZIP preserves referenced video assets and timestamps.
+- Added real FFmpeg crossfade transitions between scenes while preserving hard cuts and legacy fade project values.
+- Added draggable and keyboard-operable timeline reordering connected to the persistent scene reorder API.
 - Added integration tests for video upload/preview/project roundtrip/final MP4 and crossfade timing.
-- Zero external AI APIs and no API keys.
 
 ## Autonomous implementation — local production foundation
 - Added SQLite persistence for projects/jobs and interrupted-job recovery.
@@ -26,4 +33,4 @@
 - Added automated persistence, API, media, subtitle, rendering, audio, CLI and health tests.
 
 ## Remaining limitations
-Browser/device drag/drop review, human subtitle visual review, verified local Arabic TTS, animated typography/lower thirds/parallax, hard cancellation during FFmpeg encoding, public authentication and Android device-level QA remain incomplete.
+Animated title CI verification, browser/device drag/drop review, human subtitle visual review, verified local Arabic TTS, parallax, hard cancellation during FFmpeg encoding, public authentication and Android device-level QA remain incomplete.

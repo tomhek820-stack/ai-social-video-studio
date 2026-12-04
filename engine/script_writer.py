@@ -55,7 +55,7 @@ VISUALS=[
  "شاشة ختامية هادئة تلخص الرسالة وتعرض دعوة للتفاعل"
 ]
 
-def make_project(topic,duration=60,style="documentary"):
+def make_project(topic,duration=60,style="documentary",brief="",research_notes="",references=None):
     if not isinstance(topic,str) or not topic.strip():
         raise ValueError("موضوع الفيديو مطلوب")
     duration=max(15,min(int(duration),180))

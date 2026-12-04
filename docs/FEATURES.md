@@ -11,7 +11,7 @@ Statuses are evidence-based: IMPLEMENTED means code exists; TESTED requires a pa
 | Project persistence / CRUD / duplication | IMPLEMENTED | SQLite store and API |
 | Script editor and storyboard | IMPLEMENTED | Script panel, scene add/edit/reorder/duplicate/delete |
 | Scene timeline and preview | IMPLEMENTED | Duration-weighted scene bar and real Pillow-generated JPEG preview |
-| Media library | IMPLEMENTED | Verified upload, preview, attribution and replacement |
+| Media library and scene backgrounds | IMPLEMENTED | Verified upload, preview, attribution, replacement and uploaded image assignment per scene |
 | Original graphic scenes and camera motion | IMPLEMENTED | Pillow illustrations; zoom, pan-left, pan-right, static |
 | Vertical / landscape / square exports | IMPLEMENTED | 1080x1920, 1920x1080 and 1080x1080 |
 | Draft / standard / high encoding | IMPLEMENTED | Configurable FFmpeg preset and CRF |

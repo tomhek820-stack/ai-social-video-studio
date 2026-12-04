@@ -19,6 +19,7 @@ app.config["MAX_CONTENT_LENGTH"]=250*1024*1024
 store=Store()
 store.recover_interrupted_jobs()
 LOCK=threading.RLock()
+CANCEL_EVENTS={}
 ALLOWED={"png","jpg","jpeg","webp","mp4","mov","wav","mp3","m4a","ogg"}
 DOWNLOADS={"final.mp4","subtitles.srt","script.json","quality.json"}
 
@@ -70,7 +71,7 @@ refresh();
 
 def _json_error(message,code=400): return jsonify(error=message),code
 
-def _run_job(job_id,project):
+def _run_job(job_id,project,cancel_event=None):
     folder=os.path.join(OUT,job_id)
     try:
         store.update_job(job_id,status="running",progress=5,message="التحقق من المشروع")
@@ -80,7 +81,8 @@ def _run_job(job_id,project):
         with open(os.path.join(folder,"script.json"),"w",encoding="utf-8") as f: json.dump(project,f,ensure_ascii=False,indent=2)
         make_srt(project["scenes"],os.path.join(folder,"subtitles.srt"))
         store.update_job(job_id,progress=15,message="إنشاء المشاهد وتركيب الفيديو")
-        video=render(project,folder)
+        video=render(project,folder, progress_callback=lambda value: store.update_job(job_id,progress=15+int(value*0.8),message="رندر المشاهد"), cancel_event=cancel_event)
+        if cancel_event is not None and cancel_event.is_set(): raise RuntimeError("تم إلغاء عملية الرندر")
         store.update_job(job_id,progress=90,message="التحقق من ملف الفيديو")
         media=probe_media(video)
         if not media["ok"]: raise RuntimeError("فشل التحقق من الفيديو: "+media["error"])
@@ -89,9 +91,15 @@ def _run_job(job_id,project):
         if (w,h)!=expected: raise RuntimeError(f"أبعاد غير متوقعة: {w}x{h}")
         report.update({"render":{"ok":True,"duration":media["duration"],"width":w,"height":h,"codec":media["video"].get("codec_name"),"has_audio":media["has_audio"]}})
         with open(os.path.join(folder,"quality.json"),"w",encoding="utf-8") as f: json.dump(report,f,ensure_ascii=False,indent=2)
+        if cancel_event is not None and cancel_event.is_set(): raise RuntimeError("تم إلغاء عملية الرندر")
         store.update_job(job_id,status="done",progress=100,message="اكتمل الرندر والتحقق من MP4")
     except Exception as exc:
-        store.update_job(job_id,status="error",message="فشل إنشاء الفيديو",error=str(exc))
+        if cancel_event is not None and cancel_event.is_set():
+            store.update_job(job_id,status="cancelled",message="تم إلغاء المهمة",error=None)
+        else:
+            store.update_job(job_id,status="error",message="فشل إنشاء الفيديو",error=str(exc))
+    finally:
+        CANCEL_EVENTS.pop(job_id,None)
 
 @app.get("/")
 def home(): return render_template_string(PAGE)
@@ -221,6 +229,30 @@ def job_status(job_id):
     j=store.get_job(job_id)
     if not j: return _json_error("المهمة غير موجودة",404)
     return jsonify({k:j[k] for k in ("id","status","progress","message","error")})
+
+@app.post("/api/jobs/<job_id>/cancel")
+def cancel_job(job_id):
+    job=store.get_job(job_id)
+    if not job: return _json_error("المهمة غير موجودة",404)
+    if job["status"] not in {"queued","running"}: return _json_error("لا يمكن إلغاء مهمة ليست قيد التنفيذ",409)
+    event=CANCEL_EVENTS.get(job_id)
+    if event is None: return _json_error("المهمة لا تملك عامل تنفيذ نشطًا",409)
+    event.set()
+    store.update_job(job_id,status="cancelled",message="جارٍ إيقاف المهمة بعد نقطة الرندر الحالية")
+    return jsonify(cancel_requested=True)
+
+@app.post("/api/jobs/<job_id>/retry")
+def retry_job(job_id):
+    previous=store.get_job(job_id)
+    if not previous: return _json_error("المهمة غير موجودة",404)
+    if previous["status"] not in {"error","cancelled"}: return _json_error("إعادة المحاولة متاحة للمهام الفاشلة أو الملغاة فقط",409)
+    project=store.get_project(previous.get("project_id"))
+    if not project: return _json_error("المشروع الأصلي غير موجود",404)
+    new_id=store.create_job(project_id=project["id"],output_dir=os.path.join(OUT,uuid.uuid4().hex))
+    store.update_job(new_id,output_dir=os.path.join(OUT,new_id))
+    event=threading.Event(); CANCEL_EVENTS[new_id]=event
+    threading.Thread(target=_run_job,args=(new_id,project["data"],event),daemon=True).start()
+    return jsonify(job_id=new_id),202
 
 @app.get("/api/audio/capabilities")
 def audio_capabilities(): return jsonify(discover_audio())

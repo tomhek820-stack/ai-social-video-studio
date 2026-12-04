@@ -186,7 +186,11 @@ def create_scene(scene, path, index):
 
     img.save(path,quality=95)
 
-def _render_unlocked(project,outdir):
+class RenderCancelled(RuntimeError):
+    pass
+
+
+def _render_unlocked(project,outdir,progress_callback=None,cancel_event=None):
     global W, H
     profiles = {"vertical": (1080, 1920), "landscape": (1920, 1080), "square": (1080, 1080)}
     profile = project.get("profile", "vertical")
@@ -202,6 +206,8 @@ def _render_unlocked(project,outdir):
     clips=[]
 
     for i,scene in enumerate(project["scenes"]):
+        if cancel_event is not None and cancel_event.is_set():
+            raise RenderCancelled("تم إلغاء عملية الرندر")
         duration=max(2,float(scene["duration"]))
         frames=int(duration*FPS)
         image=os.path.join(outdir,f"scene_{i}.jpg")
@@ -245,7 +251,13 @@ def _render_unlocked(project,outdir):
             raise RuntimeError("فشل ترميز المشهد: " + result.stderr[-1800:])
 
         clips.append(clip)
+        if progress_callback:
+            progress_callback(int((i+1)*75/max(1,len(project["scenes"]))))
+        if cancel_event is not None and cancel_event.is_set():
+            raise RenderCancelled("تم إلغاء عملية الرندر")
 
+    if cancel_event is not None and cancel_event.is_set():
+        raise RenderCancelled("تم إلغاء عملية الرندر")
     listing=os.path.join(outdir,"list.txt")
     with open(listing,"w") as f:
         for clip in clips:

@@ -225,9 +225,22 @@ def _render_unlocked(project,outdir,progress_callback=None,cancel_event=None):
             background.save(image, quality=94)
         W, H = target_size
 
+        movement=scene.get("camera_movement","slow_zoom")
+        if movement=="pan_left":
+            zoom_expr="1.10"
+            x_expr=f"(iw-iw/zoom)*(1-on/{frames})"
+        elif movement=="pan_right":
+            zoom_expr="1.10"
+            x_expr=f"(iw-iw/zoom)*on/{frames}"
+        elif movement=="static":
+            zoom_expr="1.0"
+            x_expr="iw/2-(iw/zoom/2)"
+        else:
+            zoom_expr="min(zoom+0.0008,1.12)"
+            x_expr="iw/2-(iw/zoom/2)"
         vf=(
-            f"zoompan=z='min(zoom+0.0008,1.12)'"
-            f":x='iw/2-(iw/zoom/2)'"
+            f"zoompan=z='{zoom_expr}'"
+            f":x='{x_expr}'"
             f":y='ih/2-(ih/zoom/2)'"
             f":d={frames}:s={W}x{H}:fps={FPS},"
             f"fade=t=in:st=0:d=0.5,"

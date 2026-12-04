@@ -5,24 +5,22 @@ Statuses are evidence-based: IMPLEMENTED means code exists; TESTED requires a pa
 | Feature | Status | Evidence / limitation |
 |---|---|---|
 | Arabic RTL responsive dashboard | IMPLEMENTED | Flask UI, mobile viewport, RTL |
-| Deterministic Arabic content generation | IMPLEMENTED | Style-specific hooks, script, scene roles, description and hashtags; not LLM inference |
+| Deterministic Arabic content generation | IMPLEMENTED | Style-specific hooks, scripts, scene roles, descriptions and hashtags; not LLM inference |
 | Project persistence / CRUD / duplication | IMPLEMENTED | SQLite store and API |
-| Script editor | IMPLEMENTED | Editable full-script panel |
-| Storyboard editor | IMPLEMENTED | Add/edit/reorder/duplicate/delete scenes and durations |
-| Media uploads / preview / attribution / replacement | IMPLEMENTED | Image/video/audio verification, library and atomic replacement |
-| Original graphic scenes | IMPLEMENTED | Pillow illustrations, not photorealistic footage |
-| Camera movement and fades | IMPLEMENTED | Per-scene zoom, pan-left, pan-right, static and visual fades |
-| Vertical / landscape / square exports | IMPLEMENTED | 1080x1920, 1920x1080 and 1080x1080 |
+| Script editor and storyboard | IMPLEMENTED | Script panel and scene add/edit/reorder/duplicate/delete |
+| Media library | IMPLEMENTED | Verified upload, preview, attribution and replacement |
+| Original graphic scenes and camera motion | IMPLEMENTED | Pillow illustrations; zoom, pan-left, pan-right, static |
+| Vertical / landscape / square MP4 | IMPLEMENTED | 1080x1920, 1920x1080 and 1080x1080 |
 | Draft / standard / high encoding | IMPLEMENTED | Configurable FFmpeg preset and CRF |
-| MP4 quality assurance | IMPLEMENTED | ffprobe checks stream, dimensions, codec and duration |
+| MP4 quality assurance | IMPLEMENTED | ffprobe stream, dimensions, codec and duration |
 | SRT subtitles | IMPLEMENTED | UTF-8 scene-timed SRT |
-| Arabic shaping and font fallback | IMPLEMENTED | arabic-reshaper, python-bidi and font discovery; device visual review pending |
-| Burned-in subtitles | BLOCKED | Arabic visual regression for libass burn-in not yet verified |
-| Local TTS discovery | PARTIAL | Detects local binaries and exposed Arabic voices; no bundled synthesis |
-| Manual narration / music production | IMPLEMENTED | UI upload, sync offset, trim, volume, fades, ducking, normalization and AAC verification |
+| Arabic shaping and font fallback | IMPLEMENTED | arabic-reshaper, python-bidi; device visual review pending |
+| Burned-in subtitles | BLOCKED | Arabic visual regression for libass burn-in not verified |
+| Local TTS discovery | PARTIAL | Detects binaries and Arabic voices; no bundled synthesis |
+| Manual narration/music production | IMPLEMENTED | Sync, trim, volume, fades, ducking, normalization and AAC verification |
 | Persistent jobs / progress / cancellation / retry | IMPLEMENTED | SQLite and cooperative scene-boundary cancellation |
-| Download history | PARTIAL | Completed job links; separate history page pending |
+| Standalone render CLI | IMPLEMENTED | Complete MP4/script/SRT/quality package |
+| Manual GitHub Actions render artifact | IMPLEMENTED | No external AI API; artifact is temporary, not hosting |
 | Public hosting / authentication | BLOCKED | Localhost-only single-user app |
-| GitHub CI | IMPLEMENTED | Unit and real FFmpeg render/audio integration tests |
 
 Do not upgrade a status to TESTED until the latest GitHub Actions run passes and evidence is recorded in docs/evidence/.

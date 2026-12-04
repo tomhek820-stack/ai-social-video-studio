@@ -127,7 +127,9 @@ class QualityTests(unittest.TestCase):
             '<!DOCTYPE svg><svg viewBox="0 0 10 10"></svg>',
             '<svg viewBox="0 0 10 10"><script>alert(1)</script></svg>',
             '<svg viewBox="0 0 10 10"><image href="https://example.org/a.png"/></svg>',
-            '<svg viewBox="0 0 10 10"><path d="M0 0"/></svg>'
+            '<svg viewBox="0 0 10 10"><path d="M0 0"/></svg>',
+            '<svg viewBox="0 0 10 10"><rect x="bad" y="1" width="2" height="2"/></svg>',
+            '<svg viewBox="0 0 10 10"><polygon points="1,2 3,4 5,bad" fill="#fff"/></svg>'
         ]
         for source in unsafe:
             with self.subTest(source=source),self.assertRaises(ValueError):parse_svg_overlay(source)

@@ -3,13 +3,19 @@
 ## 1. Start the studio
 Follow docs/INSTALLATION.md, then open http://127.0.0.1:8080 in your mobile browser. Use the system health panel to inspect FFmpeg, ffprobe, SQLite, storage and available RAM.
 
-## Navigation and preferences\nUse the Arabic navigation bar to jump to project creation, saved projects, production history, settings and the media library. In settings, choose default aspect ratio and encoding quality; preferences are saved in this browser on this device and are not synchronized to another device.\n\n## Production history\nThe history panel lists persistent jobs, status and progress. Completed jobs show download links only for artifacts that actually exist and are in the approved download list. Open “إضافة أو استبدال التعليق الصوتي والموسيقى” on any completed job to mix narration/music even after the browser has been reloaded. The settings panel also includes a confirmed cleanup action that removes only generated intermediate scene frames, title overlays, clip segments and concat lists from finished jobs. It preserves final MP4s, scripts, subtitles, quality reports, projects and uploaded media.\n\n## 2. Create a project
+## Navigation and preferences
+Use the Arabic navigation bar to jump to project creation, saved projects, production history, settings and the media library. In settings, choose default aspect ratio and encoding quality; preferences are saved in this browser on this device and are not synchronized to another device.
+
+## Production history
+The history panel lists persistent jobs, status and progress. Completed jobs show download links only for artifacts that actually exist and are in the approved download list. Open “إضافة أو استبدال التعليق الصوتي والموسيقى” on any completed job to mix narration/music even after the browser has been reloaded. The settings panel also includes a confirmed cleanup action that removes only generated intermediate scene frames, title overlays, clip segments and concat lists from finished jobs. It preserves final MP4s, scripts, subtitles, quality reports, projects and uploaded media.
+
+## 2. Create a project
 Enter a topic, intended message/audience, verified research notes and references. Choose content type, duration, aspect ratio and encoding quality. The script generator is deterministic and template-based; it does not search the web or invent research.
 
 For news and facts projects, attach sources. The quality report warns when factual content has no references.
 
 ## 3. Edit the script and storyboard
-Open the saved project. Edit the full script and save it. The duration-weighted timeline summarizes scene lengths. Drag scene blocks to reorder on browsers that support HTML drag-and-drop, or use keyboard arrow keys and scene up/down buttons. Each scene supports narration, visual description, caption, optional lower-third text, title animation, subtitle text, subtitle placement, camera movement, transition and duration. Choose the project export profile and quality, then use “حفظ كل التعديلات وإنتاج MP4 جديد” to persist the entire storyboard and render a new output. The studio prevents a second active render for the same project.
+Open the saved project. Edit the full script and save it. The duration-weighted timeline summarizes scene lengths. Drag scene blocks to reorder on browsers that support HTML drag-and-drop, or use keyboard arrow keys and scene up/down buttons. Each scene supports narration, visual description, caption, optional lower-third text, title animation, subtitle text, subtitle placement, subtitle color (white/yellow/cyan), font size, background opacity, outline width, camera movement, transition and duration. Choose the project export profile and quality, then use “حفظ كل التعديلات وإنتاج MP4 جديد” to persist the entire storyboard and render a new output. The studio prevents a second active render for the same project.
 
 ## 4. Add image or video backgrounds
 Upload images or videos to the media library. In a scene, choose an asset from the background selector. For a video, set the frame timestamp in seconds. The studio validates the video with ffprobe, extracts one frame locally with FFmpeg and uses that image in both preview and final render. The original uploaded video remains in the media library and project ZIP export.
@@ -28,10 +34,13 @@ Choose vertical, landscape or square output and draft, standard or high quality.
 ## 8. Add narration and music
 After a render completes, use the audio panel to upload narration and optional music. Configure narration delay, trim start/end, fade-in/out, volume, music volume, ducking and loudness normalization. The app mixes AAC audio and checks the resulting stream with ffprobe.
 
-No TTS voice is bundled. The local capabilities panel reports installed binaries and discovered Arabic voices only.
+To synthesize narration locally, install eSpeak NG with an Arabic voice, open “توليد تعليق عربي محلي”, enter the Arabic text, and generate a WAV. The generated file is saved in the media library, can be previewed/downloaded, and can be selected directly as narration in the audio mixer. Voice quality is synthetic and may sound robotic; if the engine or Arabic voice is unavailable, upload a human recording instead. No network request or API key is used.
 
 ## 9. Download and export
 Download the final MP4, SRT, script JSON and quality JSON from the completed job links. Export/import a portable project ZIP to preserve the project and referenced scene media.
 
-## 10. Logs and cleanup\nDiagnostics are written to logs/studio.log and rotate locally. Use the cleanup control only when you want to free temporary render space; it does not delete final deliverables or original uploads.\n\n## 11. Standalone rendering
+## 10. Logs and cleanup
+Diagnostics are written to logs/studio.log and rotate locally. Use the cleanup control only when you want to free temporary render space; it does not delete final deliverables or original uploads.
+
+## 11. Standalone rendering
 Use scripts/render_video.py or the GitHub Actions workflow named Render Studio Video. The Actions artifact is temporary and is not permanent hosting.

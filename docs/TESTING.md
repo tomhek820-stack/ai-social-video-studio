@@ -1,64 +1,19 @@
 # Testing Strategy
 
-## Current checks
-
 Run:
-
 ```bash
-python -m compileall -q engine app
+python -m compileall -q engine app tests
+python -m unittest discover -s tests -v
 ```
 
-Check FFmpeg:
+The integration suite requires FFmpeg and ffprobe. It generates an actual two-scene MP4, checks file size, probes the video stream and verifies 1080x1920 output. Other tests cover SQLite persistence across Store instances, job interruption recovery, deletion, invalid scene detection and Arabic SRT output.
 
-```bash
-ffmpeg -version
-```
+GitHub Actions installs FFmpeg and Noto fonts, compiles Python and runs the same tests on Python 3.11.
 
-Check Python dependencies:
+Manual checks still required on Android/Termux:
+- Install FFmpeg and dependencies.
+- Run the Flask app and verify mobile browser behavior.
+- Upload representative image, video and audio files.
+- Confirm output playback and Arabic typography on the target device.
 
-```bash
-pip check
-```
-
-## Manual smoke test
-
-1. Start the application.
-2. Open the local browser interface.
-3. Submit a short Arabic topic.
-4. Wait for the job to complete.
-5. Download final.mp4.
-6. Open the MP4 in a video player.
-7. Verify the SRT file.
-8. Verify the scene count and duration.
-
-## Recommended automated tests
-
-- Script generation tests.
-- SRT timestamp tests.
-- Arabic text handling tests.
-- Scene image generation tests.
-- FFmpeg rendering tests.
-- Invalid input tests.
-- Missing FFmpeg tests.
-- Download path security tests.
-- Long-duration resource tests.
-
-## Video validation
-
-Future versions should use ffprobe:
-
-```bash
-ffprobe -v error -show_streams -show_format output.mp4
-```
-
-Verify:
-- Video stream exists.
-- Expected dimensions.
-- Frame rate.
-- Duration.
-- Audio stream when narration is enabled.
-
-## Test integrity
-
-Never report a successful render merely because the HTTP request succeeded.
-Verify the actual output file.
+A passing unit test does not establish Arabic subtitle burn-in, TTS availability or Android compatibility.

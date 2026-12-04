@@ -1,0 +1,52 @@
+import io
+import os
+import tempfile
+import unittest
+from unittest.mock import patch
+
+_TMP=tempfile.TemporaryDirectory()
+os.environ["STUDIO_DB"]=os.path.join(_TMP.name,"api.sqlite3")
+import app.server as server
+
+class ApiTests(unittest.TestCase):
+    def setUp(self):
+        server.app.config["TESTING"]=True
+        self.client=server.app.test_client()
+
+    def test_project_create_edit_duplicate_delete_and_storyboard(self):
+        with patch("app.server.threading.Thread.start"):
+            response=self.client.post("/api/projects",json={"topic":"اختبار واجهة","duration":30,"style":"education","profile":"square"})
+        self.assertEqual(response.status_code,202)
+        payload=response.get_json()
+        pid=payload["id"]
+        self.assertEqual(self.client.get("/api/projects/"+pid).status_code,200)
+        project=self.client.get("/api/projects/"+pid).get_json()["project"]["data"]
+        self.assertEqual(project["profile"],"square")
+        original_count=len(project["scenes"])
+        scene={"duration":2,"narration":"مشهد إضافي","visual":"رسم تجريدي","caption":"إضافة"}
+        added=self.client.post("/api/projects/"+pid+"/scenes",json=scene)
+        self.assertEqual(added.status_code,201)
+        self.assertEqual(self.client.post(f"/api/projects/{pid}/scenes/0/duplicate").status_code,201)
+        count=len(self.client.get("/api/projects/"+pid).get_json()["project"]["data"]["scenes"])
+        order=list(reversed(range(count)))
+        self.assertEqual(self.client.post(f"/api/projects/{pid}/scenes/reorder",json={"order":order}).status_code,200)
+        self.assertEqual(self.client.delete(f"/api/projects/{pid}/scenes/{count-1}").status_code,200)
+        duplicate=self.client.post(f"/api/projects/{pid}/duplicate")
+        self.assertEqual(duplicate.status_code,201)
+        duplicate_id=duplicate.get_json()["id"]
+        self.assertEqual(self.client.delete("/api/projects/"+duplicate_id).status_code,200)
+        self.assertEqual(original_count+1,count-1+1)  # scene was added and then duplicated/deleted
+
+    def test_media_rejects_extension_spoofing(self):
+        response=self.client.post("/api/media",data={
+            "file":(io.BytesIO(b"this is not a png"),"fake.png"),
+            "license":"ملكي"
+        },content_type="multipart/form-data")
+        self.assertEqual(response.status_code,400)
+        self.assertIn("لا يطابق",response.get_json()["error"])
+
+    def test_download_rejects_unapproved_filename(self):
+        response=self.client.get("/download/abcdef123456/../../studio.sqlite3")
+        self.assertEqual(response.status_code,400)
+
+if __name__=="__main__": unittest.main()

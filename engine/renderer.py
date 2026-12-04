@@ -3,10 +3,12 @@ import shutil
 import subprocess
 import math
 import random
+import threading
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
 W, H = 1080, 1920
 FPS = 30
+_RENDER_LOCK = threading.RLock()
 
 def get_font(size):
     paths = [
@@ -144,7 +146,7 @@ def create_scene(scene, path, index):
 
     img.save(path,quality=95)
 
-def render(project,outdir):
+def _render_unlocked(project,outdir):
     global W, H
     profiles = {"vertical": (1080, 1920), "landscape": (1920, 1080), "square": (1080, 1080)}
     profile = project.get("profile", "vertical")
@@ -207,3 +209,9 @@ def render(project,outdir):
     if not os.path.isfile(output) or os.path.getsize(output) < 1024:
         raise RuntimeError("ملف الفيديو النهائي مفقود أو تالف")
     return output
+
+
+def render(project, outdir):
+    # Scene dimensions are module globals; serialize renders to prevent cross-job races.
+    with _RENDER_LOCK:
+        return _render_unlocked(project, outdir)

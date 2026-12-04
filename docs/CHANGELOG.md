@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-05 — Video media in storyboard (CI pending)
+- Extended storyboard media selection to images and uploaded videos.
+- Added per-scene video timestamp control and FFmpeg frame extraction using validated local media.
+- Connected the same extracted frame to scene preview and final MP4 rendering.
+- Extended portable project ZIP export/import to retain referenced video files and timestamps.
+- Added safe media reference/timestamp validation.
+- Added an integration test that generates a source MP4 locally, uploads it, previews a selected frame, exports/imports the project and renders a real MP4.
+- No external APIs or API keys added.
+
 ## Autonomous implementation — local production foundation
 - Added SQLite persistence for projects/jobs and interrupted-job recovery.
 - Added Arabic dashboard, project CRUD, script editor, content brief, research notes and source references.
@@ -16,5 +25,5 @@
 - Added standalone render CLI and manual GitHub Actions artifact workflow.
 - Added automated persistence, API, media, subtitle, rendering, audio, CLI and health tests.
 
-## Known limitations
-Human subtitle visual review, verified local Arabic TTS, media-to-scene attachment, advanced motion graphics, hard cancellation during FFmpeg encoding, public authentication and Android device-level QA remain incomplete.
+## Remaining limitations
+CI verification of video-background roundtrip/rendering is pending. Human subtitle visual review, verified local Arabic TTS, advanced motion graphics, hard cancellation during FFmpeg encoding, public authentication and Android device-level QA remain incomplete.

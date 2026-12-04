@@ -14,7 +14,7 @@
 - [x] Per-scene zoom, pan-left, pan-right and static camera movement.
 - [x] Per-scene cut/crossfade transitions rendered by FFmpeg xfade.
 - [x] Independent animated title/lower-third overlay with slide-up/fade/static modes, real FFmpeg render and ffprobe test.
-- [x] Vertical, landscape and square MP4 profiles with quality presets.
+- [x] Vertical, landscape and square MP4 profiles with quality presets.\n- [x] Real MP4 verification for draft, standard and high encoding presets.
 - [x] Editable SRT and burned-in Arabic subtitle layer with position controls.
 - [x] User narration/music upload, synchronization, trimming, fades, ducking and normalization.
 - [x] Persistent render progress, active FFmpeg process cancellation, retry and restart recovery.

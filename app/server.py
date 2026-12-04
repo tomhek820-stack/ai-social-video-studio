@@ -60,6 +60,11 @@ function renderStoryboard(){
  const host=document.getElementById('storyboard');host.innerHTML='';if(!activeProject)return;
  const data=activeProject.data;
  const heading=document.createElement('h3');heading.textContent='مخطط المشاهد: '+activeProject.title;host.appendChild(heading);
+ const scriptLabel=document.createElement('label');scriptLabel.textContent='محرر السيناريو الكامل';
+ const scriptEditor=document.createElement('textarea');scriptEditor.value=data.script||data.scenes.map(scene=>scene.narration).join('\\n\\n');
+ const saveScript=document.createElement('button');saveScript.textContent='حفظ السيناريو';
+ saveScript.onclick=async()=>{try{data.script=scriptEditor.value;await api('/api/projects/'+activeProject.id,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});notice.textContent='تم حفظ السيناريو.'}catch(error){alert(error.message)}};
+ host.append(scriptLabel,scriptEditor,saveScript);
  data.scenes.forEach((scene,index)=>{
   const card=document.createElement('div');card.className='item';
   const title=document.createElement('b');title.textContent='المشهد '+(index+1);card.appendChild(title);

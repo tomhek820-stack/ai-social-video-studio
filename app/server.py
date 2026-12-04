@@ -92,7 +92,7 @@ function renderStoryboard(){
   const transitionLabel=document.createElement('label');transitionLabel.textContent='الانتقال إلى هذا المشهد';
   const transition=document.createElement('select');transition.dataset.field='transition';
   [['cut','قطع مباشر'],['crossfade','تلاشي متداخل']].forEach(([value,label])=>{const option=document.createElement('option');option.value=value;option.textContent=label;transition.appendChild(option)});
-  transition.value=scene.transition||'cut';
+  transition.value=scene.transition==='fade'?'crossfade':(scene.transition||'cut');
   const transitionDurationLabel=document.createElement('label');transitionDurationLabel.textContent='مدة التداخل بالثواني';
   const transitionDuration=document.createElement('input');transitionDuration.type='number';transitionDuration.min='0.1';transitionDuration.max='1.5';transitionDuration.step='0.1';transitionDuration.value=scene.transition_duration??0.6;transitionDuration.dataset.field='transition_duration';
   const transitionDurationWrap=document.createElement('div');transitionDurationWrap.append(transitionDurationLabel,transitionDuration);

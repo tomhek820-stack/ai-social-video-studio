@@ -49,7 +49,7 @@ Every original mission item is retained below and assigned an evidence-based sta
 - [TESTED] Licensing metadata — tests/test_api.py.
 - [TESTED] Attribution — sidecar metadata and replacement tests.
 - [TESTED] Media replacement — tests/test_api.py.
-- [IMPLEMENTED] Image-to-scene attachment — uploaded images can be assigned as scene backgrounds; video frame attachment is pending.
+- [TESTED] Image-to-scene attachment — uploaded image background assignment is covered by tests/test_api.py; video frame attachment is pending.
 
 ## E. Visual production
 - [TESTED] Graphic generation — real Pillow/FFmpeg render integration.

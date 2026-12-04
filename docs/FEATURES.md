@@ -8,7 +8,7 @@ Statuses are evidence-based. IMPLEMENTED means code exists; TESTED requires a pa
 | Content brief, research notes and source references | IMPLEMENTED | User-supplied editable material |
 | Deterministic Arabic content generation | TESTED | Style templates, scripts, scene roles and social metadata; not LLM inference |
 | Factual content quality warning | TESTED | News/facts without references receive warnings |
-| Project persistence / CRUD / duplication | TESTED | SQLite and API tests |
+| Project persistence / CRUD / duplication | TESTED | SQLite and API tests |\n| Production history and download center | TESTED | Persistent job list, real artifact existence checks and download allowlist; CI run 47437346146 |
 | Script editor and storyboard | TESTED | Script editing, scene add/edit/reorder/duplicate/delete |
 | Scene timeline, drag/drop and preview | IMPLEMENTED | Duration-weighted timeline, drag/drop and keyboard reordering wired to reorder API; browser interaction QA pending |
 | Media library and image scene backgrounds | TESTED | Upload, preview, attribution, replacement and image assignment |
@@ -26,6 +26,6 @@ Statuses are evidence-based. IMPLEMENTED means code exists; TESTED requires a pa
 | Persistent jobs / progress / cancellation / retry | TESTED | SQLite and cooperative scene-boundary cancellation |
 | Standalone render CLI and Actions artifact | TESTED | MP4/script/SRT/quality package |
 | System health / Termux scripts | TESTED | Offline module/binary/disk/RAM checks |
-| Public hosting / authentication | BLOCKED | Localhost-only single-user app |
+| Main navigation and local export preferences | IN_PROGRESS | Arabic section navigation and browser-local profile/quality preferences implemented; latest UI CI pending |\n| Public hosting / authentication | BLOCKED | Localhost-only single-user app |
 
 Do not upgrade a status to TESTED until the latest GitHub Actions run passes and evidence is recorded in docs/evidence/.

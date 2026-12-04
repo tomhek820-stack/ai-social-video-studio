@@ -6,7 +6,7 @@
 - Background threads execute jobs through a serialized Pillow/FFmpeg renderer.
 - Active FFmpeg scene encoding and final assembly use monitored Popen processes; cancellation terminates the active process and escalates to kill after five seconds.
 - Uploaded image/video media live under uploads/ with sidecar attribution metadata. Video backgrounds are extracted to operation-scoped temporary stills using ffmpeg/ffprobe.
-- Output artifacts are isolated under output/<job-id>/; a safe cleanup endpoint removes only generated scene/title/clip/list intermediates and preserves final deliverables.
+- Output artifacts are isolated under output/<job-id>/; a safe cleanup endpoint removes only generated scene/title/clip/vector/list intermediates and preserves final deliverables.
 - Persistent job history exposes only existing whitelisted downloads.
 - Local rotating logs are written to logs/studio.log with a 2MB file limit and three backups; no telemetry is sent.
 - scripts/render_video.py provides a standalone, reproducible render package command.

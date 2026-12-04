@@ -29,7 +29,8 @@
 
 ## Remaining product work
 - [ ] Human browser/device verification of drag/drop timeline, local settings persistence and Arabic subtitle readability on Android.
-- [ ] Advanced kinetic typography presets and richer layered motion graphics.\n- [x] SVG-backed two-layer parallax with independent foreground motion, tested in a real MP4 by comparing extracted frame bounding boxes.
+- [ ] Advanced kinetic typography presets and richer layered motion graphics.
+- [x] SVG-backed two-layer parallax with independent foreground motion, tested in a real MP4 by comparing extracted frame bounding boxes.
 - [x] Optional local Arabic WAV synthesis through an installed eSpeak NG Arabic voice; no network/API dependency, with manual recording fallback.
 - [ ] Dedicated first-run onboarding and global preferences sync across devices (current settings remain browser-local).
 - [ ] Include all unrelated media-library assets in portable project export.

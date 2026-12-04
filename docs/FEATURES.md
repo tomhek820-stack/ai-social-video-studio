@@ -15,7 +15,7 @@ Statuses are evidence-based. IMPLEMENTED means code exists; TESTED requires a pa
 | Media library and image scene backgrounds | TESTED | Upload, preview, attribution, replacement and image assignment |
 | Video scene backgrounds | TESTED | Timestamp-based FFmpeg frame extraction, preview, project ZIP roundtrip and actual MP4 render; CI run 47436591946 |
 | Portable project ZIP export/import | TESTED | Project and referenced image/video roundtrip |
-| Original graphic scenes and camera movement | TESTED | Pillow illustrations; zoom, pan-left, pan-right and static |
+| Original graphic scenes and camera movement | TESTED | Pillow illustrations; zoom, pan-left, pan-right and static |\n| Per-scene SVG vector overlays | TESTED | Safe rect/circle/ellipse/line/polygon/polyline subset; preview pixels and extracted final MP4 frame verified; CI run 47443052461 |
 | Scene-to-scene crossfade | TESTED | FFmpeg xfade render and output-duration assertion; CI run 47436591946 |
 | Animated titles and lower thirds | TESTED | Separate transparent title layer, slide-up/fade/static modes and editable lower-third text; real MP4 test in 31-test CI run 47437059278 |
 | Vertical / landscape / square MP4 | TESTED | 1080x1920, 1920x1080 and 1080x1080 |
@@ -24,7 +24,7 @@ Statuses are evidence-based. IMPLEMENTED means code exists; TESTED requires a pa
 | SRT and burned-in subtitles | PARTIAL | Actual burn-in and SRT tested; per-scene color, font size, panel opacity and outline controls tested; human Android visual review and font-family/shadow options remain open |
 | Local Arabic TTS | TESTED | Optional eSpeak NG Arabic voice creates a real WAV, saves to media library and feeds the audio mixer; CI run 47441738432 passed 41 tests. Voice is synthetic; manual upload remains available |
 | Manual narration/music production | TESTED | Sync, trim, volume, fades, ducking, normalization and AAC verification |
-| Persistent jobs / progress / cancellation / retry | TESTED | SQLite history, progress, retry and active FFmpeg process termination; CI run 47437890475 |
+| Persistent jobs / progress / cancellation / retry | TESTED | SQLite history, progress, retry, active FFmpeg termination and full two-process restart recovery preserving project/media; CI run 47443052461 passed 44 tests |
 | Standalone render CLI and Actions artifact | TESTED | MP4/script/SRT/quality package |
 | System health / Termux scripts | TESTED | Offline module/binary/disk/RAM checks |
 | Main navigation and local export preferences | IMPLEMENTED | Responsive Arabic section navigation and browser-local profile/quality preferences; actual browser persistence review pending |

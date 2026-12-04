@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-05 — SVG-backed parallax and vector-frame cleanup (46-test CI passed)
+- Added an optional two-layer parallax camera mode: the background uses a slow zoom while a transparent SVG foreground is independently translated/scaled.
+- Parallax requires a valid SVG foreground; missing vector layers are rejected before render.
+- Added an MP4 integration test that extracts two frames and verifies foreground bounding-box movement.
+- Extended safe temporary cleanup to remove generated vector_*.png frames while preserving final MP4s and source uploads.
+- GitHub Actions run 47444026301 passed 46 tests in 47.711 seconds.
+
 ## 2026-12-05 — SVG-backed two-layer parallax (46-test CI passed)
 - Added a parallax camera mode requiring a validated SVG foreground layer.
 - Background motion uses its own slow zoom while the transparent SVG layer is independently translated/scaled before title compositing.

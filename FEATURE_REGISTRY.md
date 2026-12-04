@@ -19,24 +19,24 @@ Every original mission item is retained below and assigned an evidence-based sta
 
 ## C. Storyboard
 - [TESTED] Scene planning, editing, ordering, duplication, deletion, duration, narration and visual descriptions.
-- [PARTIAL] Transitions — fade in/out supported; scene-to-scene crossfade not yet implemented.
+- [TESTED] Scene-to-scene crossfade — FFmpeg xfade render and duration integration test.
 - [TESTED] Camera movement — slow zoom, pan-left, pan-right and static.
 - [TESTED] Image backgrounds — uploaded image assigned to a scene and included in portable project export.
-- [IN_PROGRESS] Video backgrounds — uploaded video frame extracted at a selected timestamp for scene preview/render; CI verification pending.
+- [TESTED] Video backgrounds — uploaded video frame extracted at selected timestamp for scene preview and final MP4; project ZIP roundtrip tested.
+- [IMPLEMENTED] Drag-and-drop timeline — browser drag/drop and keyboard reordering connected to reorder API; real browser/device interaction review pending.
 
 ## D. Media
 - [TESTED] Image upload, preview, library, license metadata, attribution and replacement.
-- [IN_PROGRESS] Video upload/frame attachment — FFmpeg/ffprobe validation and timestamp-based frame extraction; CI verification pending.
+- [TESTED] Video upload/frame attachment — FFmpeg/ffprobe validation and timestamp-based extraction.
 - [TESTED] Audio upload and actual audio mix API.
-- [TESTED] Portable project ZIP export/import for referenced image assets.
-- [IN_PROGRESS] Portable project ZIP export/import for referenced video assets; integration test pending CI.
+- [TESTED] Portable project ZIP export/import for referenced image and video assets.
 
 ## E. Visual production
 - [TESTED] Pillow graphic scenes and actual FFmpeg rendering.
 - [NOT IMPLEMENTED] SVG scene authoring.
 - [PARTIAL] Layered compositions and cinematic overlays; advanced compositing pending.
-- [NOT IMPLEMENTED] Animated typography, parallax, crossfade transitions and dedicated animated lower thirds.
-- [TESTED] Camera zoom/pan and scene fade in/out.
+- [NOT IMPLEMENTED] Animated typography, parallax and dedicated animated lower thirds.
+- [TESTED] Camera zoom/pan, scene fade in/out and crossfade transitions.
 - [IMPLEMENTED] Opening/ending scene roles and title treatments.
 - [IMPLEMENTED] Deterministic visual templates.
 
@@ -69,10 +69,12 @@ Every original mission item is retained below and assigned an evidence-based sta
 
 ## K. Quality
 - [TESTED] Automated tests and actual FFmpeg rendering.
-- [IN_PROGRESS] Video background end-to-end integration — real generated source video, frame preview, project roundtrip and MP4 output test added; awaiting CI.
+- [TESTED] Video background integration — generated source MP4, upload, timestamped preview, project roundtrip and final MP4.
+- [TESTED] Crossfade integration — actual xfade MP4 and duration verification.
+- [IMPLEMENTED] Drag/drop timeline wiring; actual browser interaction review pending.
 - [PARTIAL] Arabic visual QA on Android pending.
 - [TESTED] Upload validation, download allowlist and project ZIP path security.
 - [TESTED] GitHub Actions compile and integration workflow.
 - [PARTIAL] Release verification — internal Alpha evidence only; Beta/RC/Stable gates remain open.
 
-No feature is complete solely because a UI control or API route exists. All IN_PROGRESS, PARTIAL and NOT IMPLEMENTED items remain open.
+No feature is complete solely because a UI control or API route exists. All IMPLEMENTED, PARTIAL and NOT IMPLEMENTED items still require their remaining acceptance evidence.

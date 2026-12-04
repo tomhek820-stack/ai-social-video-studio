@@ -58,9 +58,13 @@ class QualityTests(unittest.TestCase):
     def test_subtitles_are_written(self):
         with tempfile.TemporaryDirectory() as d:
             path=os.path.join(d,"captions.srt")
-            make_srt(make_project("اللغة العربية",15)["scenes"],path)
+            scenes=make_project("اللغة العربية",15)["scenes"]
+            scenes[0]["subtitle"]="ترجمة مخصصة"
+            make_srt(scenes,path)
             with open(path,encoding="utf-8") as stream:
-                self.assertIn("اللغة العربية",stream.read())
+                output=stream.read()
+                self.assertIn("اللغة العربية",output)
+                self.assertIn("ترجمة مخصصة",output)
 
     def test_subtitles_accept_numeric_string_durations(self):
         with tempfile.TemporaryDirectory() as d:

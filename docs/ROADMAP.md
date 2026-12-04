@@ -19,7 +19,7 @@
 ## Remaining product work
 - [ ] Human visual QA of Arabic subtitle readability across Android fonts and screen sizes.
 - [ ] Local Arabic TTS synthesis only if a redistributable voice can be verified on Termux/Linux.
-- [ ] Media-to-scene attachment and timeline drag-and-drop.
+- [x] Assign uploaded images as scene backgrounds.\n- [ ] Video frame attachment and timeline drag-and-drop.
 - [ ] Advanced transitions, animated lower thirds and layered motion graphics.
 - [ ] Download history and project export/import package.
 - [ ] Preview rendering, storage cleanup controls and finer resource monitoring.

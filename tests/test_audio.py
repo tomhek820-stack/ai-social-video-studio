@@ -21,6 +21,7 @@ class AudioIntegrationTests(unittest.TestCase):
             self.assertTrue(report["ok"],report)
             self.assertTrue(report["has_audio"])
             self.assertEqual(report["video"]["codec_name"],"h264")
+            self.assertGreaterEqual(report["duration"],1.9)
 
     def test_audio_discovery_is_local_and_reports_tool_presence(self):
         result=discover_audio()

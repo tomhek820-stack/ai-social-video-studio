@@ -245,7 +245,7 @@ class RenderIntegrationTests(unittest.TestCase):
             project["scenes"][1]["camera_movement"]="pan_left"
             project["scenes"][2]["camera_movement"]="pan_right"
             project["scenes"][0].update(subtitle_color="cyan",subtitle_font_size=44,subtitle_bg_opacity=120,subtitle_outline_width=4,
-                svg_overlay='<svg viewBox="0 0 1080 1920"><rect x="120" y="260" width="420" height="180" fill="#ff00ff"/></svg>',
+                svg_overlay='<svg viewBox="0 0 1080 1920"><rect x="120" y="260" width="420" height="180" fill="#ff3333"/></svg>',
                 camera_movement="static")
             path=render(project,d)
             self.assertTrue(os.path.getsize(path)>1000)
@@ -294,7 +294,7 @@ class RenderIntegrationTests(unittest.TestCase):
                     red,green,blue=image.convert("RGB").split()
                     mask=ImageChops.multiply(Image.eval(red,lambda value:255 if value>130 else 0),
                         ImageChops.multiply(Image.eval(green,lambda value:255 if value<100 else 0),
-                                            Image.eval(blue,lambda value:255 if value>130 else 0)))
+                                            Image.eval(blue,lambda value:255 if value<100 else 0)))
                     return mask.crop((80,200,700,560)).getbbox()
             early=foreground_bounds(0.5)
             late=foreground_bounds(2.0)

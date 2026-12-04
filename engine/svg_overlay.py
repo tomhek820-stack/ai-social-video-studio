@@ -57,6 +57,7 @@ def parse_svg_overlay(source):
         if depth>4: raise ValueError("تداخل مجموعات SVG عميق جداً")
         allowed=_ROOT_ATTRS if tag=="svg" else _GROUP_ATTRS if tag=="g" else _SHAPE_ATTRS
         if set(node.attrib)-allowed: raise ValueError("خصائص SVG غير مدعومة في "+tag)
+        if "opacity" in node.attrib: _number(node.attrib["opacity"],"opacity",0,1)
         if node.text and node.text.strip(): raise ValueError("النص داخل SVG غير مدعوم؛ استخدم حقول العنوان والترجمة")
         if tag not in {"svg","g"}:
             count+=1

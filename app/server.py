@@ -149,7 +149,7 @@ function renderStoryboard(){
    host.querySelectorAll('[data-scene-index]').forEach(card=>{
     const index=Number(card.dataset.sceneIndex);if(!Number.isInteger(index)||!data.scenes[index])return;
     const scene={...data.scenes[index]};
-    card.querySelectorAll('[data-field]').forEach(el=>scene[el.dataset.field]=['duration','media_timestamp','transition_duration'].includes(el.dataset.field)?Number(el.value):el.value);
+    card.querySelectorAll('[data-field]').forEach(el=>scene[el.dataset.field]=['duration','media_timestamp','transition_duration','subtitle_font_size','subtitle_bg_opacity','subtitle_outline_width'].includes(el.dataset.field)?Number(el.value):el.value);
     data.scenes[index]=scene;
    });
    await api('/api/projects/'+activeProject.id,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
@@ -196,6 +196,18 @@ function renderStoryboard(){
   const subtitlePosition=document.createElement('select');subtitlePosition.dataset.field='subtitle_position';
   [['upper','أعلى'],['middle','وسط'],['lower','أسفل']].forEach(([value,label])=>{const option=document.createElement('option');option.value=value;option.textContent=label;subtitlePosition.appendChild(option)});
   subtitlePosition.value=scene.subtitle_position||'lower';card.append(subtitlePositionLabel,subtitlePosition);
+  const subtitleStyle=document.createElement('div');subtitleStyle.className='grid';
+  const subtitleColorLabel=document.createElement('label');subtitleColorLabel.textContent='لون الترجمة';
+  const subtitleColor=document.createElement('select');subtitleColor.dataset.field='subtitle_color';
+  [['white','أبيض'],['yellow','أصفر دافئ'],['cyan','سماوي']].forEach(([value,label])=>{const option=document.createElement('option');option.value=value;option.textContent=label;subtitleColor.appendChild(option)});
+  subtitleColor.value=scene.subtitle_color||'white';subtitleColorLabel.appendChild(subtitleColor);
+  const subtitleSizeLabel=document.createElement('label');subtitleSizeLabel.textContent='حجم خط الترجمة (24–56)';
+  const subtitleSize=document.createElement('input');subtitleSize.type='range';subtitleSize.min='24';subtitleSize.max='56';subtitleSize.step='2';subtitleSize.value=scene.subtitle_font_size??36;subtitleSize.dataset.field='subtitle_font_size';subtitleSizeLabel.appendChild(subtitleSize);
+  const subtitlePanelLabel=document.createElement('label');subtitlePanelLabel.textContent='عتامة خلفية الترجمة (0–220)';
+  const subtitlePanel=document.createElement('input');subtitlePanel.type='range';subtitlePanel.min='0';subtitlePanel.max='220';subtitlePanel.step='5';subtitlePanel.value=scene.subtitle_bg_opacity??165;subtitlePanel.dataset.field='subtitle_bg_opacity';subtitlePanelLabel.appendChild(subtitlePanel);
+  const subtitleOutlineLabel=document.createElement('label');subtitleOutlineLabel.textContent='سماكة حدود النص (0–8)';
+  const subtitleOutline=document.createElement('input');subtitleOutline.type='range';subtitleOutline.min='0';subtitleOutline.max='8';subtitleOutline.step='1';subtitleOutline.value=scene.subtitle_outline_width??2;subtitleOutline.dataset.field='subtitle_outline_width';subtitleOutlineLabel.appendChild(subtitleOutline);
+  subtitleStyle.append(subtitleColorLabel,subtitleSizeLabel,subtitlePanelLabel,subtitleOutlineLabel);card.appendChild(subtitleStyle);
   const save=document.createElement('button');save.textContent='حفظ المشهد';save.onclick=()=>saveScene(index,card);
   const up=document.createElement('button');up.textContent='أعلى';up.disabled=index===0;up.onclick=()=>moveScene(index,-1);
   const down=document.createElement('button');down.textContent='أسفل';down.disabled=index===data.scenes.length-1;down.onclick=()=>moveScene(index,1);
@@ -205,7 +217,7 @@ function renderStoryboard(){
  });
  const add=document.createElement('button');add.textContent='إضافة مشهد';add.onclick=addScene;host.appendChild(add);
 }
-async function saveScene(index,card){try{const scene={...activeProject.data.scenes[index]};card.querySelectorAll('[data-field]').forEach(el=>scene[el.dataset.field]=['duration','media_timestamp','transition_duration'].includes(el.dataset.field)?Number(el.value):el.value);await api('/api/projects/'+activeProject.id+'/scenes/'+index,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(scene)});await openProject(activeProject.id);notice.textContent='تم حفظ المشهد.'}catch(e){alert(e.message)}}
+async function saveScene(index,card){try{const scene={...activeProject.data.scenes[index]};card.querySelectorAll('[data-field]').forEach(el=>scene[el.dataset.field]=['duration','media_timestamp','transition_duration','subtitle_font_size','subtitle_bg_opacity','subtitle_outline_width'].includes(el.dataset.field)?Number(el.value):el.value);await api('/api/projects/'+activeProject.id+'/scenes/'+index,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(scene)});await openProject(activeProject.id);notice.textContent='تم حفظ المشهد.'}catch(e){alert(e.message)}}
 async function moveScene(index,delta){try{const order=activeProject.data.scenes.map((_,i)=>i);[order[index],order[index+delta]]=[order[index+delta],order[index]];await api('/api/projects/'+activeProject.id+'/scenes/reorder',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({order})});await openProject(activeProject.id)}catch(e){alert(e.message)}}
 async function reorderScenes(from,to){try{const order=activeProject.data.scenes.map((_,i)=>i);const moved=order.splice(from,1)[0];order.splice(to,0,moved);await api('/api/projects/'+activeProject.id+'/scenes/reorder',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({order})});await openProject(activeProject.id)}catch(e){alert('تعذر إعادة ترتيب المشاهد: '+e.message)}}
 async function sceneAction(index,action){try{const method=action==='delete'?'DELETE':'POST';if(action==='delete'&&!confirm('حذف هذا المشهد؟'))return;await api('/api/projects/'+activeProject.id+'/scenes/'+index+(action==='duplicate'?'/duplicate':''),{method});await openProject(activeProject.id)}catch(e){alert(e.message)}}

@@ -286,14 +286,15 @@ def _render_unlocked(project,outdir,progress_callback=None,cancel_event=None):
         else:
             zoom_expr="min(zoom+0.0008,1.12)"
             x_expr="iw/2-(iw/zoom/2)"
+        fade_filters=[]
+        if i==0: fade_filters.append("fade=t=in:st=0:d=0.5")
+        if i==len(project["scenes"])-1: fade_filters.append(f"fade=t=out:st={max(0,duration-0.5)}:d=0.5")
         vf=(
             f"zoompan=z='{zoom_expr}'"
             f":x='{x_expr}'"
             f":y='ih/2-(ih/zoom/2)'"
             f":d={frames}:s={W}x{H}:fps={FPS},"
-            f"fade=t=in:st=0:d=0.5,"
-            f"fade=t=out:st={max(0,duration-0.5)}:d=0.5,"
-            "format=yuv420p"
+            + ",".join(fade_filters+["settb=AVTB","setpts=PTS-STARTPTS","format=yuv420p"])
         )
 
         quality = project.get("quality", "standard")
@@ -319,16 +320,47 @@ def _render_unlocked(project,outdir,progress_callback=None,cancel_event=None):
 
     if cancel_event is not None and cancel_event.is_set():
         raise RenderCancelled("تم إلغاء عملية الرندر")
-    listing=os.path.join(outdir,"list.txt")
-    with open(listing,"w") as f:
-        for clip in clips:
-            f.write("file '"+clip+"'\n")
-
     output=os.path.join(outdir,"final.mp4")
-    result = subprocess.run([
-        "ffmpeg","-y","-f","concat","-safe","0",
-        "-i",listing,"-c","copy","-movflags","+faststart",output
-    ],check=False,capture_output=True,text=True,timeout=3600)
+    transitions=project["scenes"]
+    has_crossfade=any(scene.get("transition","cut")=="crossfade" for scene in transitions[1:])
+    if has_crossfade and len(clips)>1:
+        graph=[]; labels=[]
+        durations=[int(float(scene["duration"])*FPS)/FPS for scene in transitions]
+        for i in range(len(clips)):
+            label=f"v{i}"
+            graph.append(f"[{i}:v]settb=AVTB,setpts=PTS-STARTPTS[{label}]")
+            labels.append(f"[{label}]")
+        current=labels[0]; accumulated=durations[0]
+        for i in range(1,len(clips)):
+            scene=transitions[i]
+            next_clip=labels[i]
+            output_label=f"mix{i}"
+            if scene.get("transition","cut")=="crossfade":
+                try: requested=float(scene.get("transition_duration",0.6))
+                except (TypeError,ValueError): requested=0.6
+                blend=min(max(0.1,requested),1.5,max(0.1,durations[i]-0.1),max(0.1,durations[i-1]-0.1))
+                offset=max(0.0,accumulated-blend)
+                graph.append(f"{current}{next_clip}xfade=transition=fade:duration={blend:.3f}:offset={offset:.3f}[{output_label}]")
+                accumulated+=durations[i]-blend
+            else:
+                graph.append(f"{current}{next_clip}concat=n=2:v=1:a=0[{output_label}]")
+                accumulated+=durations[i]
+            current=f"[{output_label}]"
+        graph.append(f"{current}fps={FPS},format=yuv420p[vout]")
+        quality=project.get("quality","standard")
+        preset,crf={"draft":("ultrafast","28"),"standard":("veryfast","22"),"high":("medium","18")}[quality]
+        command=["ffmpeg","-y"]
+        for clip in clips: command.extend(["-i",clip])
+        command.extend(["-filter_complex",";".join(graph),"-map","[vout]","-an","-c:v","libx264",
+                        "-preset",preset,"-crf",crf,"-pix_fmt","yuv420p","-movflags","+faststart",output])
+        result=subprocess.run(command,check=False,capture_output=True,text=True,timeout=3600)
+    else:
+        listing=os.path.join(outdir,"list.txt")
+        with open(listing,"w",encoding="utf-8") as stream:
+            for clip in clips: stream.write("file '"+clip+"'\\n")
+        result=subprocess.run(["ffmpeg","-y","-f","concat","-safe","0","-i",listing,
+                               "-c","copy","-movflags","+faststart",output],
+                              check=False,capture_output=True,text=True,timeout=3600)
     if result.returncode:
         raise RuntimeError("فشل تجميع الفيديو: " + result.stderr[-1800:])
     if not os.path.isfile(output) or os.path.getsize(output) < 1024:

@@ -35,7 +35,7 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(duplicate.status_code,201)
         duplicate_id=duplicate.get_json()["id"]
         self.assertEqual(self.client.delete("/api/projects/"+duplicate_id).status_code,200)
-        self.assertEqual(original_count+1,count-1+1)  # scene was added and then duplicated/deleted
+        self.assertEqual(len(self.client.get('/api/projects/'+pid).get_json()['project']['data']['scenes']),original_count+1)
 
     def test_media_rejects_extension_spoofing(self):
         response=self.client.post("/api/media",data={

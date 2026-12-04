@@ -4,10 +4,10 @@
 
 - Repository: tomhek820-stack/ai-social-video-studio
 - Working branch: codex/mission-foundation
-- Branch head immediately before this ledger update: dde2f8534b068c461c52bf81d33de8f4b0abf9a0
+- Branch head immediately before this ledger update: a8c50efdf7a239e5dad16e82957b7e1e1da0d1f3
 - Latest application-code commit verified by CI: fae85d805632a6d6bcfa336c7149d09f8b1a5588
 - Latest successful code CI: run 47441738432 — SUCCESS; compilation passed and 41 tests passed in 40.384 seconds.
-- Run 47442274451 is checking the current documentation/release-report head; run 47442237535 checks the CI workflow path-filter commit. Both were in progress when this ledger was updated; inspect them before describing the current head/workflow as green.
+- Run 47442274451 — SUCCESS, 41 tests in 31.417 seconds, for release-report documentation commit e766d3623b5886c85d8cefea959c71a3826e7d67. Run 47442237535 — SUCCESS, 41 tests in 32.407 seconds, verifying the CI path-filter workflow commit cc70f38c1fe10e0418b809b8754f9b978995c385.
 - PR #1 remains OPEN and DRAFT, base main. GitHub reported mergeability unknown while checks were running; do not merge or declare Beta/Stable.
 - Remote comparison: branch is 391 commits ahead and 4 behind main. The four main-only commits are add/revert commits from staging logging files on the default branch; the final main tree has those accidental files removed. The branch diff includes the app, renderer, persistence, tests and documentation listed by GitHub's compare endpoint.
 - No local checkout/worktree is exposed to this session. A local git status cannot be run; remote refs, commit history, PR and branch comparison were inspected through GitHub.
@@ -25,7 +25,7 @@
 
 ## CI evidence
 
-- Run 47441738432, application-code commit fae85d805632a6d6bcfa336c7149d09f8b1a5588: SUCCESS, 41 tests passed in 40.384 seconds. This includes:
+- Run 47442274451, release-report docs commit e766d3623b5886c85d8cefea959c71a3826e7d67: SUCCESS, 41 tests passed in 31.417 seconds.\n- Run 47442237535, CI workflow commit cc70f38c1fe10e0418b809b8754f9b978995c385: SUCCESS, 41 tests passed in 32.407 seconds.\n- Run 47441738432, application-code commit fae85d805632a6d6bcfa336c7149d09f8b1a5588: SUCCESS, 41 tests passed in 40.384 seconds. This includes:
   - test_arabic_espeak_generates_real_wav_and_mixes_into_mp4 — PASS.
   - test_local_tts_asset_is_saved_and_selected_by_audio_mixer — PASS.
   - test_subtitle_style_changes_real_preview_pixels — PASS.

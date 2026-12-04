@@ -13,7 +13,7 @@ Arabic-first, mobile-oriented local video production studio.
 - Local audio production: narration/music upload, sync, trim, volume, fades, ducking, normalization and AAC verification.
 - ffprobe quality reports, persistent progress, cooperative cancellation and retry.
 - Standalone render CLI and manual GitHub Actions workflow that produces a downloadable video package without external AI APIs.
-- Offline system health checks and Termux start/test scripts.
+- Portable project ZIP export/import with referenced image backgrounds.\n- Offline system health checks and Termux start/test scripts.
 
 ## Honest limitations
 - Content generation is deterministic template logic, not a generative model.

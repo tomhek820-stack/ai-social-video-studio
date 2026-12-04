@@ -101,7 +101,7 @@ def render_svg_overlay(source,width,height):
                     coord(a.get("x2",0),vx,sx,"x2"),coord(a.get("y2",0),vy,sy,"y2"))
             if stroke: draw.line(points,fill=stroke,width=sw)
         elif tag in {"polygon","polyline"}:
-            values=re.findall(r"[-+]?(?:\\d*\\.)?\\d+",a.get("points",""))
+            values=re.findall(r"[-+]?(?:\d*\.)?\d+",a.get("points",""))
             if len(values)<4 or len(values)>200 or len(values)%2: raise ValueError("نقاط SVG غير صالحة")
             points=[(round(coord(values[i],vx,sx,"point")),round(coord(values[i+1],vy,sy,"point"))) for i in range(0,len(values),2)]
             if tag=="polygon": draw.polygon(points,fill=fill,outline=stroke)

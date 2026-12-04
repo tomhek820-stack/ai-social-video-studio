@@ -1,5 +1,7 @@
 import io
 import os
+import shutil
+import subprocess
 import tempfile
 import unittest
 from PIL import Image
@@ -49,6 +51,28 @@ class ApiTests(unittest.TestCase):
     def test_download_rejects_unapproved_filename(self):
         response=self.client.get("/download/abcdef123456/private.db")
         self.assertEqual(response.status_code,400)
+
+    @unittest.skipUnless(shutil.which("ffmpeg") and shutil.which("ffprobe"),"FFmpeg/ffprobe unavailable")
+    def test_audio_mix_api_replaces_video_only_after_validation(self):
+        with tempfile.TemporaryDirectory() as out:
+            old_out=server.OUT; server.OUT=out
+            try:
+                pid=server.store.save_project({"title":"audio api test"})
+                job_id="mixjob123"
+                server.store.create_job(job_id,project_id=pid)
+                server.store.update_job(job_id,status="done",progress=100)
+                folder=os.path.join(out,job_id); os.makedirs(folder)
+                video=os.path.join(folder,"final.mp4")
+                voice=os.path.join(out,"voice.wav")
+                subprocess.run(["ffmpeg","-y","-f","lavfi","-i","color=c=navy:s=320x240:r=24:d=2","-c:v","libx264","-pix_fmt","yuv420p",video],check=True,capture_output=True)
+                subprocess.run(["ffmpeg","-y","-f","lavfi","-i","sine=frequency=440:duration=1","-c:a","pcm_s16le",voice],check=True,capture_output=True)
+                with open(voice,"rb") as stream:
+                    response=self.client.post("/api/jobs/"+job_id+"/mix-audio",data={"narration":(io.BytesIO(stream.read()),"voice.wav")},content_type="multipart/form-data")
+                self.assertEqual(response.status_code,200,response.get_json())
+                self.assertTrue(response.get_json()["has_audio"])
+                self.assertGreaterEqual(response.get_json()["duration"],1.9)
+            finally:
+                server.OUT=old_out
 
     def test_job_cancel_and_retry_are_persisted(self):
         with patch("app.server.threading.Thread.start"):

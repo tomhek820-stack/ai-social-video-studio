@@ -18,7 +18,7 @@ Coverage includes:
 - Animated title/lower-third encoding through a separate RGBA overlay, with real FFmpeg MP4 and ffprobe verification.
 - Drag/drop/keyboard timeline wiring smoke assertions plus API reorder tests; real browser drag event simulation and Android touch behavior remain manual.\n- Persistent job history and download center only expose existing, whitelisted artifacts inside the output root.\n- Active subprocess cancellation uses a real long-running child process and verifies prompt termination; passed in run 47437890475.
 - Arabic deterministic script roles, factual-reference warnings and SRT output including numeric-string durations.
-- Actual FFmpeg MP4 creation and ffprobe verification for all three aspect ratios and camera movements.
+- Actual FFmpeg MP4 creation and ffprobe verification for all three aspect ratios, camera movements and draft/standard/high encoding presets (36-test CI run 47438771448).
 - Actual narration/music mixing, trimming, synchronization, fades, ducking, normalization and audio stream/duration verification.
 - End-to-end CLI creation of a complete verified MP4/script/SRT/quality package.
 - Offline system health script and local readiness endpoint.

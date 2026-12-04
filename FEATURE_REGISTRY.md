@@ -23,7 +23,7 @@ Every original mission item is retained below and assigned an evidence-based sta
 - [TESTED] Camera movement — slow zoom, pan-left, pan-right and static.
 - [TESTED] Image backgrounds — uploaded image assigned to a scene and included in portable project export.
 - [TESTED] Video backgrounds — uploaded video frame extracted at selected timestamp for scene preview and final MP4; project ZIP roundtrip tested.
-- [IMPLEMENTED] Drag-and-drop timeline — browser drag/drop and keyboard reordering connected to reorder API; real browser/device interaction review pending.
+- [IMPLEMENTED] Drag-and-drop timeline — browser drag/drop and keyboard reordering connected to reorder API; browser/device interaction review pending.
 
 ## D. Media
 - [TESTED] Image upload, preview, library, license metadata, attribution and replacement.
@@ -35,7 +35,8 @@ Every original mission item is retained below and assigned an evidence-based sta
 - [TESTED] Pillow graphic scenes and actual FFmpeg rendering.
 - [NOT IMPLEMENTED] SVG scene authoring.
 - [PARTIAL] Layered compositions and cinematic overlays; advanced compositing pending.
-- [NOT IMPLEMENTED] Animated typography, parallax and dedicated animated lower thirds.
+- [IN_PROGRESS] Animated titles and lower thirds — separate transparent Pillow overlay, slide-up/fade/static modes and editable kicker text implemented; CI real-MP4 test pending.
+- [NOT IMPLEMENTED] Parallax.
 - [TESTED] Camera zoom/pan, scene fade in/out and crossfade transitions.
 - [IMPLEMENTED] Opening/ending scene roles and title treatments.
 - [IMPLEMENTED] Deterministic visual templates.
@@ -71,10 +72,11 @@ Every original mission item is retained below and assigned an evidence-based sta
 - [TESTED] Automated tests and actual FFmpeg rendering.
 - [TESTED] Video background integration — generated source MP4, upload, timestamped preview, project roundtrip and final MP4.
 - [TESTED] Crossfade integration — actual xfade MP4 and duration verification.
+- [IN_PROGRESS] Animated title integration — actual FFmpeg filter pipeline and dedicated MP4 test added; CI pending.
 - [IMPLEMENTED] Drag/drop timeline wiring; actual browser interaction review pending.
 - [PARTIAL] Arabic visual QA on Android pending.
 - [TESTED] Upload validation, download allowlist and project ZIP path security.
 - [TESTED] GitHub Actions compile and integration workflow.
 - [PARTIAL] Release verification — internal Alpha evidence only; Beta/RC/Stable gates remain open.
 
-No feature is complete solely because a UI control or API route exists. All IMPLEMENTED, PARTIAL and NOT IMPLEMENTED items still require their remaining acceptance evidence.
+No feature is complete solely because a UI control or API route exists. All IMPLEMENTED, IN_PROGRESS, PARTIAL and NOT IMPLEMENTED items still require their remaining acceptance evidence.

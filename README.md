@@ -1,98 +1,46 @@
 # AI Social Video Studio
 
-Arabic-first mobile social video production studio.
+Arabic-first, mobile-oriented local video production studio.
 
-## Project goals
-Create videos for:
-- Documentaries
-- Stories
-- Education
-- Advertising
-- Social media
+## Current capabilities
+- Arabic RTL Flask interface and persistent SQLite projects/jobs.
+- Deterministic, editable Arabic scripts and scene storyboards (not LLM inference).
+- Storyboard scene create/edit/reorder/duplicate/delete operations.
+- User media upload with extension, signature and content validation, 250MB limit, and license/source metadata.
+- Original Pillow-generated graphic scenes (not photorealistic footage).
+- FFmpeg MP4 output in vertical 9:16, landscape 16:9 and square 1:1 profiles.
+- Draft, standard and high encoding profiles.
+- SRT subtitle files and local ffprobe-based video QA.
+- Local audio-engine discovery and mixing of user-provided narration/music tracks.
+- Downloadable script, SRT and quality report.
+- GitHub Actions unit and actual FFmpeg render integration tests.
 
-## Core policy
-- Codex is the only AI assistant for development.
-- No external AI APIs, free or paid.
-- No mandatory API keys.
-- Open-source video processing.
-- Mobile-first interface.
+## Honest limitations
+- Content generation is deterministic template logic, not an AI model.
+- The graphics are programmatic illustrations, not generated photographic/video footage.
+- Arabic TTS is not shipped or claimed; detected local voices are reported only. User-supplied narration can be mixed with FFmpeg using the engine helper, but a complete narration editor is not yet connected.
+- SRT is downloadable; burned-in subtitles still require Arabic visual regression verification.
+- Persistent jobs recover interrupted states honestly but do not resume or support cancellation/retry yet.
+- The app is a local single-user tool, not authenticated public hosting.
 
-## Current technology
-- Python
-- Flask
-- Pillow
-- FFmpeg
-- HTML/CSS/JavaScript
-- GitHub Actions
-
-## Current features
-- Arabic RTL web interface.
-- Basic topic-to-scene planning.
-- Programmatically generated graphic scenes.
-- Basic animated zoom and fade.
-- FFmpeg MP4 assembly.
-- SRT subtitle generation.
-- Video and subtitle download routes.
-
-## Important limitations
-The current renderer does not generate photorealistic footage.
-Arabic TTS, audio mixing, burned-in subtitles and persistent jobs are not yet implemented.
-GitHub Actions currently runs syntax checks; it does not provide a permanent hosting service or video rendering pipeline.
-
-## Termux installation
-
+## Android / Termux
 ```bash
 pkg update -y
 pkg install python ffmpeg git -y
+git clone https://github.com/tomhek820-stack/ai-social-video-studio.git
+cd ai-social-video-studio
 pip install -r requirements.txt
+python -m unittest discover -s tests -v
 python app/server.py
 ```
+Open http://127.0.0.1:8080 and keep Termux running. SQLite is stored in studio.sqlite3; preserve studio.sqlite3, uploads/ and output/ when backing up projects.
 
-Open:
-
-http://127.0.0.1:8080
+## Tests
+```bash
+python -m compileall -q engine app tests
+python -m unittest discover -s tests -v
+```
+FFmpeg and ffprobe are required for rendering and media integration tests.
 
 ## Documentation
-
-Start here:
-- [Project Overview](docs/PROJECT_OVERVIEW.md)
-- [Architecture](docs/ARCHITECTURE.md)
-- [Installation](docs/INSTALLATION.md)
-- [Video Engine](docs/VIDEO_ENGINE.md)
-- [Zero API Policy](docs/AI_POLICY.md)
-- [Features](docs/FEATURES.md)
-- [Roadmap](docs/ROADMAP.md)
-- [Testing](docs/TESTING.md)
-- [Contributing](docs/CONTRIBUTING.md)
-- [Changelog](docs/CHANGELOG.md)
-
-## Coding agents
-
-Read [AGENTS.md](AGENTS.md) before modifying the project.
-
-Codex guidance is available in CODEX.md and the skill under .agents/skills/.
-
-## License
-MIT. Third-party assets and dependencies retain their own licenses.
-
-## Codex development
-
-The complete development specification is maintained in [CODEX_TASK.md](CODEX_TASK.md).
-
-Coding agents should read:
-- AGENTS.md
-- CODEX.md
-- CODEX_TASK.md
-- .github/CODEX_INSTRUCTIONS.md
-
-## Final engineering contracts
-
-- [Master Mission](CODEX_MASTER_MISSION.md)
-- [Completion Contract](COMPLETION_CONTRACT.md)
-- [Quality Gates](QUALITY_GATES.md)
-- [Feature Registry](FEATURE_REGISTRY.md)
-- [Agent Autonomy](AGENT_AUTONOMY.md)
-- [Release Criteria](RELEASE_CRITERIA.md)
-- [Development Progress](docs/evidence/PROGRESS.md)
-
-All coding agents must follow these requirements.
+See docs/INSTALLATION.md, docs/ARCHITECTURE.md, docs/VIDEO_ENGINE.md, docs/FEATURES.md, docs/ROADMAP.md, docs/AI_POLICY.md and docs/TESTING.md.

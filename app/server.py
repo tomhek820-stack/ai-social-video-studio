@@ -128,7 +128,7 @@ function renderStoryboard(){
   renderUpdated.disabled=true;
   try{
    data.script=scriptEditor.value;data.research_notes=researchEditor.value;data.profile=projectProfile.value;data.quality=projectQuality.value;
-   data.references=referencesEditor.value.split('\\n').map(value=>value.trim()).filter(Boolean).slice(0,30);
+   data.references=referencesEditor.value.split('\n').map(value=>value.trim()).filter(Boolean).slice(0,30);
    host.querySelectorAll('[data-scene-index]').forEach(card=>{
     const index=Number(card.dataset.sceneIndex);if(!Number.isInteger(index)||!data.scenes[index])return;
     const scene={...data.scenes[index]};

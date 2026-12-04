@@ -261,14 +261,18 @@ def _run_ffmpeg(command,timeout,cancel_event=None):
     deadline=time.monotonic()+timeout
     while True:
         if cancel_event is not None and cancel_event.is_set():
-            process.terminate()
+            try: process.terminate()
+            except ProcessLookupError: pass
             try: process.communicate(timeout=5)
             except subprocess.TimeoutExpired:
-                process.kill(); process.communicate()
+                try: process.kill()
+                except ProcessLookupError: pass
+                process.communicate()
             raise RenderCancelled("تم إيقاف ترميز FFmpeg بناءً على طلب الإلغاء")
         remaining=deadline-time.monotonic()
         if remaining<=0:
-            process.kill()
+            try: process.kill()
+            except ProcessLookupError: pass
             stdout,stderr=process.communicate()
             raise RuntimeError("انتهت مهلة FFmpeg: "+(stderr or stdout)[-1800:])
         try:

@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-05 — Arabic title motion, subtitle shadows and full media-library export (50-test CI passed)
+- Added an Arabic right-to-left typewriter reveal title mode using a stable full-frame FFmpeg alpha mask; extracted MP4 frames verify the reveal and settled state.
+- Added a spring-like pop-in title mode with real MP4 frame-motion verification.
+- Added a per-scene subtitle shadow-blur slider, bounded validation, preview pixel-difference test and real MP4 rendering coverage.
+- Added an optional complete media-library ZIP export that includes unreferenced validated assets and metadata; the existing used-assets-only export remains the default.
+- Bounded export archives to 100 entries and 250MB to match import safety limits; roundtrip test restores unreferenced assets and metadata.
+- GitHub Actions run 47517808087 passed 50 tests in 61.631 seconds.
+
 ## 2026-12-05 — SVG-backed parallax and vector-frame cleanup (46-test CI passed)
 - Added an optional two-layer parallax camera mode: the background uses a slow zoom while a transparent SVG foreground is independently translated/scaled.
 - Parallax requires a valid SVG foreground; missing vector layers are rejected before render.

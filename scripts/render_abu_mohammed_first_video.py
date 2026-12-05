@@ -3,14 +3,17 @@ import json
 import os
 import shutil
 import subprocess
+import sys
 from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
 
 from engine.quality import probe_media, validate_project
 from engine.renderer import render
 from engine.script_writer import make_project
 from engine.subtitles import make_srt
 
-ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "output" / "abu-mohammed-tech-first-video"
 OUT.mkdir(parents=True, exist_ok=True)
 

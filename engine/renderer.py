@@ -49,20 +49,25 @@ def available_font_families():
     return available
 
 def get_font(size,family="auto"):
-    """Load a requested local family; gracefully fall back to the discovered default."""
+    """Load a local font with HarfBuzz/FriBidi shaping when Pillow RAQM is available."""
     paths=[]
     if family in FONT_FAMILY_PATHS:
         paths.extend(FONT_FAMILY_PATHS[family])
     elif family!="auto":
         family="auto"
     if family=="auto" or not any(os.path.isfile(path) for path in paths):
-        paths=[os.environ.get("STUDIO_FONT",""),*FONT_FAMILY_PATHS["noto_naskh"],
-               *FONT_FAMILY_PATHS["noto_sans"],*FONT_FAMILY_PATHS["dejavu_sans"]]
+        paths=[os.environ.get("STUDIO_FONT",""),*FONT_FAMILY_PATHS["noto_sans"],
+               *FONT_FAMILY_PATHS["noto_naskh"],*FONT_FAMILY_PATHS["dejavu_sans"]]
+    raqm=bool(getattr(getattr(ImageFont,"core",None),"HAVE_RAQM",False))
+    layout=getattr(ImageFont,"Layout",None)
+    engine=getattr(layout,"RAQM",None) if raqm and layout else None
     for path in paths:
         if path and os.path.isfile(path):
             try:
+                if engine is not None:
+                    return ImageFont.truetype(path,size,layout_engine=engine)
                 return ImageFont.truetype(path,size)
-            except OSError:
+            except (OSError,ValueError):
                 continue
     return ImageFont.load_default()
 
@@ -80,11 +85,22 @@ def draw_text(draw, text, y, size, color="white", stroke_width=2, stroke_fill=(0
     text = str(text)
     font = get_font(size,font_family)
     max_width = W - 150
+    use_raqm=bool(getattr(getattr(ImageFont,"core",None),"HAVE_RAQM",False))
+    contains_arabic=any("\\u0600" <= ch <= "\\u06ff" for ch in text)
+    direction="rtl" if contains_arabic else "ltr"
+    language="ar" if contains_arabic else "en"
     words = text.split()
     lines, line = [], ""
     for word in words:
         candidate = (line + " " + word).strip()
-        if line and draw.textbbox((0, 0), candidate, font=font)[2] > max_width:
+        try:
+            measure={"font":font}
+            if use_raqm:
+                measure.update({"direction":direction,"language":language})
+            width=draw.textbbox((0,0),candidate,**measure)[2]
+        except (TypeError,ValueError):
+            width=draw.textbbox((0,0),candidate,font=font)[2]
+        if line and width > max_width:
             lines.append(line)
             line = word
         else:
@@ -93,22 +109,22 @@ def draw_text(draw, text, y, size, color="white", stroke_width=2, stroke_fill=(0
         lines.append(line)
     if not lines:
         lines = [text]
-    if arabic_reshaper and get_display:
-        lines = [get_display(arabic_reshaper.reshape(part)) for part in lines]
-        direction = None
-    else:
-        direction = "rtl"
+    if not use_raqm and arabic_reshaper and get_display:
+        lines = [get_display(arabic_reshaper.reshape(part)) if any("\\u0600" <= ch <= "\\u06ff" for ch in part) else part for part in lines]
     line_height = size + 12
     start_y = y - ((len(lines)-1) * line_height // 2)
     for index, part in enumerate(lines[:3]):
         kwargs = {"font": font, "fill": color, "anchor": "mm",
                   "stroke_width": int(stroke_width), "stroke_fill": stroke_fill}
-        if direction:
-            kwargs["direction"] = direction
+        if use_raqm:
+            kwargs.update({"direction":direction,"language":language})
+        elif contains_arabic and not (arabic_reshaper and get_display):
+            kwargs["direction"]="rtl"
         try:
             draw.text((W//2, start_y + index*line_height), part, **kwargs)
         except (TypeError, ValueError):
             kwargs.pop("direction", None)
+            kwargs.pop("language", None)
             draw.text((W//2, start_y + index*line_height), part, **kwargs)
 
 def stars(draw, seed=1):
@@ -255,7 +271,7 @@ def create_scene(scene, path, index, include_svg=True):
                   stroke_width=outline_width,stroke_fill=(0,0,0),
                   font_family=subtitle_font_family)
     draw.line((180,H-220,W-180,H-220),fill=(65,210,190),width=5)
-    draw_text(draw,"AI SOCIAL VIDEO STUDIO",H-145,28,
+    draw_text(draw,"أبو محمد تك",H-145,34,
               (100,225,205))
 
     img.save(path,quality=95)

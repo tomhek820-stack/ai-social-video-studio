@@ -14,15 +14,15 @@ Statuses are evidence-based. IMPLEMENTED means code exists; TESTED requires a pa
 | Scene timeline, drag/drop and preview | IMPLEMENTED | Duration-weighted timeline, drag/drop and keyboard reordering wired to reorder API; browser interaction QA pending |
 | Media library and image scene backgrounds | TESTED | Upload, preview, attribution, replacement and image assignment |
 | Video scene backgrounds | TESTED | Timestamp-based FFmpeg frame extraction, preview, project ZIP roundtrip and actual MP4 render; CI run 47436591946 |
-| Portable project ZIP export/import | TESTED | Project and referenced image/video roundtrip |
+| Portable project ZIP export/import | TESTED | Project and referenced image/video roundtrip; optional complete media-library archive includes unreferenced assets and preserves metadata; CI run 47517808087 |
 | Original graphic scenes and camera movement | TESTED | Pillow illustrations; zoom, pan-left, pan-right and static |
 | Per-scene SVG vector overlays and parallax | TESTED | Safe primitive subset, preview pixels, final MP4 frame and independently moving foreground bounding boxes verified; CI run 47444026301 (46 tests) |
 | Scene-to-scene crossfade | TESTED | FFmpeg xfade render and output-duration assertion; CI run 47436591946 |
-| Animated titles and lower thirds | TESTED | Separate transparent title layer, slide-up/fade/static modes and editable lower-third text; real MP4 test in 31-test CI run 47437059278 |
+| Animated titles and lower thirds | TESTED | Separate transparent title layer with slide-up/fade/static/pop-in and Arabic RTL typewriter; real MP4 frame-motion tests, CI run 47517808087 (50 tests) |
 | Vertical / landscape / square MP4 | TESTED | 1080x1920, 1920x1080 and 1080x1080 |
 | Draft / standard / high encoding | TESTED | All three presets produced verified H.264 MP4 in CI run 47438771448 (36 tests) |
 | MP4 quality assurance | TESTED | ffprobe stream, dimensions, codec and duration |
-| SRT and burned-in subtitles | PARTIAL | Actual burn-in and SRT tested; per-scene color, font size, panel opacity and outline controls tested; human Android visual review and font-family/shadow options remain open |
+| SRT and burned-in subtitles | PARTIAL | Actual burn-in and SRT tested; per-scene color, font size, panel opacity, outline and optional shadow blur tested; human Android visual review and font-family selection remain open |
 | Local Arabic TTS | TESTED | Optional eSpeak NG Arabic voice creates a real WAV, saves to media library and feeds the audio mixer; CI run 47441738432 passed 41 tests. Voice is synthetic; manual upload remains available |
 | Manual narration/music production | TESTED | Sync, trim, volume, fades, ducking, normalization and AAC verification |
 | Persistent jobs / progress / cancellation / retry | TESTED | SQLite history, progress, retry, active FFmpeg termination and full two-process restart recovery preserving project/media; CI run 47443052461 passed 44 tests |

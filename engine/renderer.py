@@ -211,6 +211,15 @@ def create_scene(scene, path, index, include_svg=True):
         subtitle_draw.rounded_rectangle((70,subtitle_y-panel_half,W-70,subtitle_y+panel_half),radius=28,fill=(0,0,0,panel_opacity))
         img=Image.alpha_composite(img.convert("RGBA"),subtitle_layer).convert("RGB")
         draw=ImageDraw.Draw(img)
+        shadow_blur=max(0,min(12,int(scene.get("subtitle_shadow_blur",0))))
+        if shadow_blur:
+            shadow_layer=Image.new("RGBA",(W,H),(0,0,0,0))
+            shadow_draw=ImageDraw.Draw(shadow_layer)
+            draw_text(shadow_draw,subtitle_text[:220],subtitle_y+4,subtitle_size,
+                      (0,0,0,175),stroke_width=0,stroke_fill=(0,0,0,0))
+            shadow_layer=shadow_layer.filter(ImageFilter.GaussianBlur(shadow_blur))
+            img=Image.alpha_composite(img.convert("RGBA"),shadow_layer).convert("RGB")
+            draw=ImageDraw.Draw(img)
         draw_text(draw,subtitle_text[:220],subtitle_y,subtitle_size,subtitle_color,
                   stroke_width=outline_width,stroke_fill=(0,0,0))
     draw.line((180,H-220,W-180,H-220),fill=(65,210,190),width=5)

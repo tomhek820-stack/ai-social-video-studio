@@ -46,6 +46,8 @@ class ApiTests(unittest.TestCase):
         self.assertIn("عمق متوازي بطبقة SVG",response.get_data(as_text=True))
         self.assertIn("pop_in",response.get_data(as_text=True))
         self.assertIn("انبثاق نابض",response.get_data(as_text=True))
+        self.assertIn("typewriter",response.get_data(as_text=True))
+        self.assertIn("كتابة من اليمين إلى اليسار",response.get_data(as_text=True))
         self.assertIn("<svg viewBox=",response.get_data(as_text=True))
         self.assertIn('id="job-history"',response.get_data(as_text=True))
         self.assertIn("refreshJobs",response.get_data(as_text=True))

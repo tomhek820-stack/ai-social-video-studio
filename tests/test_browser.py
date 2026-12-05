@@ -119,6 +119,32 @@ Store(os.environ["STUDIO_DB"]).save_project(project)
         }""",self._project_id())
         self.assertEqual(saved,after)
 
+    def test_local_subtitle_font_selection_is_saved_to_the_project(self):
+        scene=self.page.locator('[data-scene-index="0"]')
+        selector=scene.locator('[data-field="subtitle_font_family"]')
+        options=selector.locator('option').evaluate_all("items => items.map(item => item.value)")
+        self.assertIn("auto",options)
+        selected=next((value for value in options if value!="auto"),"auto")
+        selector.select_option(selected)
+        scene.get_by_role("button",name="حفظ المشهد").click()
+        self.page.wait_for_function(
+            """font => activeProject.data.scenes[0].subtitle_font_family === font""",
+            arg=selected,timeout=10000)
+        saved=self.page.evaluate("""async id => {
+            const response=await fetch('/api/projects/'+id);
+            const payload=await response.json();
+            return payload.project.data.scenes[0].subtitle_font_family;
+        }""",self._project_id())
+        self.assertEqual(saved,selected)
+
+    def test_project_zip_export_is_a_real_browser_download(self):
+        link=self.page.get_by_role("link",name="تصدير المشروع مع الوسائط المستخدمة (ZIP)")
+        with self.page.expect_download(timeout=15000) as pending:
+            link.click()
+        download=pending.value
+        self.assertTrue(download.suggested_filename.endswith(".zip"))
+        self.assertGreater(os.path.getsize(download.path()),0)
+
     def test_keyboard_reorder_and_browser_preferences_survive_reload(self):
         before=self._captions()
         segments=self.page.locator('[aria-label="الخط الزمني للمشاهد"] [draggable="true"]')

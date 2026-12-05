@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-05 — Browser interaction verification, project restore UI and slide-right title motion
+- Added an independent right-to-left slide entrance for title/lower-third overlays using a fixed-size FFmpeg overlay canvas; a real MP4 frame-motion test passed in CI run 47519313831 (57 tests).
+- Fixed Python triple-quoted HTML template escaping so JavaScript newline and quote escapes survive rendering; repaired the dashboard startup path.
+- Restored the missing project ZIP import form and result element, connecting the existing import endpoint to the Arabic UI.
+- Added mobile-viewport Chromium tests for persisted drag/drop reorder, keyboard reorder, local export preference persistence, per-scene font-family save, actual ZIP download and ZIP re-import.
+- Browser CI run 47520367809 passed all 4 tests in 5.003 seconds. Project import test preserves the downloaded ZIP filename when uploading it again.
+- Earlier browser failures were traced to the unsupported Ubuntu 26.04 Playwright runner, HTTP 503 readiness handling, malformed inline JavaScript, missing import form elements and the temporary download path lacking a .zip filename; each cause has a targeted correction.
+
+
 ## 2026-12-05 — Local subtitle font selection and browser interaction coverage
 - Connected the per-scene subtitle font selector to a local font inventory endpoint; only font families with installed local files are offered.
 - Added graceful fallback to the automatic local font when a selected file is missing or unreadable.

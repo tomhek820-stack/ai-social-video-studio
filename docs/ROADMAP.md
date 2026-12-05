@@ -8,7 +8,7 @@
 - [x] Persistent production history and download center with verified artifact availability.
 - [x] Audio mixer reopening and active-job resume/cancel from persistent history cards; CI run 47439858635 passed 37 tests.
 - [x] Responsive Arabic navigation and local persistent default export preferences.
-- [x] Timeline drag/drop and keyboard reorder controls connected to the scene reorder API (browser/device interaction QA pending).
+- [x] Timeline drag/drop and keyboard reorder controls connected to the scene reorder API; persisted browser interactions passed in mobile-viewport Chromium run 47520367809 (Android touch QA pending).
 - [x] Media upload, verification, preview, attribution and replacement.
 - [x] Assign uploaded images as scene backgrounds.
 - [x] Extract a frame from an uploaded video at a selected timestamp for scene preview and final render.
@@ -17,7 +17,7 @@
 - [x] Arabic font discovery, shaping, text wrapping and per-scene local font-family selection with automatic fallback; preview rendering and local font inventory tests passed (CI run 47518750768).
 - [x] Per-scene zoom, pan-left, pan-right, static and SVG-backed parallax camera movement.
 - [x] Per-scene cut/crossfade transitions rendered by FFmpeg xfade.
-- [x] Independent animated title/lower-third overlay with slide-up/fade/static/pop-in and Arabic right-to-left typewriter modes, real FFmpeg frame-motion and ffprobe tests.
+- [x] Independent animated title/lower-third overlay with slide-up, slide-right, fade, static, pop-in and Arabic right-to-left typewriter modes; real FFmpeg frame-motion and ffprobe tests passed (run 47519313831).
 - [x] Safe per-scene SVG vector overlays with primitive shapes, input validation, preview and actual MP4 frame verification.
 - [x] Vertical, landscape and square MP4 profiles with quality presets.
 - [x] Real MP4 verification for draft, standard and high encoding presets.
@@ -29,7 +29,7 @@
 
 ## Remaining product work
 - [ ] Human Android verification of Arabic subtitle shaping/readability/safe areas and device-level interaction; browser automation is being added for drag/drop, settings persistence, font selection and ZIP downloads.
-- [ ] Advanced kinetic typography presets and richer layered motion graphics (basic pop-in and RTL typewriter title animations are implemented and tested).
+- [ ] Further advanced kinetic typography presets and richer layered motion graphics beyond the tested slide-up, slide-right, fade, pop-in and RTL typewriter modes.
 - [x] SVG-backed two-layer parallax with independent foreground motion, tested in a real MP4 by comparing extracted frame bounding boxes.
 - [x] Optional local Arabic WAV synthesis through an installed eSpeak NG Arabic voice; no network/API dependency, with manual recording fallback.
 - [ ] Dedicated first-run onboarding and global preferences sync across devices (current settings remain browser-local).

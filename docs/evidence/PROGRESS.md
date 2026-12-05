@@ -1,5 +1,58 @@
 # Development Progress Ledger
 
+## Session record — 2026-12-05 continuation 4
+
+- Repository: tomhek820-stack/ai-social-video-studio
+- Working branch: codex/mission-foundation
+- Branch head at the start of this documentation update: c1aa6ee98db6d2269519ca179f396ee557621dc5
+- PR #1 remains OPEN and DRAFT against main. It has not been merged or declared a release. Remote compare reports the branch diverged from main (527 commits ahead, 4 behind); do not merge without reviewing the four main-only commits and reconciling the histories.
+- No local checkout is available in this execution environment, so a local `git status` cannot be queried. Remote branch refs, PR metadata, compare metadata, commit history and Actions evidence were inspected.
+- Latest completed Studio CI for the application code: run 47520011455 — SUCCESS; Python compilation passed and 57 tests passed in 52.630 seconds. The suite includes real MP4 render/ffprobe, title animation motion, subtitle font preview, audio and persistence/security coverage.
+- Real MP4 slide-right title entrance was verified by extracted frame comparison in run 47519313831 — SUCCESS; 57 tests passed in 65.790 seconds.
+- Real Chromium mobile-viewport browser suite: run 47520367809 — SUCCESS; 4 tests passed in 5.003 seconds:
+  - Drag/drop scene reorder persists through the API.
+  - Keyboard scene reorder persists and local export preferences survive reload.
+  - Per-scene local subtitle font-family selection is saved to the project.
+  - Project ZIP downloads in the browser, then re-imports through the UI and API.
+- Browser failures and root causes corrected:
+  - Playwright 1.52 did not support the ubuntu-26.04 runner; browser workflow is pinned to ubuntu-24.04.
+  - urllib treats HTTP 503 as HTTPError; the readiness loop now accepts the degraded-health response as a live server.
+  - Browser tests now open projects through the real dashboard button and clean up Playwright on setup failures.
+  - Python consumed backslash escapes in the triple-quoted HTML template, causing inline JavaScript syntax errors; the template escapes are preserved.
+  - A stale import handler referenced missing `import-project` and `import-result` elements; the project ZIP restore form was restored.
+  - Playwright's temporary download path lacks the original .zip filename; the test re-uploads the archive using its original suggested filename and MIME type.
+- Implemented in this continuation:
+  - A new slide-right title/lower-third entrance, selectable in the editor, validated by project quality checks and verified in a real FFmpeg MP4.
+  - Real browser verification for drag/drop, keyboard reorder, preferences, subtitle font persistence, ZIP download and ZIP import.
+  - A functional Arabic project ZIP restore form connected to the existing secure import route.
+- Documentation updated in this commit: feature registry, feature status, roadmap, changelog and progress ledger.
+- Android device-level visual/touch QA remains manual; Chromium's 390x844 viewport is not a physical Android device.
+
+## Current implementation state
+
+- Main local production workflow: substantial code and FFmpeg integration tests exist; no claim of full product completion.
+- Local Arabic font-family selection: IMPLEMENTED and TESTED, including preview and browser persistence.
+- Timeline drag/drop and keyboard reordering: TESTED in Chromium; Android touch-specific QA pending.
+- Project ZIP download and restore: TESTED in browser; MP4/SRT/script/quality download execution from production history remains pending.
+- Slide-right title animation: IMPLEMENTED and TESTED in real MP4.
+- Human Android subtitle shaping/readability/safe-area review and device performance testing remain pending.
+- Advanced motion graphics beyond the current tested title and SVG-parallax modes remain incomplete.
+- Download retention policies, broader storage management, onboarding and cross-device settings remain incomplete.
+- Public authentication/multi-user hosting is not implemented; the app remains localhost-only.
+- Photorealistic hosted AI footage/cloud rendering are intentionally excluded by the zero-external-AI-API policy.
+
+## Exact next action
+
+1. Inspect the latest Studio CI and PR-triggered Browser UI run for commit c1aa6ee98db6d2269519ca179f396ee557621dc5; both must be checked before claiming the branch's current checks are green.
+2. Continue with the next feasible incomplete production feature: test a browser-triggered real MP4 render and production-history MP4 download end-to-end if FFmpeg is available in the browser runner; otherwise add the smallest local-only reproducible test setup.
+3. After that, address download retention/storage management without deleting user projects, original uploads or final MP4s automatically.
+4. Keep human Android visual/touch QA explicitly open until a physical device is reviewed.
+
+Do not claim Beta/Stable, natural human-quality TTS, or Android visual QA without corresponding evidence.
+
+---
+
+
 ## Session record — 2026-12-05 continuation 3
 
 - Repository: tomhek820-stack/ai-social-video-studio

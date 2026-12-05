@@ -7,7 +7,7 @@ Every original mission item is retained below and assigned an evidence-based sta
 - [IMPLEMENTED] Responsive mobile interface — responsive CSS and viewport; Android device review pending.
 - [TESTED] Dashboard — tests/test_api.py.
 - [IMPLEMENTED] Navigation — responsive Arabic anchor navigation connected to creation, projects, history, settings and media sections; real browser interaction review pending.
-- [IMPLEMENTED] Settings — local browser-persisted default export profile and quality settings; real browser persistence review pending.
+- [TESTED] Settings — local browser-persisted default export profile and quality settings; mobile-viewport Chromium reload persistence passed in browser CI run 47520367809. Android device persistence remains unverified.
 - [TESTED] Project history/download center — persistent job history, status, timestamps and only existing whitelisted artifact links; CI run 47437346146.
 - [TESTED] Resume/cancel active jobs and reopen narration/music mixer from completed history cards after reload; CI run 47439858635 passed 37 tests.
 - [TESTED] Error notifications — API errors and job errors surfaced in UI.
@@ -25,19 +25,19 @@ Every original mission item is retained below and assigned an evidence-based sta
 - [TESTED] Camera movement — slow zoom, pan-left, pan-right, static and SVG-backed two-layer parallax.
 - [TESTED] Image backgrounds — uploaded image assigned to a scene and included in portable project export.
 - [TESTED] Video backgrounds — uploaded video frame extracted at selected timestamp for scene preview and final MP4; project ZIP roundtrip tested.
-- [IMPLEMENTED] Drag-and-drop timeline — browser drag/drop and keyboard reordering connected to reorder API; browser/device interaction review pending.
+- [TESTED] Drag-and-drop timeline — browser drag/drop and keyboard reordering persist through the reorder API; mobile-viewport Chromium tests passed in run 47520367809. Android touch-specific verification remains pending.
 
 ## D. Media
 - [TESTED] Image upload, preview, library, license metadata, attribution and replacement.
 - [TESTED] Video upload/frame attachment — FFmpeg/ffprobe validation and timestamp-based extraction.
 - [TESTED] Audio upload and actual audio mix API.
-- [TESTED] Portable project ZIP export/import for referenced image/video assets and optional full media-library inclusion, including unreferenced assets and metadata; roundtrip passed in CI run 47517808087.
+- [TESTED] Portable project ZIP export/import for referenced image/video assets and optional full media-library inclusion, including unreferenced assets and metadata; API roundtrip passed in CI run 47517808087 and real browser download/re-upload/restore passed in browser run 47520367809.
 
 ## E. Visual production
 - [TESTED] Pillow graphic scenes and actual FFmpeg rendering.
 - [TESTED] Safe per-scene SVG primitive overlays — editable scene field, bounded viewBox, rect/circle/ellipse/line/polygon/polyline, script/external-resource rejection, preview pixels and real FFmpeg MP4 frame verification; CI run 47443052461.
 - [PARTIAL] Layered compositions and cinematic overlays; advanced compositing pending.
-- [TESTED] Animated titles and lower thirds — separate transparent Pillow overlay, slide-up/fade/static/pop-in and Arabic right-to-left typewriter modes with editable kicker text; real MP4 frame-motion tests passed in CI run 47517808087 (50 tests).
+- [TESTED] Animated titles and lower thirds — separate transparent Pillow overlay, slide-up, slide-right, fade, static, pop-in and Arabic right-to-left typewriter modes with editable kicker text; real MP4 frame-motion tests passed in CI run 47519313831 (57 tests).
 - [TESTED] Two-layer SVG parallax — background slow zoom and independently moving transparent SVG foreground, verified by two extracted MP4 frames and bounding-box displacement in CI run 47444026301.
 - [TESTED] Camera zoom/pan, scene fade in/out and crossfade transitions.
 - [IMPLEMENTED] Opening/ending scene roles and title treatments.
@@ -50,7 +50,7 @@ Every original mission item is retained below and assigned an evidence-based sta
 
 ## G. Subtitles
 - [TESTED] SRT timing and burned-in subtitle rendering; actual preview pixels and final MP4 are covered by FFmpeg integration tests.
-- [TESTED] Local Arabic font discovery and per-scene font-family selection — `/api/fonts` exposes only installed local families, the editor saves the selected family, and missing/unreadable selections fall back to the local automatic font; `test_available_local_font_families_are_discovered_and_change_preview_when_present` passed in CI run 47518750768 (54 tests).
+- [TESTED] Local Arabic font discovery and per-scene font-family selection — `/api/fonts` exposes only installed local families, the editor saves the selected family, missing/unreadable selections fall back to the local automatic font, preview pixels change when the selected font is present, and browser persistence passed in runs 47518750768 (54 tests) and 47520367809 (4 browser tests).
 - [PARTIAL] Arabic shaping/RTL and subtitle styling — per-scene color, font size, background opacity, outline, shadow blur and position are implemented and tested; human Android visual review of shaping, readability and safe areas remains open.
 
 ## H. Export
@@ -66,10 +66,10 @@ Every original mission item is retained below and assigned an evidence-based sta
 - [TESTED] Health endpoint and local resource monitoring.
 
 ## J. Delivery
-- [TESTED] Project ZIP export/import for referenced media.
-- [TESTED] MP4, SRT, script JSON and quality report download links are exposed from persistent history only when files exist and are whitelisted; browser download execution QA pending.
+- [TESTED] Project ZIP export/import for referenced media, including real browser download and re-import roundtrip (browser CI run 47520367809).
+- [TESTED] Project ZIP download and re-import execute successfully in Chromium; MP4/SRT/script/quality download execution from production history remains pending browser verification.
 - [TESTED] Persistent production history, resumable active jobs, completed-job audio mixer and whitelisted artifact links.
-- [PARTIAL] Retention policies, browser download execution QA and broader storage management remain pending.
+- [PARTIAL] Retention policies, MP4/SRT production-history download execution QA and broader storage management remain pending.
 - [TESTED] Social descriptions, hashtags and project metadata.
 
 ## K. Quality
@@ -77,9 +77,9 @@ Every original mission item is retained below and assigned an evidence-based sta
 - [TESTED] Video background integration — generated source MP4, upload, timestamped preview, project roundtrip and final MP4.
 - [TESTED] Crossfade integration — actual xfade MP4 and duration verification.
 - [TESTED] Animated title integration — actual FFmpeg filter pipeline, pop-in and RTL typewriter frame-motion tests passed in CI run 47517808087.
-- [IMPLEMENTED] Drag/drop timeline wiring; actual browser interaction review pending.
+- [TESTED] Drag/drop and keyboard timeline reordering persist in the mobile-viewport Chromium browser suite; run 47520367809 passed.
 - [TESTED] SVG overlay integration and full process-restart recovery test; CI run 47443052461 passed 44 tests.
-- [PARTIAL] Arabic visual QA on Android pending.
+- [TESTED] Mobile-viewport Chromium browser suite — 4 tests passed in 5.003 seconds in run 47520367809; actual Android device visual/touch QA remains pending.
 - [TESTED] Upload validation, download allowlist and project ZIP path security.
 - [TESTED] GitHub Actions compile and integration workflow.
 - [PARTIAL] Release verification — internal Alpha evidence only; Beta/RC/Stable gates remain open.

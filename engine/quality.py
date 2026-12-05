@@ -58,7 +58,7 @@ def validate_project(project):
                 ("subtitle_outline_width",0,8,"حدود نص الترجمة"),
                 ("subtitle_shadow_blur",0,12,"تمويه ظل الترجمة")
             ):
-                try: value=float(s.get(field,{"subtitle_font_size":36,"subtitle_bg_opacity":165,"subtitle_outline_width":2}[field]))
+                try: value=float(s.get(field,{"subtitle_font_size":36,"subtitle_bg_opacity":165,"subtitle_outline_width":2,"subtitle_shadow_blur":0}[field]))
                 except (TypeError,ValueError): value=float("nan")
                 if not math.isfinite(value) or not low<=value<=high:
                     errors.append(f"المشهد {i}: {label} خارج النطاق المسموح")

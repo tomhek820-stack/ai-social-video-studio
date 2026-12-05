@@ -13,11 +13,11 @@
 - .github/workflows/render-video.yml runs the standalone renderer manually and publishes a short-lived artifact.
 
 ## Modules
-- app/server.py: UI, project/storyboard CRUD, video/image media resolution, upload/list/replace, audio mix, job control, history, safe cleanup, restricted downloads and portable ZIP export with optional full media-library inclusion.
+- app/server.py: UI, project/storyboard CRUD, video/image media resolution, upload/list/replace, local font inventory, audio mix, job control, history, safe cleanup, restricted downloads and portable ZIP export/import with optional full media-library inclusion.
 - engine/store.py: SQLite schema, project/job persistence, history queries and interrupted-job recovery.
 - engine/script_writer.py: deterministic Arabic content and storyboard templates.
 - engine/subtitles.py: UTF-8 scene-timed SRT.
-- engine/renderer.py: Pillow scene artwork, SVG vector overlay composition, independent animated parallax foreground, separate animated title/lower-third overlay (slide-up, fade, pop-in and RTL typewriter), Arabic typography/subtitle shadow, aspect-ratio fitting, camera motion, FFmpeg crossfade and cancellable encoding.
+- engine/renderer.py: Pillow scene artwork, SVG vector overlay composition, independent animated parallax foreground, separate animated title/lower-third overlay (slide-up, slide-right, fade, pop-in and RTL typewriter), Arabic typography/subtitle shadow, aspect-ratio fitting, camera motion, FFmpeg crossfade and cancellable encoding.
 - engine/svg_overlay.py: dependency-free, allowlisted SVG primitive parser/rasterizer; rejects scripts, external resources, unsupported tags and unsafe geometry.
 - engine/quality.py: project/media/transition validation and ffprobe inspection.
 - engine/audio.py: local engine/Arabic voice discovery, optional eSpeak WAV synthesis, and user-supplied narration/music processing.

@@ -17,10 +17,10 @@ Python, Flask, SQLite, Pillow, arabic-reshaper, python-bidi, FFmpeg and ffprobe.
 - Drag/drop and keyboard timeline reorder controls connected to the persistent reorder API.
 - Image/video/audio uploads with signature and content verification, attribution, preview and replacement.
 - Uploaded image backgrounds and timestamp-based video-frame backgrounds.
-- Portable project ZIP export/import with referenced image/video assets or the complete validated media library.
-- Original Pillow illustrations, safe per-scene SVG primitive overlays, separate animated titles/lower thirds (slide-up, fade, pop-in, Arabic typewriter and static), camera zoom/pan, SVG-backed two-layer parallax and FFmpeg crossfades.
+- Portable project ZIP export/import from the dashboard with referenced image/video assets or the complete validated media library.
+- Original Pillow illustrations, safe per-scene SVG primitive overlays, separate animated titles/lower thirds (slide-up, slide-right, fade, pop-in, Arabic typewriter and static), camera zoom/pan, SVG-backed two-layer parallax and FFmpeg crossfades.
 - 9:16, 16:9 and 1:1 MP4 exports with draft/standard/high quality profiles.
-- Scene-timed SRT and Arabic connected-glyph subtitles burned into rendered scenes with configurable color, size, panel opacity, outline and optional shadow blur.
+- Scene-timed SRT and Arabic connected-glyph subtitles burned into rendered scenes with configurable local font family, color, size, panel opacity, outline and optional shadow blur.
 - Optional user narration/music with trim, sync, fades, ducking, normalization and AAC verification.
 - Persistent progress, active FFmpeg process cancellation, retry and output QA.
 - Persistent production history/download center, local rotating diagnostics and safe temporary-render cleanup.

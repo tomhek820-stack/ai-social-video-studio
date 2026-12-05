@@ -43,7 +43,7 @@ document.getElementById('save-settings').onclick=()=>{const prefs={profile:docum
 document.getElementById('cleanup-temp').onclick=async()=>{if(!confirm('سيحذف هذا الإجراء ملفات المشاهد المؤقتة فقط، ولن يحذف MP4 النهائي أو المشاريع أو الوسائط الأصلية. متابعة؟'))return;const result=document.getElementById('cleanup-result');try{const data=await api('/api/storage/cleanup',{method:'POST'});result.textContent='تم حذف '+data.removed_files+' ملف مؤقت وتحرير '+(data.freed_bytes/1048576).toFixed(2)+' MB.'}catch(error){result.textContent='تعذر التنظيف: '+error.message}};document.getElementById('settings-status').textContent='تم حفظ التفضيلات على هذا الجهاز.'}catch(error){document.getElementById('settings-status').textContent='تعذر حفظ التفضيلات في المتصفح: '+error.message}};
 applyPreferences();
 async function api(url,opts){const r=await fetch(url,opts),j=await r.json();if(!r.ok)throw Error(j.error||'فشل الطلب');return j}
-async function refresh(){try{const j=await api('/api/projects');document.getElementById('projects').innerHTML=j.projects.map(p=>'<div class="item"><b>'+esc(p.title)+'</b><div class="muted">'+new Date(p.updated_at*1000).toLocaleString()+'</div><button onclick="openProject(\''+p.id+'\')">فتح وتعديل</button> <button onclick="duplicate(\''+p.id+'\')">نسخ</button> <button onclick="removeProject(\''+p.id+'\')">حذف</button></div>').join('')||'<div class="item"><b>ابدأ أول مشروع</b><p>لا توجد مشاريع محفوظة بعد. أنشئ مشروعك الأول ثم حرّر السيناريو والمشاهد.</p><a href="#create-section">الانتقال إلى إنشاء مشروع</a></div>'}catch(e){document.getElementById('projects').textContent=e.message}}
+async function refresh(){try{const j=await api('/api/projects');document.getElementById('projects').innerHTML=j.projects.map(p=>'<div class="item"><b>'+esc(p.title)+'</b><div class="muted">'+new Date(p.updated_at*1000).toLocaleString()+'</div><button onclick="openProject(\\''+p.id+'\\')">فتح وتعديل</button> <button onclick="duplicate(\\''+p.id+'\\')">نسخ</button> <button onclick="removeProject(\\''+p.id+'\\')">حذف</button></div>').join('')||'<div class="item"><b>ابدأ أول مشروع</b><p>لا توجد مشاريع محفوظة بعد. أنشئ مشروعك الأول ثم حرّر السيناريو والمشاهد.</p><a href="#create-section">الانتقال إلى إنشاء مشروع</a></div>'}catch(e){document.getElementById('projects').textContent=e.message}}
 async function refreshJobs(){
  const host=document.getElementById('job-history');if(!host)return;
  try{
@@ -124,7 +124,7 @@ function renderStoryboard(){
  const qualityLabel=document.createElement('label');qualityLabel.textContent='جودة التصدير للمشروع';
  const profileBox=document.createElement('div');profileBox.append(profileLabel,projectProfile);const qualityBox=document.createElement('div');qualityBox.append(qualityLabel,projectQuality);exportGrid.append(profileBox,qualityBox);host.appendChild(exportGrid);
  const scriptLabel=document.createElement('label');scriptLabel.textContent='محرر السيناريو الكامل';
- const scriptEditor=document.createElement('textarea');scriptEditor.value=data.script||data.scenes.map(scene=>scene.narration).join('\n\n');
+ const scriptEditor=document.createElement('textarea');scriptEditor.value=data.script||data.scenes.map(scene=>scene.narration).join('\\n\\n');
  const saveScript=document.createElement('button');saveScript.textContent='حفظ السيناريو';
  saveScript.onclick=async()=>{try{data.script=scriptEditor.value;await api('/api/projects/'+activeProject.id,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});notice.textContent='تم حفظ السيناريو.'}catch(error){alert(error.message)}};
  host.append(scriptLabel,scriptEditor,saveScript);
@@ -144,17 +144,17 @@ function renderStoryboard(){
  host.appendChild(timeline);
  const researchLabel=document.createElement('label');researchLabel.textContent='ملاحظات البحث والمراجع';
  const researchEditor=document.createElement('textarea');researchEditor.value=data.research_notes||'';
- const referencesEditor=document.createElement('textarea');referencesEditor.value=(data.references||[]).join('\n');
+ const referencesEditor=document.createElement('textarea');referencesEditor.value=(data.references||[]).join('\\n');
  referencesEditor.placeholder='مرجع أو رابط في كل سطر';
  const saveResearch=document.createElement('button');saveResearch.textContent='حفظ الملاحظات والمراجع';
- saveResearch.onclick=async()=>{try{data.research_notes=researchEditor.value;data.references=referencesEditor.value.split('\n').map(value=>value.trim()).filter(Boolean).slice(0,30);await api('/api/projects/'+activeProject.id,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});notice.textContent='تم حفظ ملاحظات البحث والمراجع.'}catch(error){alert(error.message)}};
+ saveResearch.onclick=async()=>{try{data.research_notes=researchEditor.value;data.references=referencesEditor.value.split('\\n').map(value=>value.trim()).filter(Boolean).slice(0,30);await api('/api/projects/'+activeProject.id,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});notice.textContent='تم حفظ ملاحظات البحث والمراجع.'}catch(error){alert(error.message)}};
  host.append(researchLabel,researchEditor,referencesEditor,saveResearch);
  const renderUpdated=document.createElement('button');renderUpdated.textContent='حفظ كل التعديلات وإنتاج MP4 جديد';
  renderUpdated.onclick=async()=>{
   renderUpdated.disabled=true;
   try{
    data.script=scriptEditor.value;data.research_notes=researchEditor.value;data.profile=projectProfile.value;data.quality=projectQuality.value;
-   data.references=referencesEditor.value.split('\n').map(value=>value.trim()).filter(Boolean).slice(0,30);
+   data.references=referencesEditor.value.split('\\n').map(value=>value.trim()).filter(Boolean).slice(0,30);
    host.querySelectorAll('[data-scene-index]').forEach(card=>{
     const index=Number(card.dataset.sceneIndex);if(!Number.isInteger(index)||!data.scenes[index])return;
     const scene={...data.scenes[index]};

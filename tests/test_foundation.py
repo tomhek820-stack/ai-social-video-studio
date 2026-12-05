@@ -95,6 +95,25 @@ class QualityTests(unittest.TestCase):
         difference=ImageChops.difference(default,styled).convert("L")
         self.assertIsNotNone(difference.getbbox())
 
+    def test_available_local_font_families_are_discovered_and_change_preview_when_present(self):
+        from io import BytesIO
+        from PIL import Image,ImageChops
+        from engine.renderer import available_font_families,render_scene_preview
+        fonts=available_font_families()
+        ids={item["id"] for item in fonts}
+        self.assertIn("auto",ids)
+        self.assertTrue(ids.issubset({"auto","noto_naskh","noto_sans","dejavu_sans"}))
+        if "dejavu_sans" not in ids:
+            self.skipTest("DejaVu Sans is not installed on this runner")
+        scene=make_project("اختبار عائلة الخط",15)["scenes"][0]
+        scene["subtitle"]="اختبار اختلاف عائلة الخط العربي"
+        scene["subtitle_font_family"]="auto"
+        automatic=Image.open(BytesIO(render_scene_preview(scene,0))).convert("RGB")
+        scene["subtitle_font_family"]="dejavu_sans"
+        selected=Image.open(BytesIO(render_scene_preview(scene,0))).convert("RGB")
+        changed=ImageChops.difference(automatic,selected).convert("L")
+        self.assertIsNotNone(changed.crop((50,1100,1030,1800)).getbbox())
+
     def test_subtitle_shadow_changes_the_actual_preview_pixels(self):
         from io import BytesIO
         from PIL import Image,ImageChops
@@ -113,6 +132,9 @@ class QualityTests(unittest.TestCase):
         scene=project["scenes"][0]
         scene.update(subtitle_color="magenta")
         self.assertFalse(validate_project(project)["ok"])
+        scene.update(subtitle_color="white",subtitle_font_family="../private.ttf")
+        self.assertFalse(validate_project(project)["ok"])
+        scene.update(subtitle_font_family="auto")
         scene.update(subtitle_color="cyan",subtitle_font_size=100)
         self.assertFalse(validate_project(project)["ok"])
         scene.update(subtitle_font_size=48,subtitle_bg_opacity=float("nan"))

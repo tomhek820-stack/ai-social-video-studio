@@ -188,6 +188,64 @@ Store(os.environ["STUDIO_DB"]).save_project(project)
             "() => document.getElementById('import-result').textContent.includes('تم استيراد المشروع')",
             timeout=5000)
 
+    def test_z_create_render_and_download_real_mp4_from_dashboard(self):
+        self.page.locator('#create input[name="topic"]').fill("اختبار دورة إنتاج MP4 من الواجهة")
+        self.page.locator('#create input[name="duration"]').fill("15")
+        self.page.locator('#create select[name="profile"]').select_option("square")
+        self.page.locator('#create select[name="quality"]').select_option("draft")
+        with self.page.expect_response(
+            lambda response: response.url.endswith("/api/projects") and response.request.method=="POST",
+            timeout=15000
+        ) as created:
+            self.page.locator("#create button").click()
+        response=created.value
+        payload=response.json()
+        self.assertEqual(response.status,201,payload)
+        job_id=payload["job_id"]
+        self.page.wait_for_function(
+            """async id => {
+                const response=await fetch('/api/jobs/'+id);
+                if(!response.ok)return false;
+                const job=await response.json();
+                return ['done','error','cancelled'].includes(job.status);
+            }""",
+            arg=job_id,timeout=180000,polling=1000)
+        job=self.page.evaluate(
+            """async id => await (await fetch('/api/jobs/'+id)).json()""",job_id)
+        self.assertEqual(job["status"],"done",job)
+        link=self.page.locator(f'#notice a[href="/download/{job_id}/final.mp4"]')
+        link.wait_for(timeout=20000)
+        with self.page.expect_download(timeout=20000) as pending:
+            link.click()
+        download=pending.value
+        self.assertTrue(download.suggested_filename.endswith(".mp4"))
+        video_path=download.path()
+        self.assertGreater(os.path.getsize(video_path),1000)
+        probe=subprocess.run(
+            ["ffprobe","-v","error","-show_entries",
+             "stream=codec_type,codec_name,width,height,r_frame_rate:format=duration",
+             "-of","json",video_path],
+            capture_output=True,text=True,check=True,timeout=20)
+        metadata=__import__("json").loads(probe.stdout)
+        video=next(stream for stream in metadata["streams"] if stream["codec_type"]=="video")
+        self.assertEqual(video["codec_name"],"h264")
+        self.assertEqual((video["width"],video["height"]),(1080,1080))
+        self.assertEqual(video["r_frame_rate"],"30/1")
+        self.assertGreaterEqual(float(metadata["format"]["duration"]),14.0)
+        history=self.page.evaluate(
+            """async id => {
+                const response=await fetch('/api/jobs');
+                const payload=await response.json();
+                return payload.jobs.find(item=>item.id===id);
+            }""",job_id)
+        self.assertEqual(history["status"],"done")
+        self.assertIn("final.mp4",history["downloads"])
+        self.assertIn("subtitles.srt",history["downloads"])
+        srt_path=os.path.join(self.env["STUDIO_OUT"],job_id,"subtitles.srt")
+        self.assertGreater(os.path.getsize(srt_path),0)
+        with open(srt_path,encoding="utf-8") as stream:
+            self.assertIn("-->",stream.read())
+
     def test_keyboard_reorder_and_browser_preferences_survive_reload(self):
         before=self._captions()
         segments=self.page.locator('[aria-label="الخط الزمني للمشاهد"] [draggable="true"]')

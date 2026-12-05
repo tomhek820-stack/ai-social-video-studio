@@ -31,13 +31,13 @@ Every original mission item is retained below and assigned an evidence-based sta
 - [TESTED] Image upload, preview, library, license metadata, attribution and replacement.
 - [TESTED] Video upload/frame attachment — FFmpeg/ffprobe validation and timestamp-based extraction.
 - [TESTED] Audio upload and actual audio mix API.
-- [TESTED] Portable project ZIP export/import for referenced image and video assets.
+- [TESTED] Portable project ZIP export/import for referenced image/video assets and optional full media-library inclusion, including unreferenced assets and metadata; roundtrip passed in CI run 47517808087.
 
 ## E. Visual production
 - [TESTED] Pillow graphic scenes and actual FFmpeg rendering.
 - [TESTED] Safe per-scene SVG primitive overlays — editable scene field, bounded viewBox, rect/circle/ellipse/line/polygon/polyline, script/external-resource rejection, preview pixels and real FFmpeg MP4 frame verification; CI run 47443052461.
 - [PARTIAL] Layered compositions and cinematic overlays; advanced compositing pending.
-- [TESTED] Animated titles and lower thirds — separate transparent Pillow overlay, slide-up/fade/static modes and editable kicker text; real MP4 test passed in CI run 47437059278.
+- [TESTED] Animated titles and lower thirds — separate transparent Pillow overlay, slide-up/fade/static/pop-in and Arabic right-to-left typewriter modes with editable kicker text; real MP4 frame-motion tests passed in CI run 47517808087 (50 tests).
 - [TESTED] Two-layer SVG parallax — background slow zoom and independently moving transparent SVG foreground, verified by two extracted MP4 frames and bounding-box displacement in CI run 47444026301.
 - [TESTED] Camera zoom/pan, scene fade in/out and crossfade transitions.
 - [IMPLEMENTED] Opening/ending scene roles and title treatments.
@@ -51,7 +51,7 @@ Every original mission item is retained below and assigned an evidence-based sta
 ## G. Subtitles
 - [TESTED] SRT, timing and burned-in subtitle pixel-difference.
 - [IMPLEMENTED] Arabic shaping, RTL and font discovery; human Android visual review pending.
-- [PARTIAL] Styling — per-scene color, font size, background opacity, outline width and position are implemented and CI-tested; font-family selection, shadow and human Android visual review remain open.
+- [PARTIAL] Styling — per-scene color, font size, background opacity, outline width, optional shadow blur and position are implemented and CI-tested; font-family selection and human Android visual review remain open.
 
 ## H. Export
 - [TESTED] Vertical 9:16, landscape 16:9, square 1:1, H.264 MP4 and ffprobe verification.
@@ -76,7 +76,7 @@ Every original mission item is retained below and assigned an evidence-based sta
 - [TESTED] Automated tests and actual FFmpeg rendering.
 - [TESTED] Video background integration — generated source MP4, upload, timestamped preview, project roundtrip and final MP4.
 - [TESTED] Crossfade integration — actual xfade MP4 and duration verification.
-- [TESTED] Animated title integration — actual FFmpeg filter pipeline and dedicated MP4 test passed in CI run 47437059278.
+- [TESTED] Animated title integration — actual FFmpeg filter pipeline, pop-in and RTL typewriter frame-motion tests passed in CI run 47517808087.
 - [IMPLEMENTED] Drag/drop timeline wiring; actual browser interaction review pending.
 - [TESTED] SVG overlay integration and full process-restart recovery test; CI run 47443052461 passed 44 tests.
 - [PARTIAL] Arabic visual QA on Android pending.

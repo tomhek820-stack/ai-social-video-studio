@@ -418,6 +418,10 @@ def _render_unlocked(project,outdir,progress_callback=None,cancel_event=None):
             title_filter="format=rgba,fade=t=in:st=0:d=0.35:alpha=1"
         elif animation=="fade":
             title_y="0"; title_filter="format=rgba,fade=t=in:st=0:d=0.35:alpha=1"
+        elif animation=="slide_right":
+            # Move the fixed-size title canvas in from the right without resizing frames.
+            title_x="if(lt(t\\,0.55),main_w*(1-t/0.55),0)"
+            title_filter="format=rgba,fade=t=in:st=0:d=0.28:alpha=1"
         elif animation=="pop_in":
             title_x="(main_w-overlay_w)/2"
             title_y="main_h-520+70*exp(-3*t)*cos(14*t)"

@@ -186,7 +186,7 @@ function renderStoryboard(){
   transition.onchange=syncTransition;syncTransition();card.append(transitionLabel,transition,transitionDurationWrap);
   const titleAnimationLabel=document.createElement('label');titleAnimationLabel.textContent='حركة العنوان';
   const titleAnimation=document.createElement('select');titleAnimation.dataset.field='title_animation';
-  [['slide_up','صعود متحرك'],['fade','ظهور تدريجي'],['pop_in','انبثاق نابض'],['typewriter','كتابة من اليمين إلى اليسار'],['static','ثابت']].forEach(([value,label])=>{const option=document.createElement('option');option.value=value;option.textContent=label;titleAnimation.appendChild(option)});
+  [['slide_up','صعود متحرك'],['slide_right','دخول من اليمين'],['fade','ظهور تدريجي'],['pop_in','انبثاق نابض'],['typewriter','كتابة من اليمين إلى اليسار'],['static','ثابت']].forEach(([value,label])=>{const option=document.createElement('option');option.value=value;option.textContent=label;titleAnimation.appendChild(option)});
   titleAnimation.value=scene.title_animation||'fade';card.append(titleAnimationLabel,titleAnimation);
   const mediaLabel=document.createElement('label');mediaLabel.textContent='خلفية من مكتبة الصور والفيديو';
   const mediaSelect=document.createElement('select');mediaSelect.dataset.field='media_filename';

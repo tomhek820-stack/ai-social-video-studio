@@ -216,6 +216,8 @@ class QualityTests(unittest.TestCase):
         self.assertFalse(validate_project(project)["ok"])
         project["scenes"][0]["title_animation"]="pop_in"
         self.assertTrue(validate_project(project)["ok"])
+        project["scenes"][0]["title_animation"]="slide_right"
+        self.assertTrue(validate_project(project)["ok"])
 
     def test_active_subprocess_is_terminated_when_cancelled(self):
         import sys
@@ -327,6 +329,29 @@ class RenderIntegrationTests(unittest.TestCase):
                     "-frames:v","1","-f","image2pipe","-vcodec","png","pipe:1"],capture_output=True,check=True,timeout=30)
                 return Image.open(BytesIO(result.stdout)).convert("RGB")
             early=frame(0.6);settled=frame(1.6);final=frame(2.0)
+            early_diff=ImageChops.difference(early,settled).crop((40,1300,1040,1800)).convert("L")
+            settle_diff=ImageChops.difference(settled,final).crop((40,1300,1040,1800)).convert("L")
+            early_motion=sum(early_diff.histogram()[1:])
+            final_motion=sum(settle_diff.histogram()[1:])
+            self.assertGreater(early_motion,10000)
+            self.assertGreater(early_motion,final_motion*3+1000)
+
+    def test_slide_right_title_animation_enters_from_right_in_real_mp4(self):
+        from io import BytesIO
+        from PIL import Image, ImageChops
+        from engine.renderer import render
+        with tempfile.TemporaryDirectory() as folder:
+            project=make_project("دخول العنوان من اليمين",15)
+            project["scenes"]=project["scenes"][:1]
+            project["scenes"][0].update(duration=3,camera_movement="static",
+                title_animation="slide_right",caption="عنوان يدخل من اليمين",lower_third="حركة أفقية مستقلة")
+            project["quality"]="draft"
+            path=render(project,folder)
+            def frame(timestamp):
+                result=subprocess.run(["ffmpeg","-hide_banner","-loglevel","error","-ss",str(timestamp),"-i",path,
+                    "-frames:v","1","-f","image2pipe","-vcodec","png","pipe:1"],capture_output=True,check=True,timeout=30)
+                return Image.open(BytesIO(result.stdout)).convert("RGB")
+            early=frame(0.15);settled=frame(1.0);final=frame(1.8)
             early_diff=ImageChops.difference(early,settled).crop((40,1300,1040,1800)).convert("L")
             settle_diff=ImageChops.difference(settled,final).crop((40,1300,1040,1800)).convert("L")
             early_motion=sum(early_diff.histogram()[1:])

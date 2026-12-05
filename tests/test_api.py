@@ -17,6 +17,15 @@ class ApiTests(unittest.TestCase):
         server.app.config["TESTING"]=True
         self.client=server.app.test_client()
 
+    def test_local_font_inventory_api_returns_only_installed_families(self):
+        response=self.client.get("/api/fonts")
+        self.assertEqual(response.status_code,200)
+        fonts=response.get_json()["fonts"]
+        ids={font["id"] for font in fonts}
+        self.assertIn("auto",ids)
+        self.assertTrue(ids.issubset({"auto","noto_naskh","noto_sans","dejavu_sans"}))
+        self.assertTrue(all(font.get("label") for font in fonts))
+
     def test_home_page_serves_arabic_rtl_editor(self):
         response=self.client.get("/")
         self.assertEqual(response.status_code,200)
@@ -24,6 +33,8 @@ class ApiTests(unittest.TestCase):
         self.assertIn("محرر السيناريو الكامل",response.get_data(as_text=True))
         self.assertIn("تصدير المشروع مع مكتبة الوسائط كاملة (ZIP)",response.get_data(as_text=True))
         self.assertIn("include_library=1",response.get_data(as_text=True))
+        self.assertIn("subtitle_font_family",response.get_data(as_text=True))
+        self.assertIn("عائلة خط الترجمة",response.get_data(as_text=True))
         self.assertIn('aria-label="التنقل الرئيسي"',response.get_data(as_text=True))
         self.assertIn('href="#history-section"',response.get_data(as_text=True))
         self.assertIn('href="#settings-section"',response.get_data(as_text=True))

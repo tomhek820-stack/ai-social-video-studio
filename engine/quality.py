@@ -52,6 +52,8 @@ def validate_project(project):
                 errors.append(f"المشهد {i}: موضع ترجمة غير مدعوم")
             if s.get("subtitle_color","white") not in {"white","yellow","cyan"}:
                 errors.append(f"المشهد {i}: لون ترجمة غير مدعوم")
+            if s.get("subtitle_font_family","auto") not in {"auto","noto_naskh","noto_sans","dejavu_sans"}:
+                errors.append(f"المشهد {i}: عائلة خط الترجمة غير مدعومة")
             for field,low,high,label in (
                 ("subtitle_font_size",24,56,"حجم خط الترجمة"),
                 ("subtitle_bg_opacity",0,220,"شفافية خلفية الترجمة"),

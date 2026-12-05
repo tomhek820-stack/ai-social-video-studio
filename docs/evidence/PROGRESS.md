@@ -1,5 +1,20 @@
 # Development Progress Ledger
 
+## Final verification update — 2026-12-05
+
+- Current remote branch head before this handoff note: cc6b0dba41f06a5afc1851cd6980157b8fa542cf
+- The code commit containing the restored ZIP import form and browser roundtrip test (c1aa6ee98db6d2269519ca179f396ee557621dc5) passed both required workflows:
+  - Studio CI run 47520367795: SUCCESS; compilation passed and 57 tests passed in 41.217 seconds.
+  - Browser UI run 47520367809: SUCCESS; 4 mobile-viewport Chromium interaction tests passed in 5.003 seconds.
+  - The PR-triggered duplicate checks also passed: Studio CI 47520372720 and Browser UI 47520372742.
+- The documentation-only commits after that code commit updated feature statuses, roadmap, changelog, README and architecture/video-engine/testing guides. They did not change application code.
+- The verified browser suite now covers real dashboard opening, drag/drop and keyboard scene reordering with persistence, browser preference persistence, per-scene font selection persistence, actual ZIP download and UI ZIP re-import.
+- The latest code-level integration evidence remains 57 passing tests including a real MP4 slide-right title-motion frame comparison. No actual Android device was available; Android touch/RTL visual review remains open.
+- Exact next task: add an end-to-end browser test that creates/renders a short real MP4 through the app, validates the completed production-history artifact with ffprobe, and downloads the MP4 through the UI. First verify FFmpeg availability in the browser runner or install it in the workflow. Then address user-safe output retention/storage controls; never automatically delete projects, original uploads or final MP4s.
+
+---
+
+
 ## Session record — 2026-12-05 continuation 4
 
 - Repository: tomhek820-stack/ai-social-video-studio

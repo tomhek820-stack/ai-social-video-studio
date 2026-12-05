@@ -20,19 +20,48 @@ W, H = 1080, 1920
 FPS = 30
 _RENDER_LOCK = threading.RLock()
 
-def get_font(size):
-    paths = [
-        os.environ.get("STUDIO_FONT", ""),
+FONT_FAMILY_PATHS = {
+    "noto_naskh": (
         "/system/fonts/NotoNaskhArabic-Regular.ttf",
-        "/system/fonts/NotoSansArabic-Regular.ttf",
         "/usr/share/fonts/truetype/noto/NotoNaskhArabic-Regular.ttf",
+    ),
+    "noto_sans": (
+        "/system/fonts/NotoSansArabic-Regular.ttf",
         "/usr/share/fonts/truetype/noto/NotoSansArabic-Regular.ttf",
-        "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
-    ]
+    ),
+    "dejavu_sans": (
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+    ),
+}
+FONT_FAMILY_LABELS = {
+    "auto": "تلقائي",
+    "noto_naskh": "Noto Naskh Arabic",
+    "noto_sans": "Noto Sans Arabic",
+    "dejavu_sans": "DejaVu Sans",
+}
+
+def available_font_families():
+    """Return only local font families whose files are present on this device."""
+    available=[{"id":"auto","label":FONT_FAMILY_LABELS["auto"]}]
+    for family,paths in FONT_FAMILY_PATHS.items():
+        if any(os.path.isfile(path) for path in paths):
+            available.append({"id":family,"label":FONT_FAMILY_LABELS[family]})
+    return available
+
+def get_font(size,family="auto"):
+    """Load a requested local family; gracefully fall back to the discovered default."""
+    paths=[]
+    if family in FONT_FAMILY_PATHS:
+        paths.extend(FONT_FAMILY_PATHS[family])
+    elif family!="auto":
+        family="auto"
+    if family=="auto" or not any(os.path.isfile(path) for path in paths):
+        paths=[os.environ.get("STUDIO_FONT",""),*FONT_FAMILY_PATHS["noto_naskh"],
+               *FONT_FAMILY_PATHS["noto_sans"],*FONT_FAMILY_PATHS["dejavu_sans"]]
     for path in paths:
         if path and os.path.isfile(path):
             try:
-                return ImageFont.truetype(path, size)
+                return ImageFont.truetype(path,size)
             except OSError:
                 continue
     return ImageFont.load_default()
@@ -47,9 +76,9 @@ def gradient(top, bottom):
             pix[x,y] = c
     return img
 
-def draw_text(draw, text, y, size, color="white", stroke_width=2, stroke_fill=(0,0,0)):
+def draw_text(draw, text, y, size, color="white", stroke_width=2, stroke_fill=(0,0,0), font_family="auto"):
     text = str(text)
-    font = get_font(size)
+    font = get_font(size,font_family)
     max_width = W - 150
     words = text.split()
     lines, line = [], ""
@@ -201,6 +230,7 @@ def create_scene(scene, path, index, include_svg=True):
         position=scene.get("subtitle_position","lower")
         subtitle_y={"upper":390,"middle":H//2,"lower":H-560}.get(position,H-560)
         subtitle_size=max(24,min(56,int(scene.get("subtitle_font_size",36))))
+        subtitle_font_family=str(scene.get("subtitle_font_family","auto"))
         panel_opacity=max(0,min(220,int(scene.get("subtitle_bg_opacity",165))))
         outline_width=max(0,min(8,int(scene.get("subtitle_outline_width",2))))
         palette={"white":(255,255,255),"yellow":(255,220,90),"cyan":(105,235,230)}
@@ -216,12 +246,14 @@ def create_scene(scene, path, index, include_svg=True):
             shadow_layer=Image.new("RGBA",(W,H),(0,0,0,0))
             shadow_draw=ImageDraw.Draw(shadow_layer)
             draw_text(shadow_draw,subtitle_text[:220],subtitle_y+4,subtitle_size,
-                      (0,0,0,175),stroke_width=0,stroke_fill=(0,0,0,0))
+                      (0,0,0,175),stroke_width=0,stroke_fill=(0,0,0,0),
+                      font_family=subtitle_font_family)
             shadow_layer=shadow_layer.filter(ImageFilter.GaussianBlur(shadow_blur))
             img=Image.alpha_composite(img.convert("RGBA"),shadow_layer).convert("RGB")
             draw=ImageDraw.Draw(img)
         draw_text(draw,subtitle_text[:220],subtitle_y,subtitle_size,subtitle_color,
-                  stroke_width=outline_width,stroke_fill=(0,0,0))
+                  stroke_width=outline_width,stroke_fill=(0,0,0),
+                  font_family=subtitle_font_family)
     draw.line((180,H-220,W-180,H-220),fill=(65,210,190),width=5)
     draw_text(draw,"AI SOCIAL VIDEO STUDIO",H-145,28,
               (100,225,205))

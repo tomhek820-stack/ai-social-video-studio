@@ -1,5 +1,64 @@
 # Development Progress Ledger
 
+## Session record — 2026-12-05 continuation 2
+
+- Repository: tomhek820-stack/ai-social-video-studio
+- Working branch: codex/mission-foundation
+- Branch head before this progress update: b8eb7fffc41f0d02d64595d7fae2361e3909cfe2
+- Latest tested application/UI commit: a9897c9da417bde974955bc4e254944eca6b05f7
+- Latest complete CI: run 47517808087 — SUCCESS; 50 tests passed in 61.631 seconds; Python compilation passed.
+- The successful run covers the current code changes for Arabic typewriter/pop-in titles, subtitle shadow blur, optional complete media-library ZIP export/import, UI export link assertions, plus all prior rendering/audio/restart/SVG/parallax tests.
+- Current PR #1 is OPEN and DRAFT against main. GitHub reported mergeable=true but mergeable_state=unstable; do not merge or call this a release.
+- Remote compare at the beginning of this continuation: 503 commits ahead and 4 behind main (diverged). The four main-only commits remain previously identified add/revert logging-file commits. The current compare and PR state must be rechecked before any merge.
+- No local checkout/worktree is exposed in this session, so local git status cannot be queried. GitHub branch refs, compare metadata, PR state and Actions evidence were inspected remotely.
+
+## Implemented and verified in this continuation
+
+- Added an Arabic right-to-left typewriter title reveal using a full-frame FFmpeg geq alpha mask. This avoids variable frame dimensions and preserves a stable overlay canvas. A real MP4 test extracts early/settled frames and verifies the reveal changes over time then stabilizes.
+- Verified the previously added spring-like pop-in title motion with a real MP4 frame-motion test.
+- Added a per-scene subtitle shadow blur slider (0–12), saved through the existing scene update/rerender path, bounded in quality validation and rendered through a blurred transparent Pillow layer.
+- Added preview pixel-difference coverage for subtitle shadow, invalid-value validation and shadow settings in the real MP4 integration render.
+- Added a second project ZIP action to include all validated media-library assets, including assets not assigned to scenes. Existing used-assets-only ZIP remains the default.
+- Full-library export includes sidecar attribution metadata and rejects unsafe paths/symlinks; archive limits are 100 entries and 250MB to match import limits. Import restores unreferenced assets and their metadata.
+- Added integration tests for unreferenced media export/import and UI link presence.
+- Updated README, project overview, architecture, video engine, user guide, feature statuses, feature registry, roadmap, changelog, testing strategy and release report.
+
+## CI evidence and failures corrected
+
+- Run 47517808087, commit a9897c9da417bde974955bc4e254944eca6b05f7: SUCCESS; 50 tests passed in 61.631 seconds.
+  - test_arabic_typewriter_title_reveals_right_to_left_in_real_mp4 — PASS.
+  - test_pop_in_title_animation_moves_then_settles_in_real_mp4 — PASS.
+  - test_subtitle_shadow_changes_the_actual_preview_pixels — PASS.
+  - test_subtitle_style_values_are_validated — PASS.
+  - test_project_zip_can_include_unreferenced_media_library_assets — PASS.
+  - Real MP4 render/ffprobe, local Arabic eSpeak WAV/mixing, SVG overlay/parallax frame checks, project restart recovery, video backgrounds, crossfades, export presets and existing security tests — PASS.
+- Run 47517730716, commit bbfef9344218ca1962cfc360054ca959281a25c6: SUCCESS; 50 tests passed in 60.953 seconds; includes full media-library ZIP roundtrip. The final UI assertion was added in a9897c9 and passed in run 47517808087.
+- Run 47517471867, commit 5df1ffd9cc468b52d3220cfdcd78dfb2264508ad: SUCCESS; 49 tests passed in 61.625 seconds; subtitle shadow preview and validation passed.
+- Run 47517005912, commit 26997122bc51a675c24005c9b1bf7dc8f8d15111: SUCCESS; 48 tests passed in 62.215 seconds; Arabic typewriter real MP4 reveal passed.
+- Earlier typewriter runs failed because title_y was not initialized and FFmpeg crop does not support the attempted eval option. Fixed by initializing title_y for all modes and replacing dynamic crop with a stable full-frame geq alpha mask. Subsequent 48-test and 50-test runs passed.
+- Subtitle shadow runs initially exposed a missing default in the quality-validation fallback dictionary and a test that did not reset an intentionally invalid shadow value. Both were fixed; the subsequent 49-test and 50-test runs passed.
+- The first media-library archive test run exposed a missing test-only zipfile import. Added it; final run 47517808087 passed.
+
+## Remaining incomplete / blocked work
+
+- Human visual review of Arabic RTL subtitle readability, safe areas, font shaping and title animation on a real Android device.
+- Human browser/device verification of timeline drag/drop, keyboard/touch interaction, settings persistence and actual browser downloads.
+- Subtitle font-family selection remains open; shadow blur is now implemented and tested. Android visual QA remains manual.
+- Advanced kinetic typography and richer multi-layer motion graphics beyond the tested title modes and SVG parallax.
+- Android/Termux performance, low-memory rendering and device restart validation.
+- Download retention policies and broader storage management.
+- Dedicated onboarding and cross-device preferences.
+- Public authentication/multi-user hosting; app remains localhost-only and should not be exposed publicly.
+- Photorealistic AI footage and hosted cloud rendering are intentionally outside the no-external-API mission.
+
+## Exact next action
+
+1. Inspect the newest Actions run triggered by the documentation/progress commits and repair any issue.
+2. Implement the next feasible incomplete editor feature: local font-family selection using only discovered, locally installed Arabic-capable fonts (no remote font downloads), with graceful fallback and tests for missing fonts.
+3. Continue with browser interaction QA using a reproducible local browser runner if it can be added without hosted services; otherwise preserve manual Android/browser QA as open.
+4. Do not claim Android visual QA, natural human-quality TTS, Beta or Stable without corresponding evidence.
+
+
 ## Session record — 2026-12-05 continuation
 
 - Repository: tomhek820-stack/ai-social-video-studio

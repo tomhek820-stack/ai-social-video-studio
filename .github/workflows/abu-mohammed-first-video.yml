@@ -1,0 +1,46 @@
+name: Render Abu Mohammed Tech First Video
+
+on:
+  push:
+    branches:
+      - render/abu-mohammed-first-video
+
+permissions:
+  contents: read
+
+jobs:
+  render-first-video:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install FFmpeg, Arabic fonts and local Arabic TTS
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-noto-core espeak-ng
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+      - name: Render and validate the actual MP4
+        run: python scripts/render_abu_mohammed_first_video.py
+      - name: Upload final MP4, source script, subtitles and visual QA frames
+        uses: actions/upload-artifact@v4
+        with:
+          name: abu-mohammed-tech-first-video
+          path: |
+            output/abu-mohammed-tech-first-video/final-with-voice.mp4
+            output/abu-mohammed-tech-first-video/final.mp4
+            output/abu-mohammed-tech-first-video/script.json
+            output/abu-mohammed-tech-first-video/narration.txt
+            output/abu-mohammed-tech-first-video/subtitles.srt
+            output/abu-mohammed-tech-first-video/quality.json
+            output/abu-mohammed-tech-first-video/frame-*.jpg
+          if-no-files-found: error
+          retention-days: 14

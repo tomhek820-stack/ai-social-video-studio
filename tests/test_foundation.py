@@ -297,6 +297,29 @@ class RenderIntegrationTests(unittest.TestCase):
             self.assertGreater(early_motion,10000)
             self.assertGreater(early_motion,final_motion*3+1000)
 
+    def test_arabic_typewriter_title_reveals_right_to_left_in_real_mp4(self):
+        from io import BytesIO
+        from PIL import Image, ImageChops
+        from engine.renderer import render
+        with tempfile.TemporaryDirectory() as folder:
+            project=make_project("كتابة عربية متحركة",15)
+            project["scenes"]=project["scenes"][:1]
+            project["scenes"][0].update(duration=2.5,camera_movement="static",
+                title_animation="typewriter",caption="عنوان عربي يظهر تدريجياً",lower_third="من اليمين إلى اليسار")
+            project["quality"]="draft"
+            path=render(project,folder)
+            def frame(timestamp):
+                result=subprocess.run(["ffmpeg","-hide_banner","-loglevel","error","-ss",str(timestamp),"-i",path,
+                    "-frames:v","1","-f","image2pipe","-vcodec","png","pipe:1"],capture_output=True,check=True,timeout=30)
+                return Image.open(BytesIO(result.stdout)).convert("RGB")
+            partial=frame(0.65);complete=frame(1.55);settled=frame(1.85)
+            early=ImageChops.difference(partial,complete).crop((40,1300,1040,1800)).convert("L")
+            late=ImageChops.difference(complete,settled).crop((40,1300,1040,1800)).convert("L")
+            early_pixels=sum(early.histogram()[1:])
+            late_pixels=sum(late.histogram()[1:])
+            self.assertGreater(early_pixels,10000)
+            self.assertLess(late_pixels,early_pixels//3+1000)
+
     def test_parallax_foreground_moves_independently_in_real_mp4(self):
         from io import BytesIO
         from PIL import Image, ImageChops

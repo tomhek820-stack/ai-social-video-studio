@@ -1,82 +1,28 @@
 # Video Engine Documentation
 
-## Current rendering pipeline
+## Rendering
+Pillow creates original scene illustrations. A scene can instead use a user-uploaded image or video. For video backgrounds, the engine extracts one still frame locally with FFmpeg at scene.media_timestamp, validates source duration with ffprobe and feeds the frame into the Pillow composition. The same resolver is used for scene previews and final rendering. Temporary extracted frames are operation-scoped and removed afterward; uploaded originals are preserved.
 
-The current engine uses:
-- Pillow for graphic generation.
-- FFmpeg for video encoding.
-- Python for scene management.
+Arabic text uses discovered local fonts and arabic-reshaper/python-bidi when installed; the editor exposes only locally installed font families and falls back automatically when a selected font is missing. A separate transparent Pillow layer carries the caption and optional lower-third kicker. The title layer can animate independently from the camera using slide-up, slide-right entrance, fade, spring-like pop-in, Arabic right-to-left typewriter reveal or static mode. The typewriter uses a full-frame FFmpeg geq alpha mask so encoded dimensions remain stable; CI extracts frames from a real MP4 to verify reveal motion and settling. Still previews composite the same layer at its final position. Final clips use FFmpeg overlay and alpha-fade expressions; no video frames are accumulated in Python memory.
 
-## Scene generation
+Per-scene SVG vector overlays support rect, circle, ellipse, line, polygon and polyline primitives in a bounded viewBox. The parser rejects scripts, entities, external href/url references, images, paths, filters, CSS, unsupported attributes and malformed geometry; overlays are rasterized locally with Pillow and composited into both preview and final scene renders. SVG text, filters, path commands and transforms are intentionally not supported.
 
-Function:
-create_scene(scene, path, index)
+The optional parallax mode requires a vector SVG foreground. It renders the background as a separately animated slow zoom, encodes the SVG as a transparent PNG layer, then applies independent foreground translation and scale in FFmpeg before compositing the title layer. A real MP4 test extracts frames at two timestamps and verifies the foreground bounding box moves independently.
 
-Location:
-engine/renderer.py
+Per-scene camera movement supports slow zoom, pan-left, pan-right, static and SVG-backed parallax. The scene's transition value controls the transition into that scene: cut (default) or crossfade. Crossfade uses FFmpeg's xfade filter; overlap duration is clamped to valid clip lengths. Legacy "fade" scene values are treated as crossfade for compatibility. Opening and ending clips retain global fade-in/fade-out treatment.
 
-Responsibilities:
-- Read scene title and visual description.
-- Detect basic visual themes using Arabic keywords.
-- Create a gradient background.
-- Draw topic-related illustrations.
-- Add Arabic title text.
-- Save a JPEG scene image.
+## Export profiles
+- vertical: 1080x1920
+- landscape: 1920x1080
+- square: 1080x1080
 
-Supported theme heuristics currently include:
-- Ancient Egypt.
-- Space.
-- Sea.
-- Technology/city.
-- Generic scenes.
-
-These are illustrations, not photographic footage.
-
-## Animation
-
-Function:
-render(project, outdir)
-
-Current effects:
-- Slow zoom using FFmpeg zoompan.
-- Fade-in.
-- Fade-out.
-- H.264 encoding.
-- 30 FPS target.
-- 1080x1920 vertical output.
-
-## Concatenation
-
-Individual scene MP4 files are listed in list.txt and combined using FFmpeg concat demuxer.
+Quality presets: draft (ultrafast / CRF 28), standard (veryfast / CRF 22), high (medium / CRF 18).
 
 ## Subtitles
+engine/subtitles.py writes UTF-8 SRT from editable per-scene subtitle text and scene durations. The Pillow scene renderer burns the subtitle into the image with an opaque dark panel, connected Arabic shaping and configurable upper/middle/lower placement. The SRT remains separately downloadable. Subtitle color, font size, panel opacity, outline and optional Gaussian-blurred shadow are editable per scene. Automated pixel-difference tests confirm subtitle style and shadow changes in previews; the real MP4 integration path also renders shadow settings. Human/device visual review is still pending.
 
-engine/subtitles.py creates SRT files.
+## Audio
+engine/audio.py discovers local FFmpeg/ffprobe/Piper/eSpeak executables and Arabic voices exposed by eSpeak. The app accepts user narration and optional music, with narration offset, trim start/end, volume, fades, music ducking and loudness normalization. Narration is padded to the video duration, mixed with music when supplied and AAC-encoded. The final audio stream is verified with ffprobe. When eSpeak NG and its Arabic voice are installed, engine/audio.py can synthesize an actual WAV locally; generated WAVs are validated with ffprobe, saved into the media library and can be selected by the narration mixer. This is optional and produces synthetic, non-human-quality speech.
 
-Important:
-The current renderer does not burn subtitles into the final video and does not automatically mix narration.
-
-## Future engine requirements
-
-1. Implement scene-specific animation.
-2. Add cinematic camera movement.
-3. Add licensed image and footage management.
-4. Add Arabic font discovery and validation.
-5. Add local TTS integration.
-6. Add audio mixing.
-7. Add subtitle rendering and safe-area positioning.
-8. Add crossfade transitions.
-9. Add output validation using ffprobe.
-10. Add horizontal and square rendering presets.
-11. Add rendering progress and cancellation.
-12. Add configurable quality and encoding presets.
-
-## Output requirements
-
-Default target:
-- MP4
-- H.264
-- 1080x1920
-- 30 FPS
-
-Every successful render must be validated before being reported as complete.
+## Validation
+engine/quality.py validates scene media names, supported image/video extensions, finite frame timestamps, transition types, crossfade durations, title animation modes and bounded subtitle shadow settings. app/server.py resolves uploads under the uploads directory, probes video duration and extracts a bounded still frame with argument-list subprocess invocation (no shell). CI integration tests generate local source video, upload it, render a scene preview, export/import the video asset and produce a real MP4. Crossfade and animated-title tests inspect real FFmpeg output.

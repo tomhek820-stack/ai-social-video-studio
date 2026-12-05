@@ -1,0 +1,40 @@
+name: Studio CI
+on:
+  push:
+    branches: [main, "codex/**"]
+    paths:
+      - "app/**"
+      - "engine/**"
+      - "scripts/**"
+      - "tests/**"
+      - "requirements.txt"
+      - ".github/workflows/ci.yml"
+  pull_request:
+    paths:
+      - "app/**"
+      - "engine/**"
+      - "scripts/**"
+      - "tests/**"
+      - "requirements.txt"
+      - ".github/workflows/ci.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install system renderer
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-noto-core espeak-ng
+      - name: Install Python dependencies
+        run: python -m pip install --upgrade pip && pip install -r requirements.txt pytest
+      - name: Compile
+        run: python -m compileall -q engine app scripts tests
+      - name: Unit and render integration tests
+        run: python -m unittest discover -s tests -v

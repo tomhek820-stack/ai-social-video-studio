@@ -1,99 +1,31 @@
 # System Architecture
 
-## Overview
+## Runtime
+- Flask serves the Arabic RTL local-first UI and JSON API.
+- SQLite (WAL) persists editable projects and render jobs.
+- Background threads execute jobs through a serialized Pillow/FFmpeg renderer.
+- Active FFmpeg scene encoding and final assembly use monitored Popen processes; cancellation terminates the active process and escalates to kill after five seconds.
+- Uploaded image/video media live under uploads/ with sidecar attribution metadata. Video backgrounds are extracted to operation-scoped temporary stills using ffmpeg/ffprobe.
+- Output artifacts are isolated under output/<job-id>/; a safe cleanup endpoint removes only generated scene/title/clip/vector/list intermediates and preserves final deliverables.
+- Persistent job history exposes only existing whitelisted downloads.
+- Local rotating logs are written to logs/studio.log with a 2MB file limit and three backups; no telemetry is sent.
+- scripts/render_video.py provides a standalone, reproducible render package command.
+- .github/workflows/render-video.yml runs the standalone renderer manually and publishes a short-lived artifact.
 
-User
-  |
-  v
-Flask mobile web interface
-  |
-  v
-/api/create
-  |
-  v
-Background job worker
-  |
-  +--> script_writer.py
-  |
-  +--> subtitles.py
-  |
-  +--> renderer.py
-  |
-  v
-FFmpeg
-  |
-  v
-output/JOB_ID/
-  |
-  +--> final.mp4
-  +--> subtitles.srt
-  +--> script.json
+## Modules
+- app/server.py: UI, project/storyboard CRUD, video/image media resolution, upload/list/replace, local font inventory, audio mix, job control, history, safe cleanup, restricted downloads and portable ZIP export/import with optional full media-library inclusion.
+- engine/store.py: SQLite schema, project/job persistence, history queries and interrupted-job recovery.
+- engine/script_writer.py: deterministic Arabic content and storyboard templates.
+- engine/subtitles.py: UTF-8 scene-timed SRT.
+- engine/renderer.py: Pillow scene artwork, SVG vector overlay composition, independent animated parallax foreground, separate animated title/lower-third overlay (slide-up, slide-right, fade, pop-in and RTL typewriter), Arabic typography/subtitle shadow, aspect-ratio fitting, camera motion, FFmpeg crossfade and cancellable encoding.
+- engine/svg_overlay.py: dependency-free, allowlisted SVG primitive parser/rasterizer; rejects scripts, external resources, unsupported tags and unsafe geometry.
+- engine/quality.py: project/media/transition validation and ffprobe inspection.
+- engine/audio.py: local engine/Arabic voice discovery, optional eSpeak WAV synthesis, and user-supplied narration/music processing.
+- engine/logging_setup.py: bounded local rotating diagnostics.
+- scripts/render_video.py: CLI pipeline that writes a complete verified export package.
 
-## Components
+## Security
+The app binds to 127.0.0.1 by default. Uploads are limited to 250MB and checked by extension, signature and actual image/audio/video parsing. Filenames are replaced with random identifiers. Downloads expose only known generated artifact names from completed jobs. Cleanup only removes exact generated intermediate filenames under verified output roots; it never removes uploads, project databases or final exports. This remains a local single-user tool, not a public authenticated service.
 
-### app/server.py
-Responsibilities:
-- Serve the web interface.
-- Accept project requests.
-- Create job identifiers.
-- Start background rendering.
-- Report job status.
-- Serve downloadable output files.
-
-### engine/script_writer.py
-Creates a structured project from:
-- Topic
-- Duration
-- Content style
-
-Current behavior is deterministic and template-based.
-
-### engine/subtitles.py
-Creates SRT subtitles from scene narration and scene durations.
-
-### engine/renderer.py
-Responsibilities:
-- Generate graphic scene images.
-- Select a visual theme using topic keywords.
-- Apply camera zoom animation.
-- Encode individual scenes.
-- Concatenate scenes into MP4.
-
-### output/
-Contains generated project artifacts.
-This directory is excluded from Git.
-
-## Data flow
-1. User submits a topic.
-2. Flask validates the input.
-3. A background job is created.
-4. The script generator builds a scene plan.
-5. The scene plan is saved as JSON.
-6. SRT subtitles are generated.
-7. The renderer creates scene images.
-8. FFmpeg creates scene video clips.
-9. FFmpeg concatenates the clips.
-10. Flask exposes download URLs.
-
-## Current job model
-Jobs are held in an in-memory Python dictionary.
-
-Limitations:
-- No persistence.
-- No multi-process coordination.
-- No job recovery after restart.
-- No reliable queue.
-
-Recommended future improvement:
-SQLite-based job persistence and a controlled worker queue.
-
-## Security considerations
-Before public deployment:
-- Add authentication.
-- Validate all input fields.
-- Restrict output paths.
-- Prevent arbitrary file access.
-- Add file-size and duration limits.
-- Add rate limiting.
-- Do not expose Flask development server publicly.
-- Keep secrets outside Git.
+## Recovery
+On startup, jobs left queued/running are marked interrupted with an explicit error. They are not silently completed or resumed. Retry creates a new job using the persisted project. User projects and uploaded media are not deleted during recovery.

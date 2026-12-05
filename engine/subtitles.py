@@ -8,11 +8,11 @@ def make_srt(scenes, output):
         sec, ms = divmod(ms, 1000)
         return f"{h:02}:{m:02}:{sec:02},{ms:03}"
     for i, scene in enumerate(scenes, 1):
-        end = current + scene["duration"]
+        end = current + float(scene["duration"])
         lines += [
             str(i),
             f"{stamp(current)} --> {stamp(end)}",
-            scene["narration"],
+            str(scene.get("subtitle") or scene["narration"]),
             ""
         ]
         current = end

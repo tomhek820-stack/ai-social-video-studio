@@ -1,57 +1,30 @@
 # AI Social Video Studio — Project Overview
 
-## 1. Purpose
-An Arabic-first, mobile-friendly social video production studio.
+## Purpose
+A local-first, Arabic RTL social-video production studio designed for mobile browsers and Android/Termux.
 
-The project aims to turn a simple topic into a complete social-media video using Codex for development and creative assistance, and open-source software for rendering.
+## Implemented workflow
+Topic and user content brief → research notes and source references → deterministic Arabic script → editable storyboard → image/video media selection → local video-frame extraction → independent animated title/lower-third layer → cut/crossfade transitions and camera motion → Arabic burned subtitles/SRT → FFmpeg MP4 render → optional narration/music mix → ffprobe quality report → persistent job/download history and export.
 
-## 2. Core requirements
-- Arabic-first interface and content.
-- Documentary, storytelling, educational and advertising content.
-- Mobile-first user experience.
-- Vertical, horizontal and square export targets.
-- No external AI APIs, paid or free.
-- No mandatory API keys.
-- Open-source rendering tools.
-- Reproducible video production.
-- Honest reporting of unsupported features.
+## Technology
+Python, Flask, SQLite, Pillow, arabic-reshaper, python-bidi, FFmpeg and ffprobe. No external AI APIs or API keys are used.
 
-## 3. Target users
-Users who manage video production from smartphones, especially Android and Termux users.
+## Implemented capabilities
+- Persistent projects and render jobs with restart recovery.
+- Arabic content templates for documentary, storytelling, education, advertising, news, facts and motivation.
+- User-supplied content brief, research notes and source references; factual scripts warn when references are absent.
+- Script editing, storyboard scene CRUD, reorder and duration-weighted timeline.
+- Drag/drop and keyboard timeline reorder controls connected to the persistent reorder API.
+- Image/video/audio uploads with signature and content verification, attribution, preview and replacement.
+- Uploaded image backgrounds and timestamp-based video-frame backgrounds.
+- Portable project ZIP export/import from the dashboard with referenced image/video assets or the complete validated media library.
+- Original Pillow illustrations, safe per-scene SVG primitive overlays, separate animated titles/lower thirds (slide-up, slide-right, fade, pop-in, Arabic typewriter and static), camera zoom/pan, SVG-backed two-layer parallax and FFmpeg crossfades.
+- 9:16, 16:9 and 1:1 MP4 exports with draft/standard/high quality profiles.
+- Scene-timed SRT and Arabic connected-glyph subtitles burned into rendered scenes with configurable local font family, color, size, panel opacity, outline and optional shadow blur.
+- Optional user narration/music with trim, sync, fades, ducking, normalization and AAC verification.
+- Persistent progress, active FFmpeg process cancellation, retry and output QA.
+- Persistent production history/download center, local rotating diagnostics and safe temporary-render cleanup.
+- Standalone CLI, manual GitHub Actions artifact workflow and Termux health/start/test scripts.
 
-## 4. Technology stack
-- Python
-- Flask
-- Pillow
-- FFmpeg
-- HTML/CSS/JavaScript
-- Git and GitHub
-- GitHub Actions
-- Codex as the coding and creative AI assistant.
-
-## 5. Current implementation
-The current application provides:
-- Arabic RTL web interface.
-- Video project creation form.
-- Basic topic-based scene planning.
-- Programmatic graphic scene generation.
-- FFmpeg-based MP4 rendering.
-- Basic zoom and fade effects.
-- SRT subtitle generation.
-- Background rendering jobs within the Flask process.
-- Download endpoints for generated video and subtitles.
-
-## 6. Current limitations
-- The script generator uses templates, not an LLM inference engine.
-- Scene visuals are programmatically generated illustrations.
-- No realistic AI video generation is implemented.
-- No actual Arabic TTS integration is implemented in the renderer.
-- Background music is not yet implemented.
-- SRT files are generated but not burned into the video.
-- Scene transitions are currently basic fade effects.
-- Jobs are stored in memory and are lost when the server restarts.
-- The current web server is not a production deployment.
-- The mobile interface currently requires a running server.
-
-## 7. Definition of success
-A successful release must create a valid MP4 file, verify its streams and dimensions, provide Arabic subtitles, and accurately report which production features were used.
+## Honest limitations
+Text generation is deterministic and template-based, not LLM inference. Visuals are original programmatic illustrations and user-provided media, not photorealistic AI footage. Arabic TTS synthesis is optional through a locally installed eSpeak NG Arabic voice; it is synthetic rather than human-quality. Human Arabic subtitle visual QA and Android device-level performance verification remain pending. Basic SVG parallax and title animation modes are implemented and CI-tested; advanced kinetic typography remains incomplete. Public authentication/deployment is not implemented; the server binds to localhost.

@@ -49,9 +49,9 @@ Every original mission item is retained below and assigned an evidence-based sta
 - [TESTED] Manual narration, audio trimming, mixing, background music, volume, ducking, normalization and synchronization.
 
 ## G. Subtitles
-- [TESTED] SRT, timing and burned-in subtitle pixel-difference.
-- [IMPLEMENTED] Arabic shaping, RTL and font discovery; human Android visual review pending.
-- [PARTIAL] Styling — per-scene color, font size, background opacity, outline width, optional shadow blur and position are implemented and CI-tested; font-family selection and human Android visual review remain open.
+- [TESTED] SRT timing and burned-in subtitle rendering; actual preview pixels and final MP4 are covered by FFmpeg integration tests.
+- [TESTED] Local Arabic font discovery and per-scene font-family selection — `/api/fonts` exposes only installed local families, the editor saves the selected family, and missing/unreadable selections fall back to the local automatic font; `test_available_local_font_families_are_discovered_and_change_preview_when_present` passed in CI run 47518750768 (54 tests).
+- [PARTIAL] Arabic shaping/RTL and subtitle styling — per-scene color, font size, background opacity, outline, shadow blur and position are implemented and tested; human Android visual review of shaping, readability and safe areas remains open.
 
 ## H. Export
 - [TESTED] Vertical 9:16, landscape 16:9, square 1:1, H.264 MP4 and ffprobe verification.

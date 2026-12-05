@@ -14,7 +14,7 @@
 - [x] Extract a frame from an uploaded video at a selected timestamp for scene preview and final render.
 - [x] Portable project ZIP export/import with referenced image and video assets.
 - [x] Deterministic Arabic content templates and social metadata.
-- [x] Arabic font discovery, shaping and text wrapping.
+- [x] Arabic font discovery, shaping, text wrapping and per-scene local font-family selection with automatic fallback; preview rendering and local font inventory tests passed (CI run 47518750768).
 - [x] Per-scene zoom, pan-left, pan-right, static and SVG-backed parallax camera movement.
 - [x] Per-scene cut/crossfade transitions rendered by FFmpeg xfade.
 - [x] Independent animated title/lower-third overlay with slide-up/fade/static/pop-in and Arabic right-to-left typewriter modes, real FFmpeg frame-motion and ffprobe tests.
@@ -28,7 +28,7 @@
 - [x] Offline system health checks and Termux start/test scripts.
 
 ## Remaining product work
-- [ ] Human browser/device verification of drag/drop timeline, local settings persistence and Arabic subtitle readability on Android.
+- [ ] Human Android verification of Arabic subtitle shaping/readability/safe areas and device-level interaction; browser automation is being added for drag/drop, settings persistence, font selection and ZIP downloads.
 - [ ] Advanced kinetic typography presets and richer layered motion graphics (basic pop-in and RTL typewriter title animations are implemented and tested).
 - [x] SVG-backed two-layer parallax with independent foreground motion, tested in a real MP4 by comparing extracted frame bounding boxes.
 - [x] Optional local Arabic WAV synthesis through an installed eSpeak NG Arabic voice; no network/API dependency, with manual recording fallback.

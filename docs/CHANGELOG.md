@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-05 — Local subtitle font selection and browser interaction coverage
+- Connected the per-scene subtitle font selector to a local font inventory endpoint; only font families with installed local files are offered.
+- Added graceful fallback to the automatic local font when a selected file is missing or unreadable.
+- Added a preview pixel-difference test proving a selected local font changes the rendered subtitle when that family is available; CI run 47518750768 passed 54 tests in 49.865 seconds with compilation successful.
+- Added real mobile-viewport browser tests for saving a selected font family and downloading the portable project ZIP.
+- Corrected browser test startup so a degraded-health HTTP 503 is recognized as a live Flask server; the browser workflow is being re-run after additional test harness fixes.
+
+
 ## 2026-12-05 — Arabic title motion, subtitle shadows and full media-library export (50-test CI passed)
 - Added an Arabic right-to-left typewriter reveal title mode using a stable full-frame FFmpeg alpha mask; extracted MP4 frames verify the reveal and settled state.
 - Added a spring-like pop-in title mode with real MP4 frame-motion verification.

@@ -22,7 +22,7 @@ Statuses are evidence-based. IMPLEMENTED means code exists; TESTED requires a pa
 | Vertical / landscape / square MP4 | TESTED | 1080x1920, 1920x1080 and 1080x1080 |
 | Draft / standard / high encoding | TESTED | All three presets produced verified H.264 MP4 in CI run 47438771448 (36 tests) |
 | MP4 quality assurance | TESTED | ffprobe stream, dimensions, codec and duration |
-| SRT and burned-in subtitles | PARTIAL | Actual burn-in and SRT tested; per-scene color, font size, panel opacity, outline and optional shadow blur tested; human Android visual review and font-family selection remain open |
+| SRT and burned-in subtitles | PARTIAL | SRT and FFmpeg burn-in tested; local font discovery/selection and fallback are implemented with preview pixel tests (CI run 47518750768, 54 tests); human Android RTL readability/safe-area review remains open |
 | Local Arabic TTS | TESTED | Optional eSpeak NG Arabic voice creates a real WAV, saves to media library and feeds the audio mixer; CI run 47441738432 passed 41 tests. Voice is synthetic; manual upload remains available |
 | Manual narration/music production | TESTED | Sync, trim, volume, fades, ducking, normalization and AAC verification |
 | Persistent jobs / progress / cancellation / retry | TESTED | SQLite history, progress, retry, active FFmpeg termination and full two-process restart recovery preserving project/media; CI run 47443052461 passed 44 tests |

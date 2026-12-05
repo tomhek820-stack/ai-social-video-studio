@@ -1,5 +1,31 @@
 # Development Progress Ledger
 
+## Session record — 2026-12-05 continuation 3
+
+- Repository: tomhek820-stack/ai-social-video-studio
+- Working branch: codex/mission-foundation
+- Branch head inspected at session start: 1058eb3202e71e28188470d17572ef1b8dddb877
+- Previous remote GitHub PR #1 remains OPEN and DRAFT against main; no merge or release declaration was made.
+- No local checkout is available in this execution environment; local `git status` cannot be queried. Remote branch refs, commit history, PR metadata and GitHub Actions were inspected.
+- Latest completed application CI inspected: run 47518750768 — SUCCESS; Python compilation passed and 54 tests passed in 49.865 seconds. The test `test_available_local_font_families_are_discovered_and_change_preview_when_present` passed.
+- Existing local subtitle font-family code is now verified: `/api/fonts` lists installed families only; the scene editor saves the selected family; renderer falls back to an available local font; quality validation rejects unsupported family IDs.
+- Browser CI failure root cause: urllib raises HTTP 503 as `HTTPError`, so the previous readiness loop never accepted the degraded-health response. Fixed in commit 6edcc24a8f8e8de4a7d618d558d557ae1401718a.
+- Browser setup then failed because it attempted to call `openProject` as a page-global function. Fixed in commit 1058eb3202e71e28188470d17572ef1b8dddb877 by opening the seeded project through the actual dashboard button and ensuring failed setup closes Playwright resources.
+- Added browser interaction tests in commit d1399e545b22a1958ba78762c840fe202ecd8bcf for font-family persistence and a real project ZIP download. Latest browser runs for the new harness are pending at the time of this update; no browser pass is claimed.
+- Documentation updates in this commit: font selection is reflected in the feature registry, feature status table, roadmap and changelog. Arabic visual QA on an Android device remains pending.
+
+## Current implementation state
+
+- Local font-family selection: IMPLEMENTED and unit/preview TESTED; browser persistence test pending.
+- Mobile browser drag/drop and keyboard reorder: wired; browser CI pending.
+- Project ZIP download: route exists and browser download test pending.
+- Subtitle Arabic shaping/readability and safe-area visual QA: pending human Android review.
+- The next implementation task after browser CI is resolved: add a distinct, independently tested kinetic title entrance beyond slide-up/fade/pop-in/typewriter, then verify motion by comparing frames extracted from a real MP4.
+- Do not claim Beta/Stable, natural Arabic TTS, or Android visual QA without corresponding evidence.
+
+---
+
+
 ## Session record — 2026-12-05 continuation 2
 
 - Repository: tomhek820-stack/ai-social-video-studio

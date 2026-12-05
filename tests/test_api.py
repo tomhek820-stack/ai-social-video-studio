@@ -141,6 +141,41 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(self.client.delete("/api/projects/"+duplicate_id).status_code,200)
         self.assertEqual(len(self.client.get('/api/projects/'+pid).get_json()['project']['data']['scenes']),original_count+1)
 
+    def test_project_zip_can_include_unreferenced_media_library_assets(self):
+        from engine.script_writer import make_project
+        with tempfile.TemporaryDirectory() as media_dir:
+            old_uploads=server.UPLOADS
+            server.UPLOADS=media_dir
+            try:
+                image=Image.new("RGB",(32,32),(20,140,220))
+                image_bytes=io.BytesIO()
+                image.save(image_bytes,format="PNG")
+                uploaded=self.client.post("/api/media",data={
+                    "file":(io.BytesIO(image_bytes.getvalue()),"unused-library-image.png"),
+                    "license":"صورة أصلية للاختبار"
+                },content_type="multipart/form-data")
+                self.assertEqual(uploaded.status_code,201,uploaded.get_json())
+                filename=uploaded.get_json()["filename"]
+                project_id=server.store.save_project(make_project("تصدير مكتبة الوسائط",15))
+                used_only=self.client.get(f"/api/projects/{project_id}/export")
+                self.assertEqual(used_only.status_code,200)
+                with zipfile.ZipFile(io.BytesIO(used_only.data)) as archive:
+                    self.assertNotIn("media/"+filename,archive.namelist())
+                full=self.client.get(f"/api/projects/{project_id}/export?include_library=1")
+                self.assertEqual(full.status_code,200,full.get_json())
+                with zipfile.ZipFile(io.BytesIO(full.data)) as archive:
+                    self.assertIn("media/"+filename,archive.namelist())
+                    self.assertIn("media/"+filename+".json",archive.namelist())
+                imported=self.client.post("/api/projects/import",data={
+                    "file":(io.BytesIO(full.data),"full-library.zip")
+                },content_type="multipart/form-data")
+                self.assertEqual(imported.status_code,201,imported.get_json())
+                self.assertEqual(imported.get_json()["imported_media"],1)
+                assets=self.client.get("/api/media").get_json()["assets"]
+                self.assertTrue(any(item.get("original_name")=="unused-library-image.png" for item in assets))
+            finally:
+                server.UPLOADS=old_uploads
+
     def test_media_rejects_extension_spoofing(self):
         response=self.client.post("/api/media",data={
             "file":(io.BytesIO(b"this is not a png"),"fake.png"),

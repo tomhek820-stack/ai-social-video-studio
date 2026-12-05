@@ -40,6 +40,8 @@ class ApiTests(unittest.TestCase):
         self.assertIn("subtitle_font_size",response.get_data(as_text=True))
         self.assertIn("subtitle_bg_opacity",response.get_data(as_text=True))
         self.assertIn("subtitle_outline_width",response.get_data(as_text=True))
+        self.assertIn("subtitle_shadow_blur",response.get_data(as_text=True))
+        self.assertIn("تمويه ظل الترجمة",response.get_data(as_text=True))
         self.assertIn("subtitle_color",response.get_data(as_text=True))
         self.assertIn("svg_overlay",response.get_data(as_text=True))
         self.assertIn("parallax",response.get_data(as_text=True))

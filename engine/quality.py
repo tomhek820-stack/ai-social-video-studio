@@ -55,7 +55,8 @@ def validate_project(project):
             for field,low,high,label in (
                 ("subtitle_font_size",24,56,"حجم خط الترجمة"),
                 ("subtitle_bg_opacity",0,220,"شفافية خلفية الترجمة"),
-                ("subtitle_outline_width",0,8,"حدود نص الترجمة")
+                ("subtitle_outline_width",0,8,"حدود نص الترجمة"),
+                ("subtitle_shadow_blur",0,12,"تمويه ظل الترجمة")
             ):
                 try: value=float(s.get(field,{"subtitle_font_size":36,"subtitle_bg_opacity":165,"subtitle_outline_width":2}[field]))
                 except (TypeError,ValueError): value=float("nan")

@@ -370,6 +370,7 @@ def _render_unlocked(project,outdir,progress_callback=None,cancel_event=None):
             if bounds: title_layer=title_layer.crop(bounds)
         title_layer.save(overlay_path)
         title_x="0"
+        title_y="0"
         title_filter="format=rgba"
         if animation=="slide_up":
             title_y="if(lt(t\\,0.45),H*(1-t/0.45),0)"

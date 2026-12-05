@@ -152,7 +152,7 @@ function renderStoryboard(){
    host.querySelectorAll('[data-scene-index]').forEach(card=>{
     const index=Number(card.dataset.sceneIndex);if(!Number.isInteger(index)||!data.scenes[index])return;
     const scene={...data.scenes[index]};
-    card.querySelectorAll('[data-field]').forEach(el=>scene[el.dataset.field]=['duration','media_timestamp','transition_duration','subtitle_font_size','subtitle_bg_opacity','subtitle_outline_width'].includes(el.dataset.field)?Number(el.value):el.value);
+    card.querySelectorAll('[data-field]').forEach(el=>scene[el.dataset.field]=['duration','media_timestamp','transition_duration','subtitle_font_size','subtitle_bg_opacity','subtitle_outline_width','subtitle_shadow_blur'].includes(el.dataset.field)?Number(el.value):el.value);
     data.scenes[index]=scene;
    });
    await api('/api/projects/'+activeProject.id,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
@@ -210,7 +210,9 @@ function renderStoryboard(){
   const subtitlePanel=document.createElement('input');subtitlePanel.type='range';subtitlePanel.min='0';subtitlePanel.max='220';subtitlePanel.step='5';subtitlePanel.value=scene.subtitle_bg_opacity??165;subtitlePanel.dataset.field='subtitle_bg_opacity';subtitlePanelLabel.appendChild(subtitlePanel);
   const subtitleOutlineLabel=document.createElement('label');subtitleOutlineLabel.textContent='سماكة حدود النص (0–8)';
   const subtitleOutline=document.createElement('input');subtitleOutline.type='range';subtitleOutline.min='0';subtitleOutline.max='8';subtitleOutline.step='1';subtitleOutline.value=scene.subtitle_outline_width??2;subtitleOutline.dataset.field='subtitle_outline_width';subtitleOutlineLabel.appendChild(subtitleOutline);
-  subtitleStyle.append(subtitleColorLabel,subtitleSizeLabel,subtitlePanelLabel,subtitleOutlineLabel);card.appendChild(subtitleStyle);
+  const subtitleShadowLabel=document.createElement('label');subtitleShadowLabel.textContent='تمويه ظل الترجمة (0–12)';
+  const subtitleShadow=document.createElement('input');subtitleShadow.type='range';subtitleShadow.min='0';subtitleShadow.max='12';subtitleShadow.step='1';subtitleShadow.value=scene.subtitle_shadow_blur??0;subtitleShadow.dataset.field='subtitle_shadow_blur';subtitleShadowLabel.appendChild(subtitleShadow);
+  subtitleStyle.append(subtitleColorLabel,subtitleSizeLabel,subtitlePanelLabel,subtitleOutlineLabel,subtitleShadowLabel);card.appendChild(subtitleStyle);
   const save=document.createElement('button');save.textContent='حفظ المشهد';save.onclick=()=>saveScene(index,card);
   const up=document.createElement('button');up.textContent='أعلى';up.disabled=index===0;up.onclick=()=>moveScene(index,-1);
   const down=document.createElement('button');down.textContent='أسفل';down.disabled=index===data.scenes.length-1;down.onclick=()=>moveScene(index,1);

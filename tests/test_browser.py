@@ -200,7 +200,7 @@ Store(os.environ["STUDIO_DB"]).save_project(project)
             self.page.locator("#create button").click()
         response=created.value
         payload=response.json()
-        self.assertEqual(response.status,201,payload)
+        self.assertEqual(response.status,202,payload)
         job_id=payload["job_id"]
         self.page.wait_for_function(
             """async id => {

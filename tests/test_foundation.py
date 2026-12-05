@@ -95,6 +95,19 @@ class QualityTests(unittest.TestCase):
         difference=ImageChops.difference(default,styled).convert("L")
         self.assertIsNotNone(difference.getbbox())
 
+    def test_subtitle_shadow_changes_the_actual_preview_pixels(self):
+        from io import BytesIO
+        from PIL import Image,ImageChops
+        from engine.renderer import render_scene_preview
+        scene=make_project("اختبار ظل الترجمة",15)["scenes"][0]
+        scene["subtitle"]="نص عربي بظل واضح"
+        scene["subtitle_shadow_blur"]=0
+        plain=Image.open(BytesIO(render_scene_preview(scene,0))).convert("RGB")
+        scene["subtitle_shadow_blur"]=9
+        shadow=Image.open(BytesIO(render_scene_preview(scene,0))).convert("RGB")
+        changed=ImageChops.difference(plain,shadow).convert("L")
+        self.assertIsNotNone(changed.crop((50,1100,1030,1800)).getbbox())
+
     def test_subtitle_style_values_are_validated(self):
         project=make_project("اختبار خيارات الترجمة",15)
         scene=project["scenes"][0]
@@ -105,6 +118,8 @@ class QualityTests(unittest.TestCase):
         scene.update(subtitle_font_size=48,subtitle_bg_opacity=float("nan"))
         self.assertFalse(validate_project(project)["ok"])
         scene.update(subtitle_bg_opacity=100,subtitle_outline_width=9)
+        self.assertFalse(validate_project(project)["ok"])
+        scene.update(subtitle_outline_width=2,subtitle_shadow_blur=13)
         self.assertFalse(validate_project(project)["ok"])
         scene.update(subtitle_outline_width=4)
         self.assertTrue(validate_project(project)["ok"])
@@ -246,7 +261,7 @@ class RenderIntegrationTests(unittest.TestCase):
             for scene in project["scenes"]: scene["duration"]=2
             project["scenes"][1]["camera_movement"]="pan_left"
             project["scenes"][2]["camera_movement"]="pan_right"
-            project["scenes"][0].update(subtitle_color="cyan",subtitle_font_size=44,subtitle_bg_opacity=120,subtitle_outline_width=4,
+            project["scenes"][0].update(subtitle_color="cyan",subtitle_font_size=44,subtitle_bg_opacity=120,subtitle_outline_width=4,subtitle_shadow_blur=6,
                 svg_overlay='<svg viewBox="0 0 1080 1920"><rect x="120" y="260" width="420" height="180" fill="#ff3333"/></svg>',
                 camera_movement="static")
             path=render(project,d)

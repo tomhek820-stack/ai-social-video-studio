@@ -81,8 +81,28 @@ Store(os.environ["STUDIO_DB"]).save_project(project)
             self.browser=self.playwright.chromium.launch(headless=True)
             self.context=self.browser.new_context(viewport={"width":390,"height":844},locale="ar")
             self.page=self.context.new_page()
-            self.page.goto(self.base,wait_until="networkidle",timeout=30000)
-            self.page.get_by_role("button",name="فتح وتعديل").click()
+            self.page_errors=[]
+            self.console_errors=[]
+            self.page.on("pageerror",lambda error:self.page_errors.append(str(error)))
+            self.page.on("console",lambda message:self.console_errors.append(message.text) if message.type=="error" else None)
+            response=self.page.goto(self.base,wait_until="networkidle",timeout=30000)
+            if response is None or response.status>=400:
+                raise RuntimeError("Dashboard HTTP response failed: "+str(response.status if response else "no response"))
+            try:
+                self.page.get_by_role("button",name="فتح وتعديل").first.wait_for(timeout=7000)
+            except Exception as error:
+                state=self.page.evaluate("""() => ({
+                    ready:document.readyState,
+                    scripts:document.scripts.length,
+                    projectButtons:document.querySelectorAll('#projects button').length,
+                    pageTitle:document.title,
+                    body:document.body.innerText.slice(0,500)
+                })""")
+                raise RuntimeError("Dashboard JavaScript did not render project controls; "
+                    +"page errors="+repr(self.page_errors)
+                    +"; console errors="+repr(self.console_errors)
+                    +"; page state="+repr(state)) from error
+            self.page.get_by_role("button",name="فتح وتعديل").first.click()
             self.page.locator('[aria-label="الخط الزمني للمشاهد"] [draggable="true"]').first.wait_for()
         except Exception:
             if self.context: self.context.close()

@@ -213,7 +213,9 @@ function renderStoryboard(){
   const subtitleFontLabel=document.createElement('label');subtitleFontLabel.textContent='عائلة خط الترجمة';
   const subtitleFont=document.createElement('select');subtitleFont.dataset.field='subtitle_font_family';
   availableSubtitleFonts.forEach(({id,label})=>{const option=document.createElement('option');option.value=id;option.textContent=label;subtitleFont.appendChild(option)});
-  subtitleFont.value=scene.subtitle_font_family||'auto';subtitleFontLabel.appendChild(subtitleFont);
+  const requestedFont=scene.subtitle_font_family||'auto';
+  subtitleFont.value=availableSubtitleFonts.some(font=>font.id===requestedFont)?requestedFont:'auto';
+  subtitleFontLabel.appendChild(subtitleFont);
   const subtitleSizeLabel=document.createElement('label');subtitleSizeLabel.textContent='حجم خط الترجمة (24–56)';
   const subtitleSize=document.createElement('input');subtitleSize.type='range';subtitleSize.min='24';subtitleSize.max='56';subtitleSize.step='2';subtitleSize.value=scene.subtitle_font_size??36;subtitleSize.dataset.field='subtitle_font_size';subtitleSizeLabel.appendChild(subtitleSize);
   const subtitlePanelLabel=document.createElement('label');subtitlePanelLabel.textContent='عتامة خلفية الترجمة (0–220)';

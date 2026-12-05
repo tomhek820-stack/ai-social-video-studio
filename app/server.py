@@ -7,7 +7,7 @@ from werkzeug.utils import secure_filename
 from PIL import Image
 from engine.script_writer import make_project
 from engine.subtitles import make_srt
-from engine.renderer import render, render_scene_preview
+from engine.renderer import render, render_scene_preview, available_font_families
 from engine.store import Store
 from engine.quality import validate_project, probe_media
 from engine.audio import discover_audio, mix_audio, synthesize_narration
@@ -105,7 +105,12 @@ function appendAudioMixer(id,container=notice){
 async function cancelJob(id){try{await api('/api/jobs/'+id+'/cancel',{method:'POST'});notice.textContent='تم إرسال طلب الإلغاء.'}catch(e){alert(e.message)}}
 async function retryJob(id){try{const j=await api('/api/jobs/'+id+'/retry',{method:'POST'});notice.textContent='بدأت إعادة المحاولة.';watch(j.job_id)}catch(e){alert(e.message)}}
 let activeProject=null;
-async function openProject(id){try{const j=await api('/api/projects/'+id);activeProject=j.project;renderStoryboard();}catch(e){alert('تعذر فتح المشروع: '+e.message)}}
+let availableSubtitleFonts=[{id:'auto',label:'تلقائي'}];
+async function openProject(id){try{
+ const j=await api('/api/projects/'+id);activeProject=j.project;
+ try{const fonts=await api('/api/fonts');availableSubtitleFonts=fonts.fonts||availableSubtitleFonts}catch(_error){}
+ renderStoryboard();
+ }catch(e){alert('تعذر فتح المشروع: '+e.message)}}
 function renderStoryboard(){
  const host=document.getElementById('storyboard');host.innerHTML='';if(!activeProject)return;
  const data=activeProject.data;
@@ -205,6 +210,10 @@ function renderStoryboard(){
   const subtitleColor=document.createElement('select');subtitleColor.dataset.field='subtitle_color';
   [['white','أبيض'],['yellow','أصفر دافئ'],['cyan','سماوي']].forEach(([value,label])=>{const option=document.createElement('option');option.value=value;option.textContent=label;subtitleColor.appendChild(option)});
   subtitleColor.value=scene.subtitle_color||'white';subtitleColorLabel.appendChild(subtitleColor);
+  const subtitleFontLabel=document.createElement('label');subtitleFontLabel.textContent='عائلة خط الترجمة';
+  const subtitleFont=document.createElement('select');subtitleFont.dataset.field='subtitle_font_family';
+  availableSubtitleFonts.forEach(({id,label})=>{const option=document.createElement('option');option.value=id;option.textContent=label;subtitleFont.appendChild(option)});
+  subtitleFont.value=scene.subtitle_font_family||'auto';subtitleFontLabel.appendChild(subtitleFont);
   const subtitleSizeLabel=document.createElement('label');subtitleSizeLabel.textContent='حجم خط الترجمة (24–56)';
   const subtitleSize=document.createElement('input');subtitleSize.type='range';subtitleSize.min='24';subtitleSize.max='56';subtitleSize.step='2';subtitleSize.value=scene.subtitle_font_size??36;subtitleSize.dataset.field='subtitle_font_size';subtitleSizeLabel.appendChild(subtitleSize);
   const subtitlePanelLabel=document.createElement('label');subtitlePanelLabel.textContent='عتامة خلفية الترجمة (0–220)';
@@ -213,7 +222,7 @@ function renderStoryboard(){
   const subtitleOutline=document.createElement('input');subtitleOutline.type='range';subtitleOutline.min='0';subtitleOutline.max='8';subtitleOutline.step='1';subtitleOutline.value=scene.subtitle_outline_width??2;subtitleOutline.dataset.field='subtitle_outline_width';subtitleOutlineLabel.appendChild(subtitleOutline);
   const subtitleShadowLabel=document.createElement('label');subtitleShadowLabel.textContent='تمويه ظل الترجمة (0–12)';
   const subtitleShadow=document.createElement('input');subtitleShadow.type='range';subtitleShadow.min='0';subtitleShadow.max='12';subtitleShadow.step='1';subtitleShadow.value=scene.subtitle_shadow_blur??0;subtitleShadow.dataset.field='subtitle_shadow_blur';subtitleShadowLabel.appendChild(subtitleShadow);
-  subtitleStyle.append(subtitleColorLabel,subtitleSizeLabel,subtitlePanelLabel,subtitleOutlineLabel,subtitleShadowLabel);card.appendChild(subtitleStyle);
+  subtitleStyle.append(subtitleColorLabel,subtitleFontLabel,subtitleSizeLabel,subtitlePanelLabel,subtitleOutlineLabel,subtitleShadowLabel);card.appendChild(subtitleStyle);
   const save=document.createElement('button');save.textContent='حفظ المشهد';save.onclick=()=>saveScene(index,card);
   const up=document.createElement('button');up.textContent='أعلى';up.disabled=index===0;up.onclick=()=>moveScene(index,-1);
   const down=document.createElement('button');down.textContent='أسفل';down.disabled=index===data.scenes.length-1;down.onclick=()=>moveScene(index,1);
@@ -327,6 +336,10 @@ def _system_health():
             "tools":tools,"database":database_ok,"storage_free_mb":disk.free//(1024*1024),
             "storage_total_mb":disk.total//(1024*1024),"ram_available_mb":ram_available,
             "low_memory":ram_available is not None and ram_available<512}
+
+@app.get("/api/fonts")
+def list_local_fonts():
+    return jsonify(fonts=available_font_families())
 
 @app.get("/health")
 def health():

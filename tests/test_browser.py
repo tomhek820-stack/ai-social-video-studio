@@ -169,8 +169,14 @@ Store(os.environ["STUDIO_DB"]).save_project(project)
         self.assertTrue(download.suggested_filename.endswith(".zip"))
         archive_path=download.path()
         self.assertGreater(os.path.getsize(archive_path),0)
+        with open(archive_path,"rb") as stream:
+            archive_bytes=stream.read()
         import_form=self.page.locator("#import-project")
-        import_form.locator('input[type="file"]').set_input_files(archive_path)
+        import_form.locator('input[type="file"]').set_input_files({
+            "name":download.suggested_filename,
+            "mimeType":"application/zip",
+            "buffer":archive_bytes
+        })
         with self.page.expect_response(
             lambda response: response.url.endswith("/api/projects/import"),timeout=10000
         ) as import_response:

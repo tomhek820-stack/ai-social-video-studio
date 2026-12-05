@@ -110,7 +110,8 @@ function renderStoryboard(){
  const host=document.getElementById('storyboard');host.innerHTML='';if(!activeProject)return;
  const data=activeProject.data;
  const heading=document.createElement('h3');heading.textContent='مخطط المشاهد: '+activeProject.title;host.appendChild(heading);
- const exportLink=document.createElement('a');exportLink.href='/api/projects/'+activeProject.id+'/export';exportLink.textContent='تصدير المشروع مع الصور المستخدمة (ZIP)';exportLink.className='links';host.appendChild(exportLink);
+ const exportLink=document.createElement('a');exportLink.href='/api/projects/'+activeProject.id+'/export';exportLink.textContent='تصدير المشروع مع الوسائط المستخدمة (ZIP)';exportLink.className='links';host.appendChild(exportLink);
+ const exportLibraryLink=document.createElement('a');exportLibraryLink.href='/api/projects/'+activeProject.id+'/export?include_library=1';exportLibraryLink.textContent='تصدير المشروع مع مكتبة الوسائط كاملة (ZIP)';exportLibraryLink.className='links';host.appendChild(exportLibraryLink);
  const exportGrid=document.createElement('div');exportGrid.className='grid';
  const projectProfile=document.createElement('select');projectProfile.id='project-profile';[['vertical','عمودي 9:16'],['landscape','أفقي 16:9'],['square','مربع 1:1']].forEach(([value,label])=>{const option=document.createElement('option');option.value=value;option.textContent=label;projectProfile.appendChild(option)});projectProfile.value=data.profile||'vertical';
  const projectQuality=document.createElement('select');projectQuality.id='project-quality';[['draft','مسودة سريعة'],['standard','قياسية'],['high','عالية']].forEach(([value,label])=>{const option=document.createElement('option');option.value=value;option.textContent=label;projectQuality.appendChild(option)});projectQuality.value=data.quality||'standard';

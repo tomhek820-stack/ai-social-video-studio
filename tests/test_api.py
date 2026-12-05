@@ -35,6 +35,7 @@ class ApiTests(unittest.TestCase):
         self.assertIn("include_library=1",response.get_data(as_text=True))
         self.assertIn("subtitle_font_family",response.get_data(as_text=True))
         self.assertIn("عائلة خط الترجمة",response.get_data(as_text=True))
+        self.assertIn("availableSubtitleFonts.some",response.get_data(as_text=True))
         self.assertIn('aria-label="التنقل الرئيسي"',response.get_data(as_text=True))
         self.assertIn('href="#history-section"',response.get_data(as_text=True))
         self.assertIn('href="#settings-section"',response.get_data(as_text=True))

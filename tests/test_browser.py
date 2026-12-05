@@ -53,7 +53,10 @@ Store(os.environ["STUDIO_DB"]).save_project(project)
                 raise RuntimeError("Flask server exited before browser test startup")
             try:
                 with urllib.request.urlopen(base+"/health",timeout=1) as response:
-                    if response.status in (200,503): break
+                    if response.status==200: break
+            except urllib.error.HTTPError as response:
+                if response.code==503: break
+                time.sleep(0.2)
             except (OSError,urllib.error.URLError):
                 time.sleep(0.2)
         else:

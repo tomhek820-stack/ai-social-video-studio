@@ -75,16 +75,20 @@ Store(os.environ["STUDIO_DB"]).save_project(project)
 
     def setUp(self):
         self.playwright=sync_playwright().start()
+        self.browser=None
+        self.context=None
         try:
             self.browser=self.playwright.chromium.launch(headless=True)
+            self.context=self.browser.new_context(viewport={"width":390,"height":844},locale="ar")
+            self.page=self.context.new_page()
+            self.page.goto(self.base,wait_until="networkidle",timeout=30000)
+            self.page.get_by_role("button",name="فتح وتعديل").click()
+            self.page.locator('[aria-label="الخط الزمني للمشاهد"] [draggable="true"]').first.wait_for()
         except Exception:
+            if self.context: self.context.close()
+            if self.browser: self.browser.close()
             self.playwright.stop()
             raise
-        self.context=self.browser.new_context(viewport={"width":390,"height":844},locale="ar")
-        self.page=self.context.new_page()
-        self.page.goto(self.base,wait_until="networkidle",timeout=30000)
-        self.page.evaluate("openProject("+repr(self._project_id())+")")
-        self.page.locator('[aria-label="الخط الزمني للمشاهد"] [draggable="true"]').first.wait_for()
 
     def tearDown(self):
         self.context.close()

@@ -121,7 +121,7 @@ class QualityTests(unittest.TestCase):
         self.assertFalse(validate_project(project)["ok"])
         scene.update(subtitle_outline_width=2,subtitle_shadow_blur=13)
         self.assertFalse(validate_project(project)["ok"])
-        scene.update(subtitle_outline_width=4)
+        scene.update(subtitle_outline_width=4,subtitle_shadow_blur=0)
         self.assertTrue(validate_project(project)["ok"])
 
     def test_svg_vector_overlay_changes_real_scene_preview_pixels(self):

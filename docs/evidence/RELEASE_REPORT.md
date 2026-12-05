@@ -47,3 +47,9 @@ The complete cycle is supported locally without external AI APIs or API keys. Na
 ## Compliance
 
 No hosted AI model, external generation API, paid API or API key is required. Research references are user-supplied; the app does not claim automatic web research. This report does not claim full mission completion.
+
+
+## Latest verification — 2026-12-05
+- Commit: a9897c9da417bde974955bc4e254944eca6b05f7
+- GitHub Actions run 47517808087: SUCCESS; 50 tests passed in 61.631 seconds.
+- Verified Arabic RTL typewriter and pop-in MP4 motion, subtitle shadow rendering, and full media-library ZIP roundtrip.

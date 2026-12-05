@@ -17,7 +17,7 @@
 - [x] Arabic font discovery, shaping and text wrapping.
 - [x] Per-scene zoom, pan-left, pan-right, static and SVG-backed parallax camera movement.
 - [x] Per-scene cut/crossfade transitions rendered by FFmpeg xfade.
-- [x] Independent animated title/lower-third overlay with slide-up/fade/static modes, real FFmpeg render and ffprobe test.
+- [x] Independent animated title/lower-third overlay with slide-up/fade/static/pop-in and Arabic right-to-left typewriter modes, real FFmpeg frame-motion and ffprobe tests.
 - [x] Safe per-scene SVG vector overlays with primitive shapes, input validation, preview and actual MP4 frame verification.
 - [x] Vertical, landscape and square MP4 profiles with quality presets.
 - [x] Real MP4 verification for draft, standard and high encoding presets.
@@ -29,11 +29,11 @@
 
 ## Remaining product work
 - [ ] Human browser/device verification of drag/drop timeline, local settings persistence and Arabic subtitle readability on Android.
-- [ ] Advanced kinetic typography presets and richer layered motion graphics.
+- [ ] Advanced kinetic typography presets and richer layered motion graphics (basic pop-in and RTL typewriter title animations are implemented and tested).
 - [x] SVG-backed two-layer parallax with independent foreground motion, tested in a real MP4 by comparing extracted frame bounding boxes.
 - [x] Optional local Arabic WAV synthesis through an installed eSpeak NG Arabic voice; no network/API dependency, with manual recording fallback.
 - [ ] Dedicated first-run onboarding and global preferences sync across devices (current settings remain browser-local).
-- [ ] Include all unrelated media-library assets in portable project export.
+- [x] Optional complete media-library inclusion in portable project ZIP export, including unreferenced assets and sidecar metadata; import roundtrip tested with 100-entry/250MB bounds.
 - [ ] Download retention policies, preview/resource management and broader storage cleanup beyond generated intermediates.
 - [x] Hard cancellation during an active FFmpeg encode; subprocess termination test passed.
 - [x] Bounded local rotating logs and non-destructive temporary output cleanup with automated preservation tests.

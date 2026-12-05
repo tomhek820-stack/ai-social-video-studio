@@ -382,9 +382,10 @@ def _render_unlocked(project,outdir,progress_callback=None,cancel_event=None):
             title_y="main_h-520+70*exp(-3*t)*cos(14*t)"
             title_filter="format=rgba,fade=t=in:st=0:d=0.28:alpha=1"
         elif animation=="typewriter":
-            # Arabic title layers reveal from the right edge toward the left.
-            title_x="main_w-overlay_w"
-            title_filter="crop=w='max(2\\,trunc(iw*min(1\\,t/0.9)/2)*2)':h=ih:x=iw-ow:y=0:eval=frame,format=rgba"
+            # Keep the full-size RGBA frame stable; animate only its alpha mask.
+            # Arabic text reveals from the right edge toward the left.
+            title_x="0"
+            title_filter="format=rgba,geq=r='r(X,Y)':g='g(X,Y)':b='b(X,Y)':a='if(gte(X,W*(1-T/0.9))\\,alpha(X,Y)\\,0)'"
         else:
             title_y="0"
         fade_filters=[]

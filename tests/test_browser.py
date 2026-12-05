@@ -167,7 +167,14 @@ Store(os.environ["STUDIO_DB"]).save_project(project)
             link.click()
         download=pending.value
         self.assertTrue(download.suggested_filename.endswith(".zip"))
-        self.assertGreater(os.path.getsize(download.path()),0)
+        archive_path=download.path()
+        self.assertGreater(os.path.getsize(archive_path),0)
+        import_form=self.page.locator("#import-project")
+        import_form.locator('input[type="file"]').set_input_files(archive_path)
+        import_form.get_by_role("button",name="استيراد المشروع").click()
+        self.page.wait_for_function(
+            "() => document.getElementById('import-result').textContent.includes('تم استيراد المشروع')",
+            timeout=10000)
 
     def test_keyboard_reorder_and_browser_preferences_survive_reload(self):
         before=self._captions()

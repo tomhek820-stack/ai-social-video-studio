@@ -432,23 +432,64 @@ def export_project(project_id):
     project=store.get_project(project_id)
     if not project: return _json_error("المشروع غير موجود",404)
     data=project["data"]
+    include_library=request.args.get("include_library","").lower() in {"1","true","yes"}
     buffer=BytesIO()
     try:
+        upload_root=os.path.realpath(UPLOADS)
         with zipfile.ZipFile(buffer,"w",compression=zipfile.ZIP_DEFLATED) as archive:
-            archive.writestr("project.json",json.dumps(data,ensure_ascii=False,indent=2))
+            project_bytes=json.dumps(data,ensure_ascii=False,indent=2).encode("utf-8")
+            archive.writestr("project.json",project_bytes)
+            total_bytes=len(project_bytes)
             included=set()
+            media_names=[]
             for scene in data.get("scenes",[]):
                 filename=scene.get("media_filename")
-                if not filename or filename in included: continue
-                if filename!=secure_filename(filename): raise ValueError("مرجع وسيط غير صالح")
-                path=os.path.join(UPLOADS,filename)
-                if not os.path.isfile(path): raise ValueError("ملف وسيط مفقود: "+filename)
-                archive.write(path,"media/"+filename)
+                if filename and filename not in included:
+                    media_names.append((filename,True))
+                    included.add(filename)
+            if include_library:
+                for entry in os.scandir(upload_root):
+                    if not entry.name.endswith(".json") or not entry.is_file(follow_symlinks=False):
+                        continue
+                    try:
+                        with open(entry.path,encoding="utf-8") as sidecar_stream:
+                            metadata=json.load(sidecar_stream)
+                    except (OSError,ValueError):
+                        continue
+                    filename=metadata.get("filename")
+                    if not isinstance(filename,str) or entry.name!=filename+".json":
+                        continue
+                    if filename not in included:
+                        media_names.append((filename,False))
+                        included.add(filename)
+            entry_count=1
+            for filename,required in media_names:
+                if filename!=secure_filename(filename) or "/" in filename or "\\" in filename:
+                    if required: raise ValueError("مرجع وسيط غير صالح")
+                    continue
+                path=os.path.join(upload_root,filename)
+                if os.path.islink(path) or not os.path.isfile(path):
+                    if required: raise ValueError("ملف وسيط مفقود: "+filename)
+                    continue
+                try:
+                    if os.path.commonpath([os.path.realpath(path),upload_root])!=upload_root:
+                        if required: raise ValueError("ملف الوسيط خارج مجلد الرفع")
+                        continue
+                except ValueError:
+                    if required: raise ValueError("مسار وسيط غير صالح")
+                    continue
                 sidecar=path+".json"
-                if os.path.isfile(sidecar): archive.write(sidecar,"media/"+filename+".json")
-                included.add(filename)
+                sidecar_ok=os.path.isfile(sidecar) and not os.path.islink(sidecar)
+                size=os.path.getsize(path)+(os.path.getsize(sidecar) if sidecar_ok else 0)
+                entry_count+=1+int(sidecar_ok)
+                if entry_count>100: raise ValueError("عدد ملفات مكتبة الوسائط يتجاوز حد حزمة المشروع (100)")
+                if total_bytes+size>250*1024*1024: raise ValueError("حجم حزمة المشروع بعد التصدير يتجاوز 250MB")
+                archive.write(path,"media/"+filename)
+                if sidecar_ok: archive.write(sidecar,"media/"+filename+".json")
+                total_bytes+=size
         buffer.seek(0)
-        return send_file(buffer,mimetype="application/zip",as_attachment=True,download_name="studio-project-"+project_id+".zip")
+        suffix="-library" if include_library else ""
+        return send_file(buffer,mimetype="application/zip",as_attachment=True,download_name="studio-project-"+project_id+suffix+".zip")
     except Exception as exc:
         return _json_error("تعذر تصدير المشروع: "+str(exc),400)
 
